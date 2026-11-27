@@ -1,0 +1,4186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="梓庭獵人" />
+  <title>梓庭的獵人念能力星圖・期末前五＆新莊國中資優衝刺系統</title>
+  <meta name="description" content="專為梓庭設計的《獵人 Hunter × Hunter》念能力心智圖、權重神經網路、自修評量專注三連擊、期末考前五名與新莊國中資優班衝刺、零用錢＆願望獎勵系統，支援 iPad 與電腦即時同步。" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--background, #071124);
+      color: var(--foreground, #f1f5f9);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 540px;
+      background-color: var(--background, #071124);
+      color: var(--foreground, #f1f5f9);
+    }
+
+    .hud-header {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 8px 14px;
+      background-color: var(--card, #0e1b34);
+      border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.24));
+      z-index: 25;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .partner-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+      background-color: var(--content, rgba(30, 41, 59, 0.65));
+      color: var(--foreground, #f8fafc);
+      cursor: pointer;
+    }
+
+    .partner-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 30%, rgba(250, 204, 21, 0.28), rgba(15, 23, 42, 0.9));
+      border: 2px solid #facc15;
+    }
+
+    .stat-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .evo-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 155px;
+    }
+
+    .evo-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background-color: rgba(148, 163, 184, 0.24);
+      overflow: hidden;
+    }
+
+    .evo-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #facc15, #f43f5e);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nen-timer-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(14, 27, 52, 0.96));
+      border: 1px solid rgba(192, 132, 252, 0.42);
+    }
+
+    .gate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      background-color: rgba(250, 204, 21, 0.14);
+      color: #facc15;
+      white-space: nowrap;
+    }
+
+    .gate-pill.unlocked {
+      border-color: rgba(34, 197, 94, 0.55);
+      background-color: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .seg-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background-color: var(--content, rgba(15, 23, 42, 0.55));
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground, #94a3b8);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 36px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-tab.active {
+      background-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+      background-color: var(--content, rgba(30, 41, 59, 0.55));
+      color: var(--foreground, #f1f5f9);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.primary { background-color: #f59e0b; border-color: #f59e0b; color: #0b1120; }
+    .icon-btn.linking { background-color: #0ea5e9; border-color: #38bdf8; color: #ffffff; }
+
+    /* Sub-bar for Weekday & Countdown */
+    .day-strip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 14px;
+      background-color: var(--background, #071124);
+      border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+      overflow-x: auto;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    .day-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+      background-color: var(--card, #0e1b34);
+      color: var(--muted-foreground, #94a3b8);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 32px;
+    }
+
+    .day-pill.active {
+      background-color: #38bdf8;
+      border-color: #38bdf8;
+      color: #061426;
+    }
+
+    .countdown-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-foreground, #cbd5e1);
+    }
+
+    .workspace {
+      position: relative;
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #cosmosCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #cosmosCanvas.dragging { cursor: grabbing; }
+
+    .floating-hint {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 11;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-banner {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background-color: rgba(10, 20, 40, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .hint-banner.link-mode {
+      background-color: rgba(14, 165, 233, 0.94);
+      border-color: #bae6fd;
+      color: #ffffff;
+    }
+
+    .canvas-controls {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 12;
+    }
+
+    .floating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      min-height: 38px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background-color: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Full-pane Scroll Views (Planner / Rewards / List) */
+    .pane-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: none;
+      background-color: var(--background, #071124);
+    }
+
+    .pane-view.active { display: block; }
+
+    .pane-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-card {
+      background-color: var(--card, #0e1b34);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    /* Inspector Panel */
+    .inspector {
+      width: 350px;
+      flex-shrink: 0;
+      background-color: var(--card, #0e1b34);
+      border-left: 1px solid var(--border, rgba(148, 163, 184, 0.24));
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 12px;
+      z-index: 22;
+    }
+
+    .inspector.hidden-panel { display: none; }
+
+    @media (max-width: 840px) {
+      .inspector {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 78dvh;
+        border-left: none;
+        border-top: 2px solid var(--border, rgba(148, 163, 184, 0.35));
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-foreground, #94a3b8);
+      margin-bottom: 6px;
+    }
+
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+      background-color: var(--background, #071124);
+      color: var(--foreground, #f8fafc);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .text-input:focus, .select-input:focus, .textarea-input:focus { border-color: #38bdf8; }
+
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-chip {
+      min-height: 48px;
+      padding: 7px 6px;
+      border-radius: 12px;
+      border: 2px solid var(--border, rgba(148, 163, 184, 0.28));
+      background-color: var(--background, #071124);
+      color: var(--foreground, #e2e8f0);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .status-chip.active-0 { border-color: #94a3b8; background-color: rgba(148, 163, 184, 0.18); }
+    .status-chip.active-50 { border-color: #f59e0b; background-color: rgba(245, 158, 11, 0.22); }
+    .status-chip.active-100 { border-color: #22c55e; background-color: rgba(34, 197, 94, 0.22); }
+
+    .tri-step-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tri-btn {
+      min-height: 40px;
+      padding: 6px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+      background-color: var(--background, #071124);
+      color: var(--muted-foreground, #cbd5e1);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .tri-btn.done {
+      border-color: #22c55e;
+      background-color: rgba(34, 197, 94, 0.22);
+      color: #4ade80;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background-color: var(--background, #071124);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+    }
+
+    .check-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid #64748b;
+      background: transparent;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-circle.half { border-color: #f59e0b; background-color: rgba(245, 158, 11, 0.24); color: #facc15; }
+    .check-circle.done { border-color: #22c55e; background-color: #22c55e; color: #052e16; }
+
+    .weight-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background-color: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .weight-badge.normal {
+      background-color: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.32);
+    }
+
+    .secondary-btn {
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+      background-color: var(--background, #071124);
+      color: var(--foreground, #f8fafc);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background-color: #f59e0b;
+      color: #0b1120;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background-color: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .type-btn {
+      min-height: 38px;
+      border-radius: 9px;
+      border: 2px solid transparent;
+      background-color: var(--background, #071124);
+      color: var(--foreground, #f8fafc);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .type-btn.selected {
+      border-color: #facc15;
+      background-color: rgba(250, 204, 21, 0.16);
+    }
+
+    .synapse-tag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background-color: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background-color: var(--card, #0e1b34);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.32));
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: var(--foreground, #f8fafc);
+    }
+
+    .toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 2px solid #facc15;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .week-day-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background-color: var(--background, #071124);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+    }
+
+    .week-day-box.today {
+      border-color: #38bdf8;
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+
+    .reward-card {
+      padding: 12px;
+      border-radius: 14px;
+      background-color: var(--background, #071124);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .unit-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background-color: var(--background, #071124);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+      cursor: pointer;
+    }
+
+    .gifted-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .gifted-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .gifted-day-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background-color: var(--background, #071124);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .gifted-day-card:hover {
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .gifted-day-card.today {
+      border: 2px solid #f43f5e;
+      background: linear-gradient(160deg, rgba(244, 63, 94, 0.18), rgba(7, 17, 36, 0.96));
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.22);
+    }
+
+    .gifted-slot {
+      padding: 7px 8px;
+      border-radius: 9px;
+      background-color: rgba(15, 23, 42, 0.85);
+      border-left: 3px solid #f43f5e;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .gifted-pullout-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background-color: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.42);
+    }
+
+    .resource-link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .resource-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      color: #7dd3fc;
+      background-color: rgba(56, 189, 248, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .resource-link:hover {
+      background-color: rgba(56, 189, 248, 0.26);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-header">
+      <div class="hud-brand">
+        <button id="partnerBtn" class="partner-btn" title="切換獵人念能力系別">
+          <div id="partnerAvatar" class="partner-avatar" style="border-color:#22c55e;"></div>
+          <div style="text-align:left; line-height:1.22;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <h1 id="trainerTitle" style="margin:0; font-size:15px; font-weight:800;">梓庭獵人</h1>
+              <span id="streakBadge" style="font-size:12px; font-weight:800; padding:1px 7px; border-radius:999px; background:rgba(34,197,94,0.22); color:#4ade80;">🔥 1天</span>
+            </div>
+            <div id="partnerStageText" style="font-size:12px; color:var(--muted-foreground, #94a3b8); font-weight:600;">獵人執照・見習考生</div>
+          </div>
+        </button>
+
+        <div class="stat-chips">
+          <div class="evo-pill">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; gap:8px;">
+              <span id="todayScoreText">今日念力 0 / 0</span>
+              <span id="walletPointsText" style="color:#facc15;">💰 150 戒尼</span>
+            </div>
+            <div class="evo-bar-track"><div id="evoBarFill" class="evo-bar-fill" style="width:0%;"></div></div>
+          </div>
+          <div id="switchGatePill" class="gate-pill" title="完成今日學業主線（作業＋自修＋評量）80% 即可解鎖手機遊戲＆Switch 時間！">🔒 念力封印 0% (滿80%解鎖手機/Switch)</div>
+        </div>
+      </div>
+
+      <nav class="seg-tabs" aria-label="功能分頁">
+        <button class="seg-tab active" data-mode="mindmap">⭐ 念能力星圖</button>
+        <button class="seg-tab" data-mode="neural">🧠 念力神經網路</button>
+        <button class="seg-tab" data-mode="planner">📓 自修評量＆期末考</button>
+        <button class="seg-tab" data-mode="rewards">🏆 獵人成就＆零用錢</button>
+        <button class="seg-tab" data-mode="list">📋 今日任務</button>
+      </nav>
+
+      <div class="hud-actions">
+        <button id="btnSyncStatus" class="icon-btn" title="點擊立即從雲端重新同步最新進度">☁️ 連線中...</button>
+        <button id="btnAuth" class="icon-btn" title="切換家族授權登入或唯讀檢視模式">👁️ 僅檢視・登入</button>
+        <button id="btnAddTask" class="icon-btn primary">＋ 新增任務</button>
+        <button id="btnLinkMode" class="icon-btn" title="建立大腦神經突觸連線">🔗 連突觸</button>
+        <button id="btnSound" class="icon-btn" title="音效開關">🔊</button>
+        <button id="btnMenu" class="icon-btn" title="結算今日與備份">⚙️ 結算/備份</button>
+      </div>
+    </header>
+
+    <!-- Weekday & Goal Countdown Strip -->
+    <div class="day-strip">
+      <div class="day-pills" id="dayPills">
+        <span style="font-size:12px; font-weight:800; color:var(--muted-foreground, #94a3b8); margin-right:2px;">切換日課表：</span>
+        <button class="day-pill" data-day="1">週一 🏃田・🎹琴</button>
+        <button class="day-pill" data-day="2">週二 🏃田・🎻團</button>
+        <button class="day-pill" data-day="3">週三 🌍英・🏊9級</button>
+        <button class="day-pill" data-day="4">週四 🏃田・📖自修</button>
+        <button class="day-pill" data-day="5">週五 🏃田・🌍英</button>
+        <button class="day-pill" data-day="6">週六 🎻個・🏫國數</button>
+        <button class="day-pill" data-day="0">週日 💰領獎</button>
+      </div>
+      <div class="countdown-strip">
+        <span id="examCountdownText" style="color:#fca5a5;">🎯 1/8–1/9 期末考前五名倒數 42 天</span>
+        <span>・</span>
+        <span style="color:#86efac;">🏫 目標：新莊國中資優班</span>
+        <span>・</span>
+        <span style="color:#fde047;">🎻 3月全國賽＆🥇田徑三金隊長</span>
+        <span>・</span>
+        <a href="https://taichenfung-svg.github.io/zichen-poke-cosmos/" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc; text-decoration:none; font-weight:800;">⚡ 切換弟弟梓宸寶可夢星圖 ↗</a>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- 1 & 2: Mind Map / Weighted Neural Network Canvas -->
+      <section id="stageWrap" class="stage-wrap">
+        <canvas id="cosmosCanvas"></canvas>
+
+        <div class="floating-hint">
+          <div id="hintBanner" class="hint-banner">
+            <span>⭐ 點念力星球開控制台・點兩下快速發動念力・強化系學業（自修＋評量）權重 ×2.5，達 80% 解鎖手機＆Switch！</span>
+          </div>
+        </div>
+
+        <div class="canvas-controls">
+          <button id="btnZoomOut" class="floating-pill" title="縮小">－</button>
+          <button id="btnZoomReset" class="floating-pill" title="置中顯示">🎯 置中</button>
+          <button id="btnZoomIn" class="floating-pill" title="放大">＋</button>
+          <button id="btnAutoLayout" class="floating-pill" title="整理星圖位置">✨ 自動整理</button>
+          <button id="btnBackdrop" class="floating-pill" title="切換深空或白晝">🌙 深空</button>
+        </div>
+      </section>
+
+      <!-- 3: Contact Book & Semester Exam Planner -->
+      <section id="plannerView" class="pane-view" aria-label="聯絡簿與期末考衝刺進度">
+        <div class="pane-container" id="plannerContainer"></div>
+      </section>
+
+      <!-- 4: Dreams, Milestones & Weekly Rewards Shop -->
+      <section id="rewardsView" class="pane-view" aria-label="成長里程碑與每週獎勵">
+        <div class="pane-container" id="rewardsContainer"></div>
+      </section>
+
+      <!-- 5: Fast Checklist View -->
+      <section id="listView" class="pane-view" aria-label="今日任務清單">
+        <div class="pane-container">
+          <div id="listGrid" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- Node Inspector Panel -->
+      <aside id="inspector" class="inspector hidden-panel" aria-label="任務控制台">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span id="inspIcon" style="font-size:22px;">⚡</span>
+            <h2 id="inspHeader" style="margin:0; font-size:16px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">任務控制台</h2>
+          </div>
+          <button id="btnCloseInspector" class="secondary-btn" style="min-height:32px; padding:4px 10px;">✕</button>
+        </div>
+
+        <div id="inspTriStepWrap" style="display:none; padding:10px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.36);">
+          <span class="field-label" style="color:#86efac;">⚡ 強化系・學業破關三連擊（作業＋自修＋評量全勾 = 100% 滿分！）</span>
+          <div class="tri-step-row" id="inspTriSteps"></div>
+        </div>
+
+        <div id="inspProgressSection">
+          <span class="field-label">收服進度（點一下立即充能）</span>
+          <div class="progress-grid">
+            <button class="status-chip" data-progress="0"><span>⚪</span><span>未出發</span></button>
+            <button class="status-chip" data-progress="50"><span>⚡</span><span>冒險中</span></button>
+            <button class="status-chip" data-progress="100"><span>🔴</span><span>收服完成</span></button>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+            <input id="inspSlider" type="range" min="0" max="100" step="25" value="0" style="flex:1; accent-color:#facc15; height:28px;" />
+            <span id="inspPercentText" style="font-size:14px; font-weight:800; min-width:44px; text-align:right; color:#facc15;">0%</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="inspTitle">任務 / 星球名稱</label>
+          <input id="inspTitle" class="text-input" type="text" maxlength="32" />
+        </div>
+
+        <div id="inspParentWrap">
+          <label class="field-label" for="inspParent">所屬屬性星系</label>
+          <select id="inspParent" class="select-input"></select>
+        </div>
+
+        <div id="inspXpWrap" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label class="field-label" for="inspXp">經驗值 (分數)</label>
+            <select id="inspXp" class="select-input">
+              <option value="20">+20 分（探索）</option>
+              <option value="25">+25 分（基礎）</option>
+              <option value="30">+30 分（才藝/體能）</option>
+              <option value="35">+35 分（重點習慣）</option>
+              <option value="45">+45 分（學業高權重）</option>
+              <option value="65">+65 分（學業大魔王）</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="inspWeight">神經網路權重</label>
+            <select id="inspWeight" class="select-input">
+              <option value="1">×1.0 一般</option>
+              <option value="1.5">×1.5 重要</option>
+              <option value="2.5">×2.5 學業主線</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="inspTypeWrap">
+          <span class="field-label">獵人念能力屬性</span>
+          <div id="typeGrid" class="type-grid">
+            <button class="type-btn" data-type="electric">⚡強化</button>
+            <button class="type-btn" data-type="fire">🎻變化</button>
+            <button class="type-btn" data-type="water">🏃放出</button>
+            <button class="type-btn" data-type="grass">🌿具現</button>
+            <button class="type-btn" data-type="star">🧠操作</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="inspNote">任務攻略筆記</label>
+          <textarea id="inspNote" class="textarea-input" rows="3"></textarea>
+        </div>
+
+        <div id="inspSynapseWrap">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <span class="field-label" style="margin:0;">🧠 大腦神經突觸連線</span>
+            <button id="btnStartLinkFromHere" class="secondary-btn" style="min-height:30px; padding:3px 9px; font-size:12px;">＋ 連到其他星球</button>
+          </div>
+          <div id="inspSynapseList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button id="btnAddChildNode" class="primary-btn" style="flex:1;">＋ 新增子任務</button>
+          <button id="btnDeleteNode" class="danger-btn">🗑️ 刪除</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Nen Type Selection Modal -->
+  <div id="partnerModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="margin:0; font-size:18px; font-weight:800;">⭐ 水見式・梓庭的獵人執照＆念能力系別</h2>
+        <button class="secondary-btn" data-close="partnerModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+      <div>
+        <label class="field-label" for="inputTrainerName">獵人執照稱號</label>
+        <input id="inputTrainerName" class="text-input" type="text" maxlength="18" />
+      </div>
+      <div>
+        <span class="field-label">選擇今日修煉的念能力系別徽章</span>
+        <div id="partnerChoices" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;"></div>
+      </div>
+      <div style="padding:12px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.32); font-size:13px; line-height:1.55;">
+        <strong>獵人執照升星規則：</strong><br />
+        ⚡ <strong>強化系學業主線權重 ×2.5</strong>，完成「作業→自修精讀→評量訂正」最快讓獵人執照升星！<br />
+        ○ 0% 見習考生 → ★ 30% 一星獵人 → ★★ 65% 二星首席 → ★★★ 95% 三星傳說獵人！
+      </div>
+      <button id="btnSavePartner" class="primary-btn">⭐ 啟動念能力！</button>
+    </div>
+  </div>
+
+  <!-- Settings / Daily Settlement / Backup Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="margin:0; font-size:18px; font-weight:800;">⚙️ 每日結算、每週重整與 iPad 同步</h2>
+        <button class="secondary-btn" data-close="settingsModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+
+      <div style="padding:12px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:14px; font-weight:800; color:#4ade80;">🌙 睡前結算今天的念力 → 存入戒尼換零用錢＆願望！</div>
+        <div id="settlePreviewText" style="font-size:12.5px; color:var(--foreground, #e2e8f0); line-height:1.5;"></div>
+        <button id="btnSettleDay" class="primary-btn">💰 結算今日戒尼並準備明天</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <span class="field-label" style="margin:0;">📅 每週結算（週日晚上兌換完零用錢或獎勵後按）</span>
+        <button id="btnResetWeek" class="secondary-btn">🗓️ 開啟全新一週戰績表（保留戒尼餘額）</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <span class="field-label" style="margin:0;">📱 備份 / 電腦與 iPad 同步</span>
+        <div style="display:flex; gap:8px;">
+          <button id="btnExportJson" class="secondary-btn" style="flex:1;">📤 複製備份碼</button>
+          <button id="btnDownloadJson" class="secondary-btn" style="flex:1;">💾 下載 JSON</button>
+        </div>
+        <textarea id="backupTextarea" class="textarea-input" rows="3" placeholder="貼上備份碼後點擊「匯入還原」"></textarea>
+        <div style="display:flex; gap:8px;">
+          <button id="btnImportJson" class="secondary-btn" style="flex:1;">📥 匯入還原</button>
+          <button id="btnFactoryReset" class="danger-btn">♻️ 重設預設星圖</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div id="addTaskModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="margin:0; font-size:18px; font-weight:800;">⭐ 新增獵人委託任務</h2>
+        <button class="secondary-btn" data-close="addTaskModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+      <div>
+        <label class="field-label" for="newTaskTitle">任務名稱</label>
+        <input id="newTaskTitle" class="text-input" type="text" maxlength="30" placeholder="例如：寫完數學U6評量、練小提琴首席獨奏" />
+      </div>
+      <div>
+        <label class="field-label" for="newTaskParent">掛在哪一個星系？</label>
+        <select id="newTaskParent" class="select-input"></select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="field-label" for="newTaskXp">完成獎勵分數</label>
+          <select id="newTaskXp" class="select-input">
+            <option value="20">+20 分</option>
+            <option value="30" selected>+30 分</option>
+            <option value="45">+45 分（高權重）</option>
+            <option value="60">+60 分（大挑戰）</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="newTaskWeight">權重</label>
+          <select id="newTaskWeight" class="select-input">
+            <option value="1">×1.0 一般</option>
+            <option value="1.5">×1.5 重要</option>
+            <option value="2.5">×2.5 學業主線</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="newTaskNote">攻略提醒（選填）</label>
+        <input id="newTaskNote" class="text-input" type="text" maxlength="70" placeholder="例如：寫完馬上收進書包！" />
+      </div>
+      <button id="btnConfirmAddTask" class="primary-btn">⭐ 發布獵人委託任務！</button>
+    </div>
+  </div>
+
+  <!-- Family Account & Cloud Sync Auth Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="margin:0; font-size:18px; font-weight:800;">🔐 家族編輯權限＆雲端即時同步登入</h2>
+        <button class="secondary-btn" data-close="authModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+
+      <div id="authStatusBox" style="padding:12px; border-radius:12px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.32); font-size:13px; line-height:1.55;"></div>
+
+      <div>
+        <span class="field-label">✅ 已授權可編輯家族帳號白名單（非名單內皆為「唯讀檢視、無法寫入雲端」）</span>
+        <div id="allowlistDisplay" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div id="authLoginBox" style="display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:12px; background:var(--background, #071124); border:1px solid var(--border, rgba(148,163,184,0.24));">
+        <label class="field-label" for="authEmailInput" style="margin:0;">步驟 1：選擇上方帳號或輸入家族 Gmail，寄送登入驗證碼</label>
+        <div style="display:flex; gap:8px;">
+          <input id="authEmailInput" class="text-input" type="email" placeholder="例如：daiziting1029@gmail.com" />
+          <button id="btnAuthEmailLogin" class="primary-btn" style="white-space:nowrap;">📧 寄送驗證碼</button>
+        </div>
+
+        <div id="authOtpBox" style="display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.28);">
+          <label class="field-label" for="authOtpInput" style="margin:0; color:#4ade80;">步驟 2：輸入 Gmail 收到的 6 位數驗證碼（在 iPad 桌面開啟時直接輸入即可，免跳出 App！）</label>
+          <div style="display:flex; gap:8px;">
+            <input id="authOtpInput" class="text-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="請輸入信中的驗證碼（例：123456）" />
+            <button id="btnVerifyOtp" class="primary-btn" style="white-space:nowrap; background:#22c55e; color:#052e16;">✅ 驗證登入</button>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted-foreground, #94a3b8);">💡 電腦端也可以直接點擊信中的登入連結；驗證一次後 iPad 與電腦會自動長期保持登入與即時同步！</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btnForcePullCloud" class="secondary-btn" style="flex:1;">🔄 立即從雲端拉取最新進度</button>
+        <button id="btnSwitchViewOnly" class="secondary-btn" style="flex:1;">👁️ 登出／唯讀模式</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'zitingHunterCosmos_v1';
+      const LEGACY_KEYS = [];
+      const AUTH_STORAGE_KEY = 'zitingHunterCosmos_authEmail_v1';
+
+      // Family Editor Allowlist (same 5 family accounts — non-listed visitors are View-Only!)
+      const ALLOWED_EDITORS = [
+        { email: 'taichenfung@gmail.com',    role: '👑 爸爸（獵人協會管理）' },
+        { email: 'chihlin1004@gmail.com',    role: '👑 媽媽（獵人協會管理）' },
+        { email: 'daiziting1029@gmail.com',  role: '⭐ 梓庭（星級獵人本人）' },
+        { email: 'daiting1029@gmail.com',    role: '⭐ 梓庭（備用帳號）' },
+        { email: 'taitzuchen0827@gmail.com', role: '⚡ 梓宸弟弟（應援隊友）' }
+      ];
+
+      // Cloud Auth & Realtime Sync config (Shared Supabase project, dedicated rowId='ziting-main')
+      const CLOUD_CONFIG = {
+        provider: 'supabase',
+        supabaseUrl: 'https://pbrpsuqkoieazrrsevxp.supabase.co',
+        supabaseAnonKey: 'sb_publishable_No7koCbKrrNC5G0-3oKpvA_IFzC-utk',
+        rowId: 'ziting-main',
+        redirectUrl: 'https://taichenfung-svg.github.io/ziting-hunter-cosmos/'
+      };
+
+      const sbClient = (
+        CLOUD_CONFIG.provider === 'supabase' &&
+        CLOUD_CONFIG.supabaseUrl &&
+        CLOUD_CONFIG.supabaseAnonKey &&
+        window.supabase &&
+        typeof window.supabase.createClient === 'function'
+      )
+        ? window.supabase.createClient(CLOUD_CONFIG.supabaseUrl, CLOUD_CONFIG.supabaseAnonKey, {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true
+            }
+          })
+        : null;
+
+      const deviceClientId = 'dev-' + Math.random().toString(36).slice(2, 10);
+      let cloudSession = null;
+      let cloudSyncState = sbClient ? 'connecting' : 'local'; // 'connecting' | 'synced' | 'syncing' | 'readonly' | 'permission_error' | 'offline' | 'local'
+      let cloudRealtimeChannel = null;
+      let cloudPushTimer = null;
+      let isApplyingRemote = false;
+      let lastCloudUpdatedAt = null;
+      let pendingOtpEmail = '';
+
+      let currentUserEmail = '';
+      if (!sbClient) {
+        try {
+          currentUserEmail = (localStorage.getItem(AUTH_STORAGE_KEY) || '').trim().toLowerCase();
+        } catch (e) {}
+      }
+
+      function getEditorProfile(email) {
+        const clean = (email || '').trim().toLowerCase();
+        return ALLOWED_EDITORS.find(a => a.email.toLowerCase() === clean) || null;
+      }
+
+      function canEdit() {
+        if (sbClient) {
+          const email = (cloudSession?.user?.email || '').trim().toLowerCase();
+          return Boolean(email && getEditorProfile(email));
+        }
+        return Boolean(getEditorProfile(currentUserEmail));
+      }
+
+      function requireEdit(openPrompt = true) {
+        if (canEdit()) return true;
+        showToast('👁️ 目前為唯讀檢視模式，請以授權家族 Gmail 驗證登入後即可編輯並雲端同步！');
+        if (openPrompt) openAuthModal();
+        return false;
+      }
+
+      // Ziting's Weekly Schedule (Grade 6 Danfeng Elementary — Draft v1, easy to refine when school timetable arrives!)
+      const WEEKLY_SCHEDULE = {
+        '1': { label: '週一', tags: ['🏃 田徑隊練習', '🎹 鋼琴課（暫排週一）', '📖 自修＋評量 20 分鐘'], tip: '週一起跑日！先開 20 分鐘「念力專注計時器」讀完自修＋寫評量，再去享受田徑練習與鋼琴！回家記得掛外套、收東西！' },
+        '2': { label: '週二', tags: ['🏃 田徑隊練習', '🎻 學校弦樂團練（第一部首席）'], tip: '週二弦樂團練日！身為第一部首席，帶齊小提琴與譜全力備戰明年 3 月全國賽！寫完作業後再花 20 分鐘清掉一個單元評量！' },
+        '3': { label: '週三', tags: ['🌍 思奇英文', '🏊 晚上 YMCA 游泳 9 級（衝 10 級！）'], tip: '週三高能量戰鬥日！空檔先用番茄鐘解決作業＋自修，晚上去 YMCA 游泳 9 級衝刺晉級 10 級（+600 戒尼大獎）！' },
+        '4': { label: '週四', tags: ['🏃 田徑隊練習', '📖 國數自然社會自修＆評量重點日'], tip: '週四沒有晚上才藝課，是把各科「自修讀懂＋評量寫完」的黃金衝刺夜！把弱點單元一次掃光，期末穩進前 5 名！' },
+        '5': { label: '週五', tags: ['🏃 田徑隊練習', '🌍 思奇英文', '🗣️ 線上英文（每週1次）'], tip: '週五思奇英文＋準備週末！先把本週各科評量與錯題訂正清完，週日就能滿滿戒尼換零用錢、甜食或去逛夜市！' },
+        '6': { label: '週六', tags: ['🎻 上午小提琴個練', '🏫 下午國文＆數學補習班（新莊國中資優衝刺）'], tip: '週六雙核心日！上午精修小提琴首席獨奏與全國賽難段，下午專心吸收國數補習班解題技巧，朝「新莊國中資優班」邁進！' },
+        '0': { label: '週日', tags: ['💰 每週戒尼結算換零用錢＆願望', '📖 補習班＆五科錯題總整理', '🧺 整理書包與房間'], tip: '週日跟爸媽結算本週戒尼換零用錢、吃甜食或去夜市玩！順便把書桌收乾淨、髒衣服丟洗衣機，迎接新的一週！' }
+      };
+
+      // Hunter x Hunter Nen Categories (念能力系統配色)
+      const TYPE_META = {
+        electric: { name: '強化系・學業衝刺', icon: '⚡', color: '#facc15', glow: 'rgba(250, 204, 21, 0.45)', dark: '#713f12' },
+        fire:     { name: '變化系・弦樂鋼琴', icon: '🎻', color: '#fb923c', glow: 'rgba(251, 146, 60, 0.45)', dark: '#7c2d12' },
+        water:    { name: '放出系・田徑游泳', icon: '🏃', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.45)', dark: '#0c4a6e' },
+        grass:    { name: '具現化系・家事健康', icon: '🌿', color: '#4ade80', glow: 'rgba(74, 222, 128, 0.45)', dark: '#14532d' },
+        star:     { name: '操作系・英語資優', icon: '🧠', color: '#c084fc', glow: 'rgba(192, 132, 252, 0.45)', dark: '#581c87' }
+      };
+
+      // Hunter License Rank Progression & Nen Aura Emblems
+      const PARTNERS = {
+        enhancer:   { id: 'enhancer',   label: '強化系・黃金念力（小傑系）', color: '#22c55e', stages: ['見習考生・無星', '★ 一星見習獵人', '★★ 二星首席獵人', '★★★ 三星傳說獵人'] },
+        transmuter: { id: 'transmuter', label: '變化系・疾風迅雷（奇犽系）', color: '#38bdf8', stages: ['見習考生・無星', '★ 一星電光獵人', '★★ 二星疾速獵人', '★★★ 三星神速獵人'] },
+        emitter:    { id: 'emitter',    label: '放出系・烈焰黃金（隊長系）', color: '#facc15', stages: ['見習考生・無星', '★ 一星金盾獵人', '★★ 二星衝刺獵人', '★★★ 三星冠軍獵人'] },
+        specialist: { id: 'specialist', label: '特質系・緋紅星眼（酷拉系）', color: '#f43f5e', stages: ['見習考生・無星', '★ 一星緋紅獵人', '★★ 二星智謀獵人', '★★★ 三星特質獵人'] }
+      };
+
+      // Custom Hunter x Hunter Association License & Nen Star SVG
+      function getPartnerSVG(partnerId, stageIdx, size = 34) {
+        const p = PARTNERS[partnerId] || PARTNERS.enhancer;
+        const c = p.color;
+        const stars = Math.min(3, Math.max(0, stageIdx));
+        const starRow = Array.from({ length: stars }).map((_, idx) => {
+          const sx = 20 + (idx - (stars - 1) / 2) * 8;
+          return `<circle cx="${sx}" cy="33" r="2.2" fill="#facc15" />`;
+        }).join('');
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+          <polygon points="20,3 34,11 34,29 20,37 6,29 6,11" fill="#0f172a" stroke="${c}" stroke-width="2.2"/>
+          <polygon points="20,8 29,20 20,32 11,20" fill="${c}" opacity="0.22" stroke="${c}" stroke-width="1.4"/>
+          <path d="M13 13 L27 27 M27 13 L13 27" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="3.6" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+          ${starRow}
+        </svg>`;
+      }
+
+      // Daily Self-Study & Workbook Anti-Miss Contact Book (Mon-Sun)
+      function createContactBook() {
+        return {
+          '1': {
+            dateLabel: '星期一（🏃 田徑隊・🎹 鋼琴課）',
+            focus: '先開 20 分鐘專注計時器：把今日學校作業＋對應單元的「自修精讀」與「評量」一次清空！',
+            items: [
+              { id: 'cb-1-1', title: '國語（康軒六上）今日作業＋自修生字詞精讀＋評量 1 頁', brought: false, done: false, packed: false },
+              { id: 'cb-1-2', title: '數學（翰林六上）今日習作＋自修例題看懂＋評量練習', brought: false, done: false, packed: false },
+              { id: 'cb-1-3', title: '自然／社會（翰林六上）畫自修重點＋補寫評量題', brought: false, done: false, packed: false }
+            ]
+          },
+          '2': {
+            dateLabel: '星期二（🏃 田徑隊・🎻 弦樂團練）',
+            focus: '弦樂第一部首席團練日！出發前先收好琴譜，回家專注 20 分鐘搞定數學習作＆評量！',
+            items: [
+              { id: 'cb-2-1', title: '國語（康軒六上）課文大意整理＋評量寫完紅筆訂正', brought: false, done: false, packed: false },
+              { id: 'cb-2-2', title: '數學（翰林六上）U6 圓周長 / U7 比例尺評量訂正', brought: false, done: false, packed: false },
+              { id: 'cb-2-3', title: '英語（康軒 Wonder World 7）單字句型念讀 10 分鐘', brought: false, done: false, packed: false }
+            ]
+          },
+          '3': {
+            dateLabel: '星期三（🌍 思奇英文・🏊 晚上 YMCA 9 級）',
+            focus: '滿檔日！善用空檔先把學校作業＆評量寫完，晚上去 YMCA 9 級衝刺晉級 10 級！',
+            items: [
+              { id: 'cb-3-1', title: '學校今日聯絡簿作業全部完成並裝包', brought: false, done: false, packed: false },
+              { id: 'cb-3-2', title: '思奇英文課前預習＆作業檢查', brought: false, done: false, packed: false },
+              { id: 'cb-3-3', title: '數學／自然自修複習 1 個小節（20 分鐘計時）', brought: false, done: false, packed: false }
+            ]
+          },
+          '4': {
+            dateLabel: '星期四（🏃 田徑隊・📖 自修評量黃金衝刺夜）',
+            focus: '沒有晚上才藝課！今晚專攻「還沒寫完的各科評量」與「自修重點整理」，把期中考的缺口全部補滿！',
+            items: [
+              { id: 'cb-4-1', title: '自然（翰林六上 U3 大地 / U4 電磁）自修精讀＋評量完成', brought: false, done: false, packed: false },
+              { id: 'cb-4-2', title: '社會（翰林六上 經濟與法治）自修畫重點＋評量完成', brought: false, done: false, packed: false },
+              { id: 'cb-4-3', title: '數學（翰林六上）錯題重新算一遍（不看解答）', brought: false, done: false, packed: false }
+            ]
+          },
+          '5': {
+            dateLabel: '星期五（🏃 田徑隊・🌍 思奇英文）',
+            focus: '清完本週學校作業與評量＋準備明天上午小提琴＆下午國數資優補習班！',
+            items: [
+              { id: 'cb-5-1', title: '國語／數學本週評量檢核（確認沒有空白頁！）', brought: false, done: false, packed: false },
+              { id: 'cb-5-2', title: '思奇英文作業＆每週 1 次線上英文對話準備', brought: false, done: false, packed: false },
+              { id: 'cb-5-3', title: '整理週六小提琴譜＋國數補習班講義裝包', brought: false, done: false, packed: false }
+            ]
+          },
+          '6': {
+            dateLabel: '星期六（🎻 早小提琴個練・🏫 下午國數資優補習班）',
+            focus: '上午小提琴個練衝刺全國賽，下午專心吸收國文數學補習班課程，目標新莊國中資優班！',
+            items: [
+              { id: 'cb-6-1', title: '週六下午國文補習班：筆記整理＋閱讀理解練習', brought: true, done: false, packed: false },
+              { id: 'cb-6-2', title: '週六下午數學補習班：資優進階題訂正與重算', brought: true, done: false, packed: false },
+              { id: 'cb-6-3', title: '校內五科自修＆評量補進度 1 回', brought: true, done: false, packed: false }
+            ]
+          },
+          '0': {
+            dateLabel: '星期日（💰 戒尼結算領零用錢・整理書包與房間）',
+            focus: '結算本週戒尼換零用錢或逛夜市甜食！晚上收好書桌、把看完的書歸位、整理週一書包！',
+            items: [
+              { id: 'cb-0-1', title: '檢查五科評量錯題本＋自修重點快速複習 20 分鐘', brought: true, done: false, packed: false },
+              { id: 'cb-0-2', title: '房間書本歸位、髒衣服丟洗衣機、備好週一書包與運動服', brought: true, done: false, packed: false }
+            ]
+          }
+        };
+      }
+
+      // Danfeng Elementary (新北市新莊區丹鳳國小) 115-1 Grade 6 Official Publishers Finals Roadmap (1/8-1/9)
+      function createExamRoadmap() {
+        return [
+          {
+            subject: '國語｜康軒六上（L7–L12・自修＋評量必清）',
+            color: '#facc15',
+            units: [
+              { id: 'zt-c1', name: 'L7 大小剛好的鞋子＆L8 狐假虎威（自修成語＋評量）', week: '11/30–12/06', level: 1 },
+              { id: 'zt-c2', name: 'L9 空城計（古文故事理解、修辭與自修重點）', week: '12/07–12/13', level: 0 },
+              { id: 'zt-c3', name: 'L10 耶誕節＆L11 下午茶風波（閱讀理解＋生字評量）', week: '12/14–12/20', level: 0 },
+              { id: 'zt-c4', name: 'L12 祕密花園＆統整活動（形近字、多音字與作文）', week: '12/21–12/28', level: 0 },
+              { id: 'zt-c5', name: '全範圍自修錯字歸零＋評量模擬考卷計時驗收', week: '12/29–01/07', level: 0 }
+            ]
+          },
+          {
+            subject: '數學｜翰林六上（U5–U8＋私中資優題）',
+            color: '#38bdf8',
+            units: [
+              { id: 'zt-m1', name: 'U5 兩量關係（基準量、比較量、母子和與母子差）', week: '期中銜接・評量必熟', level: 1 },
+              { id: 'zt-m2', name: 'U6 圓周長與扇形周長（圓周率 3.14、複合圖形周長）', week: '12/01–12/10', level: 1 },
+              { id: 'zt-m3', name: 'U7 放大、縮小與比例尺（對應邊角、地圖比例尺換算）', week: '12/11–12/20', level: 0 },
+              { id: 'zt-m4', name: 'U8 怎樣解題（間隔問題、數形規則、組合與和差問題）', week: '12/21–12/31', level: 0 },
+              { id: 'zt-m5', name: '翰林評量全清＋計算零粗心模擬卷（衝前五名＆資優班！）', week: '01/01–01/07', level: 0 }
+            ]
+          },
+          {
+            subject: '自然｜翰林六上（單元3＆單元4）',
+            color: '#4ade80',
+            units: [
+              { id: 'zt-s1', name: '單元3 發現大地的奧祕（流水作用、岩石礦物、地震防災）', week: '12/01–12/14', level: 0 },
+              { id: 'zt-s2', name: '單元4 電磁與生活（指北針、通電生磁、電磁鐵與生活應用）', week: '12/15–12/28', level: 0 },
+              { id: 'zt-s3', name: '翰林自然自修重點背誦＋評量實驗圖表題總複習', week: '12/29–01/07', level: 0 }
+            ]
+          },
+          {
+            subject: '社會｜翰林六上（單元三～單元六）',
+            color: '#fb923c',
+            units: [
+              { id: 'zt-so1', name: '單元三 投資理財與經濟活動（貨幣、儲蓄投資與理財觀念）', week: '12/01–12/12', level: 0 },
+              { id: 'zt-so2', name: '單元四 法治你我他（道德與法律、人權保障與法治精神）', week: '12/13–12/24', level: 0 },
+              { id: 'zt-so3', name: '單元五＆六 社會變遷與生活（工商業、多元文化＋評量總複習）', week: '12/25–01/07', level: 0 }
+            ]
+          },
+          {
+            subject: '英語｜康軒 Wonder World 7（U3–U4 ＆ Review 2）',
+            color: '#c084fc',
+            units: [
+              { id: 'zt-e1', name: 'Unit 3 單字拼寫、句型與自然發音（搭配自修＋聽力）', week: '12/01–12/13', level: 1 },
+              { id: 'zt-e2', name: 'Unit 4 課文對話、文法應用與評量練習', week: '12/14–12/27', level: 0 },
+              { id: 'zt-e3', name: 'Review 2 ＆ Culture（全範圍拼字、文法與閱讀滿分驗收）', week: '12/28–01/07', level: 0 }
+            ]
+          }
+        ];
+      }
+
+      // Verified Online Learning Resource Links for Danfeng Grade 6 (115-1)
+      const EXAM_UNIT_RESOURCES = {
+        'zt-c1': [
+          { label: '📚 學習吧 康軒六上國語', url: 'https://www.learnmode.net/course/592060/content' },
+          { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
+        ],
+        'zt-c2': [
+          { label: '📚 學習吧 康軒六上國語', url: 'https://www.learnmode.net/course/592060/content' },
+          { label: '🎬 空城計課文導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%85%AD%E4%B8%8A+%E5%9C%8B%E8%AA%9E+%E7%A9%BA%E5%9F%8E%E8%A8%88' }
+        ],
+        'zt-c3': [
+          { label: '📚 學習吧 康軒六上國語', url: 'https://www.learnmode.net/course/592060/content' },
+          { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
+        ],
+        'zt-c4': [
+          { label: '📚 學習吧 康軒六上國語', url: 'https://www.learnmode.net/course/592060/content' },
+          { label: '🎬 祕密花園課文導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%85%AD%E4%B8%8A+%E5%9C%8B%E8%AA%9E+%E7%A5%95%E5%AF%86%E8%8A%B1%E5%9C%92' }
+        ],
+        'zt-c5': [
+          { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' },
+          { label: '📚 學習吧 康軒六年級總覽', url: 'https://www.learnmode.net/course_library/2468/sixth-grade' }
+        ],
+        'zt-m1': [
+          { label: '⚡ 均一 翰林六上 U5 兩量關係', url: 'https://www.junyiacademy.org/topics/h-m6a-c05' }
+        ],
+        'zt-m2': [
+          { label: '⚡ 均一 翰林六上 U6 圓周長與扇形', url: 'https://www.junyiacademy.org/topics/h-m6a-c06' }
+        ],
+        'zt-m3': [
+          { label: '⚡ 均一 翰林六上 U7 放大縮小與比例尺', url: 'https://www.junyiacademy.org/topics/tainan-di-h-m6a-c07' }
+        ],
+        'zt-m4': [
+          { label: '⚡ 均一 翰林六上 U8 怎樣解題', url: 'https://www.junyiacademy.org/topics/h-m6a-c08' }
+        ],
+        'zt-m5': [
+          { label: '⚡ 均一 翰林六上全單元', url: 'https://www.junyiacademy.org/topics/h-m6a' },
+          { label: '🧠 均一 六年級進階數學', url: 'https://www.junyiacademy.org/topics/math-6' }
+        ],
+        'zt-s1': [
+          { label: '🪨 均一 六年級 地表的變化', url: 'https://www.junyiacademy.org/topics/99ns-g6-03' },
+          { label: '🎬 翰林六上 U3 發現大地的奧祕', url: 'https://www.youtube.com/watch?v=aZlq50tnyJ0' }
+        ],
+        'zt-s2': [
+          { label: '🧲 均一 六年級 電磁作用與電磁鐵', url: 'https://www.junyiacademy.org/topics/ns-g6-03' }
+        ],
+        'zt-s3': [
+          { label: '🔬 均一 國小高年級自然總覽', url: 'https://www.junyiacademy.org/topics/ns-ele-high' }
+        ],
+        'zt-so1': [
+          { label: '📚 學習吧 翰林六上社會', url: 'https://www.learnmode.net/course/591396/content' },
+          { label: '🌏 均一 國小六年級社會（經濟與理財）', url: 'https://www.junyiacademy.org/topics/coocele-t6' }
+        ],
+        'zt-so2': [
+          { label: '🌏 均一 國小六年級社會（法律與人權）', url: 'https://www.junyiacademy.org/topics/coocele-t6' },
+          { label: '📚 學習吧 翰林六上社會', url: 'https://www.learnmode.net/course/591396/content' }
+        ],
+        'zt-so3': [
+          { label: '🌏 均一 國小六年級社會總複習', url: 'https://www.junyiacademy.org/topics/coocele-t6' }
+        ],
+        'zt-e1': [
+          { label: '🔤 均一 康軒 Wonder World 7', url: 'https://www.junyiacademy.org/topics/k-ww-7' },
+          { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
+        ],
+        'zt-e2': [
+          { label: '🔤 均一 康軒 Wonder World 7', url: 'https://www.junyiacademy.org/topics/k-ww-7' },
+          { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
+        ],
+        'zt-e3': [
+          { label: '🔤 均一 Wonder World 7 全冊複習', url: 'https://www.junyiacademy.org/topics/k-ww-7' },
+          { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
+        ]
+      };
+
+      function getContactBookResourceLinks(title) {
+        const t = String(title || '');
+        const links = [];
+        if (/國語|國文|康軒六上|生字|空城計|自修/.test(t)) {
+          links.push({ label: '📚 學習吧六上國語', url: 'https://www.learnmode.net/course/592060/content' });
+          links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
+        }
+        if (/數學|圓周長|比例尺|翰林六上|錯題/.test(t)) {
+          links.push({ label: '⚡ 均一 翰林六上數學', url: 'https://www.junyiacademy.org/topics/h-m6a' });
+        }
+        if (/自然|大地|電磁/.test(t)) {
+          links.push({ label: '🔬 均一 高年級自然', url: 'https://www.junyiacademy.org/topics/ns-ele-high' });
+        }
+        if (/社會|經濟|法治/.test(t)) {
+          links.push({ label: '🌏 均一 六年級社會', url: 'https://www.junyiacademy.org/topics/coocele-t6' });
+        }
+        if (/Wonder World|英語|英文/.test(t)) {
+          links.push({ label: '🔤 均一 WW7 英語', url: 'https://www.junyiacademy.org/topics/k-ww-7' });
+        }
+        return links;
+      }
+
+      const SWIM_PROMO_COINS = 600;
+
+      function createDefaultNodes() {
+        return [
+          { id: 'core', parentId: null, kind: 'core', title: '梓庭獵人核心', type: 'star', progress: 0, xp: 0, weight: 1, note: '丹鳳小提琴第一部首席 × 田徑三金隊長！用念力專注攻下期末前五名＆新莊國中資優班！', x: 0, y: 0 },
+
+          // 5 Nen Galaxies (念能力五大星系)
+          { id: 'hub-school', parentId: 'core', kind: 'hub', title: '⚡ 強化系・學業主線 (×2.5)', type: 'electric', progress: 0, xp: 0, weight: 2.5, note: '最高強化權重！把「作業→自修精讀→評量寫完訂正」打滿，期末前五名到手＋解鎖手機＆Switch！', x: -285, y: -155 },
+          { id: 'hub-music',  parentId: 'core', kind: 'hub', title: '🎻 變化系・首席弦樂', type: 'fire', progress: 0, xp: 0, weight: 1.5, note: '丹鳳第一部首席！週二團練、週六早個練、每週鋼琴，剛奪新北特優，全力衝刺明年 3 月全國賽！', x: 285, y: -155 },
+          { id: 'hub-lang',   parentId: 'core', kind: 'hub', title: '🧠 操作系・英語資優', type: 'star', progress: 0, xp: 0, weight: 1.5, note: '思奇英文(每週2天)＋線上英文(每週1次)＋週六下午國數補習班，鎖定目標：新莊國中資優班！', x: 0, y: -275 },
+          { id: 'hub-sport',  parentId: 'core', kind: 'hub', title: '🏃 放出系・田徑游泳', type: 'water', progress: 0, xp: 0, weight: 1.5, note: '田徑隊三金隊長(100m 13~14s)＋週三晚 YMCA 游泳 9→10 級＋每日跳繩 100 下或吊單槓 10 秒！', x: 275, y: 170 },
+          { id: 'hub-life',   parentId: 'core', kind: 'hub', title: '🌿 具現化系・家事健康', type: 'grass', progress: 0, xp: 0, weight: 1.8, note: '回家掛外套、收書歸位、髒衣丟洗衣機、準時洗澡＋幫忙家事＋吃魚喝牛奶吃蛋！', x: -275, y: 170 },
+
+          // ⚡ Enhancer: Schoolwork Tasks (Self-Study + Practice Workbook Focus Chain!)
+          { id: 't-bring', parentId: 'hub-school', kind: 'task', title: '① 今日學校作業寫完檢查', type: 'electric', progress: 0, xp: 45, weight: 2.5, isSchoolCore: true, note: '放學先開 20 分鐘專注計時器把學校作業寫完，不邊寫邊滑手機！', x: -515, y: -265 },
+          { id: 't-do',    parentId: 'hub-school', kind: 'task', title: '② 對應單元「自修」精讀畫重點', type: 'electric', progress: 0, xp: 65, weight: 2.5, isSchoolCore: true, note: '克服期中考盲點！每天選 1 科把自修重點讀懂、關鍵句念出來加深理解！', x: -555, y: -140 },
+          { id: 't-hand',  parentId: 'hub-school', kind: 'task', title: '③ 對應單元「評量」寫完訂正', type: 'electric', progress: 0, xp: 65, weight: 2.5, isSchoolCore: true, note: '絕不留空白頁！寫完立刻對答案，紅筆訂正並搞懂每一題錯在哪裡！', x: -500, y: -20 },
+          { id: 't-exam',  parentId: 'hub-school', kind: 'task', title: '期末考前五名・專注計時 20 分', type: 'electric', progress: 0, xp: 45, weight: 2.0, note: '丹鳳六上五科：國語(康軒)／數學(翰林)／自然(翰林)／社會(翰林)／英語(WW7)！', x: -355, y: -340 },
+
+          // 🎻 Transmuter: Violin Concertmaster & Piano
+          { id: 't-vsolo', parentId: 'hub-music', kind: 'task', title: '小提琴個練（週六早／第一部首席）', type: 'fire', progress: 0, xp: 35, weight: 1.5, scheduleDays: ['6'], note: '丹鳳第一部首席！週六上午個練精修弓法與音準，平時保持每天練琴手感！', x: 505, y: -260 },
+          { id: 't-vorch', parentId: 'hub-music', kind: 'task', title: '弦樂團練（週二合奏／3月全國賽）', type: 'fire', progress: 0, xp: 35, weight: 1.4, scheduleDays: ['2'], note: '上週與弟弟奪新北區特優！身為第一部首席，帶領團員衝刺明年 3 月全國賽特優！', x: 545, y: -130 },
+          { id: 't-piano', parentId: 'hub-music', kind: 'task', title: '鋼琴課＆每週練琴（每週 1 天）', type: 'fire', progress: 0, xp: 30, weight: 1.2, scheduleDays: ['1'], note: '每週一次鋼琴課＋保持雙手音感與節奏流暢度！', x: 495, y: -10 },
+
+          // 🧠 Manipulator: English + Saturday Gifted Cram School
+          { id: 't-eng',    parentId: 'hub-lang', kind: 'task', title: '思奇英文(每週2天)＆線上英文(1次)', type: 'star', progress: 0, xp: 35, weight: 1.4, scheduleDays: ['3', '5'], note: '思奇英文實體課每週 2 天＋每週 1 次線上英文對話＋校內 Wonder World 7！', x: -185, y: -425 },
+          { id: 't-gifted', parentId: 'hub-lang', kind: 'task', title: '週六下午國數補習班（新莊資優衝刺）', type: 'star', progress: 0, xp: 45, weight: 1.6, scheduleDays: ['6'], note: '目標考上「新莊國中資優班」！週六下午國文＆數學補習班講義一定要回家複習訂正！', x: 0, y: -465 },
+          { id: 't-focus',  parentId: 'hub-lang', kind: 'task', title: '錯題理解筆記（問懂 3 題不跳過）', type: 'star', progress: 0, xp: 30, weight: 1.3, scheduleDays: ['4', '0'], note: '遇到看不懂的國數題別直接跳過！標記起來看均一影片或問爸媽／補習班老師搞懂它！', x: 190, y: -425 },
+
+          // 🏃 Emitter: Track Captain, YMCA Level 9->10 Swim, Daily Rope/Bar Hang
+          { id: 't-track-team', parentId: 'hub-sport', kind: 'task', title: '田徑隊隊長練習（100m 13~14s 破PB）', type: 'water', progress: 0, xp: 40, weight: 1.5, scheduleDays: ['1', '2', '4', '5'], note: '新莊區三金一銀隊長（100m🥇・60m🥇・8×100🥇・4×100🥈）！享受跑道衝刺，朝破 13 秒邁進！', x: 510, y: 110 },
+          { id: 't-swim',       parentId: 'hub-sport', kind: 'task', title: '週三晚YMCA游泳9級（衝10級 +600戒尼）', type: 'water', progress: 0, xp: 40, weight: 1.4, scheduleDays: ['3'], note: '週三晚上 YMCA 游泳 9 級！全力突破晉級 10 級，達成立即領 +600 戒尼大獎！', x: 495, y: 240 },
+          { id: 't-fitness',    parentId: 'hub-sport', kind: 'task', title: '每日體能：跳繩100下 或 吊單槓吊10秒', type: 'water', progress: 0, xp: 25, weight: 1.1, note: '每天二選一：跳繩 100 下，或是吊單槓懸吊 10 秒！強化核心爆發力與起跑力量！', x: 325, y: 340 },
+
+          // 🌿 Conjurer: Home Habits, Chores & Healthy Nutrition (Fish, Milk, Egg!)
+          { id: 't-gear',   parentId: 'hub-life', kind: 'task', title: '回家掛外套＋收東西＆書看完歸位', type: 'grass', progress: 0, xp: 35, weight: 1.8, note: '一回家掛好外套、書包裝備放定點、看完書立刻歸位、吃完東西收拾垃圾與碗盤到廚房！', x: -510, y: 95 },
+          { id: 't-bath',   parentId: 'hub-life', kind: 'task', title: '準時洗澡＋髒衣丟洗衣機＋刮乾浴室水', type: 'grass', progress: 0, xp: 35, weight: 1.8, note: '不拖延準時去洗澡！換下來的髒衣服直接拿去洗衣機，洗完順手刮乾浴室的水！', x: -520, y: 205 },
+          { id: 't-chores', parentId: 'hub-life', kind: 'task', title: '家事神隊友（烘衣機/洗衣機/碗盤）', type: 'grass', progress: 0, xp: 35, weight: 1.5, note: '幫忙收烘衣機衣服、幫忙啟動洗衣機洗衣、收拾碗盤到廚房／洗碗機，每項都能額外賺戒尼換零用錢！', x: -455, y: 315 },
+          { id: 't-eat',    parentId: 'hub-life', kind: 'task', title: '健康營養念力（吃魚＋喝牛奶＋吃蛋）', type: 'grass', progress: 0, xp: 35, weight: 1.5, note: '田徑衝刺＆大腦專注力超級燃料！每天有吃魚🐟、喝牛奶🥛、吃蛋🥚就立刻點亮加戒尼！', x: -305, y: 380 }
+        ];
+      }
+
+      function createDefaultState() {
+        return {
+          trainerName: '梓庭獵人',
+          partnerId: 'enhancer',
+          streakDays: 1,
+          soundEnabled: true,
+          viewMode: 'mindmap',
+          spaceTheme: 'cosmos',
+          selectedDay: '1',
+          walletPoints: 150,
+          weeklyScores: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 },
+          settledDays: {},
+          nodes: createDefaultNodes(),
+          synapses: [
+            { id: 's-1', from: 't-bring', to: 't-do',    label: '寫完作業→立刻精讀自修' },
+            { id: 's-2', from: 't-do',    to: 't-hand',  label: '讀懂自修→清完評量訂正' },
+            { id: 's-3', from: 't-hand',  to: 't-gifted', label: '穩拿前五名→新莊國中資優班！' },
+            { id: 's-4', from: 't-vsolo', to: 't-vorch', label: '週六個練→首席衝刺3月全國賽' },
+            { id: 's-5', from: 't-eat',   to: 't-track-team', label: '魚＋奶＋蛋→100m 衝破 13 秒！' }
+          ],
+          contactBook: createContactBook(),
+          examRoadmap: createExamRoadmap(),
+          milestones: {
+            violinStage: 2,
+            swimLevel: 9,
+            swimSubBadge: '9級衝刺',
+            swimNote: '週三晚上 YMCA 游泳 9 級！完成 9 級各階段檢定與晉級 10 級，解鎖 +600 戒尼大獎勵！',
+            swimSkills: [
+              { id: 'zsw-1', name: '9級體能：四式長泳耐力與划水節奏穩定', done: false, rewardClaimed: false, coins: 150 },
+              { id: 'zsw-2', name: '9級技巧：蝶仰蛙捷轉身與出發跳水達標', done: false, rewardClaimed: false, coins: 150 },
+              { id: 'zsw-3', name: '🏆 正式晉級 YMCA 10 級大關卡！', done: false, rewardClaimed: false, coins: 600 }
+            ],
+            trackBestSec: 13.8,
+            trackHistory: [{ date: '新莊區金牌', sec: 13.8 }],
+            trackMedals: [
+              { id: 'tm-1', name: '🥇 新莊區 100m 金牌', done: true },
+              { id: 'tm-2', name: '🥇 新莊區 60m 金牌', done: true },
+              { id: 'tm-3', name: '🥇 新莊區 8×100 接力金牌', done: true },
+              { id: 'tm-4', name: '🥈 新莊區 4×100 接力銀牌', done: true }
+            ],
+            giftedChecks: [
+              { id: 'gf-1', name: '週六下午國文補習班筆記＆閱讀訂正完成', done: false },
+              { id: 'gf-2', name: '週六下午數學補習班進階題重算完成', done: false },
+              { id: 'gf-3', name: '本週五科「自修」對應單元全部讀過一遍', done: false },
+              { id: 'gf-4', name: '本週五科「評量」全部寫完且紅筆訂正', done: false }
+            ],
+            trackRunsThisWeek: 1,
+            pomodorosThisWeek: 0,
+            dailyChores: [
+              { id: 'zch-coat',   label: '🧥 回家掛好外套', coins: 10, done: false },
+              { id: 'zch-books',  label: '📚 看完的書＆桌面收拾歸位', coins: 15, done: false },
+              { id: 'zch-dirty',  label: '👕 髒衣服拿去洗衣機', coins: 10, done: false },
+              { id: 'zch-bath',   label: '🛁 準時洗澡不拖延', coins: 15, done: false },
+              { id: 'zch-squee',  label: '🚿 洗完澡刮乾浴室的水', coins: 15, done: false },
+              { id: 'zch-table',  label: '🍽️ 吃完收垃圾＆碗盤到廚房', coins: 10, done: false },
+              { id: 'zch-dryer',  label: '🧺 幫忙收烘衣機衣服', coins: 15, done: false },
+              { id: 'zch-washer', label: '🫧 幫忙啟動洗衣機洗衣', coins: 15, done: false }
+            ],
+            dailyNutrition: [
+              { id: 'znu-fish', label: '🐟 今日有吃魚', coins: 20, done: false },
+              { id: 'znu-milk', label: '🥛 今日有喝牛奶', coins: 15, done: false },
+              { id: 'znu-egg',  label: '🥚 今日有吃蛋', coins: 15, done: false }
+            ]
+          },
+          rewards: [
+            { id: 'zrw-1', icon: '📱', title: '手機遊戲 / Switch 30 分鐘', cost: 180, note: '需當日強化系學業（作業＋自修＋評量）達 80% 解鎖！' },
+            { id: 'zrw-2', icon: '🍰', title: '喜歡吃的甜食／點心一份', cost: 220, note: '蛋糕、布丁、手搖飲或冰淇淋任選！' },
+            { id: 'zrw-3', icon: '💵', title: '兌換零用錢 NT$50', cost: 250, note: '存進自己的小金庫自由運用！' },
+            { id: 'zrw-4', icon: '💵', title: '兌換零用錢 NT$100', cost: 480, note: '超值換算！直接領現金零用錢！' },
+            { id: 'zrw-5', icon: '💍', title: '可愛飾品基金 NT$150', cost: 650, note: '挑選喜歡的耳夾、髮飾、手鍊或小飾品！' },
+            { id: 'zrw-6', icon: '🧸', title: '逛夜市＋夾娃娃／套圈圈大冒險', cost: 800, note: '週末帶你去夜市夾娃娃、套圈圈、吃美食！' },
+            { id: 'zrw-7', icon: '👑', title: '期末前五名＆新莊國中資優班傳說獎金', cost: 1500, note: '1/8–1/9 期末考前五名或錄取資優班解鎖終極大獎！' }
+          ],
+          redemptionLog: []
+        };
+      }
+
+      function migrateLegacyDefaults(targetState, baseState) {
+        if (!targetState || !Array.isArray(targetState.nodes)) return;
+        if (targetState.milestones) {
+          if (!Array.isArray(targetState.milestones.dailyChores)) targetState.milestones.dailyChores = baseState.milestones.dailyChores;
+          if (!Array.isArray(targetState.milestones.dailyNutrition)) targetState.milestones.dailyNutrition = baseState.milestones.dailyNutrition;
+          if (!Array.isArray(targetState.milestones.giftedChecks)) targetState.milestones.giftedChecks = baseState.milestones.giftedChecks;
+          if (!Array.isArray(targetState.milestones.trackMedals)) targetState.milestones.trackMedals = baseState.milestones.trackMedals;
+          if (!Array.isArray(targetState.milestones.trackHistory)) targetState.milestones.trackHistory = baseState.milestones.trackHistory;
+        }
+      }
+
+      function loadState() {
+        try {
+          const rawV5 = localStorage.getItem(STORAGE_KEY);
+          if (rawV5) {
+            const parsed = JSON.parse(rawV5);
+            if (parsed && Array.isArray(parsed.nodes)) {
+              const base = createDefaultState();
+              const out = Object.assign(base, parsed);
+              out.milestones = Object.assign(base.milestones, parsed.milestones || {});
+              migrateLegacyDefaults(out, base);
+              return out;
+            }
+          }
+          for (const key of LEGACY_KEYS) {
+            const rawOld = localStorage.getItem(key);
+            if (rawOld) {
+              const parsedOld = JSON.parse(rawOld);
+              if (parsedOld && Array.isArray(parsedOld.nodes)) {
+                const base = createDefaultState();
+                const oldProgById = new Map(parsedOld.nodes.map(n => [n.id, n.progress || 0]));
+                base.nodes.forEach(n => {
+                  if (oldProgById.has(n.id)) n.progress = oldProgById.get(n.id);
+                });
+                const mergedMilestones = Object.assign(base.milestones, parsedOld.milestones || {});
+                mergedMilestones.swimNote = base.milestones.swimNote;
+                if (!Array.isArray(mergedMilestones.swimSkills)) mergedMilestones.swimSkills = base.milestones.swimSkills;
+                if (!mergedMilestones.swimSubBadge) mergedMilestones.swimSubBadge = '紅';
+
+                const merged = Object.assign(base, {
+                  trainerName: parsedOld.trainerName || base.trainerName,
+                  partnerId: parsedOld.partnerId || base.partnerId,
+                  streakDays: parsedOld.streakDays || base.streakDays,
+                  walletPoints: typeof parsedOld.walletPoints === 'number' ? parsedOld.walletPoints : base.walletPoints,
+                  weeklyScores: parsedOld.weeklyScores || base.weeklyScores,
+                  settledDays: parsedOld.settledDays || base.settledDays,
+                  milestones: mergedMilestones,
+                  redemptionLog: parsedOld.redemptionLog || base.redemptionLog,
+                  examRoadmap: (key === 'zichenPokeCosmos_v4' || key === 'zichenPokeCosmos_v3') && parsedOld.examRoadmap ? parsedOld.examRoadmap : createExamRoadmap()
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+                return merged;
+              }
+            }
+          }
+          return createDefaultState();
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let selectedNodeId = null;
+      let linkMode = false;
+      let linkSourceId = null;
+      let lastEvoStage = 0;
+
+      // Canvas & Camera
+      const canvas = document.getElementById('cosmosCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+      const plannerView = document.getElementById('plannerView');
+      const rewardsView = document.getElementById('rewardsView');
+      const listView = document.getElementById('listView');
+      const inspector = document.getElementById('inspector');
+      const toastEl = document.getElementById('toast');
+      const hintBanner = document.getElementById('hintBanner');
+
+      const camera = { x: 0, y: 0, zoom: 0.9 };
+      let canvasWidth = 800;
+      let canvasHeight = 600;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const stars = Array.from({ length: 130 }, () => ({
+        x: (Math.random() - 0.5) * 2600,
+        y: (Math.random() - 0.5) * 1800,
+        r: Math.random() * 1.8 + 0.5,
+        phase: Math.random() * Math.PI * 2
+      }));
+      let bursts = [];
+      let floatingTexts = [];
+      let animTime = 0;
+
+      // Chiptune Sound
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const beep = (freq, start, dur, vol = 0.08, wave = 'triangle') => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, now + start);
+            gain.gain.setValueAtTime(vol, now + start);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + start);
+            osc.stop(now + start + dur);
+          };
+          if (type === 'capture') {
+            beep(523.25, 0, 0.09, 0.09);
+            beep(659.25, 0.07, 0.09, 0.09);
+            beep(783.99, 0.14, 0.11, 0.09);
+            beep(1046.5, 0.22, 0.2, 0.11);
+          } else if (type === 'evolve') {
+            [523, 587, 659, 784, 880, 1046, 1318].forEach((f, i) => beep(f, i * 0.075, 0.16, 0.1, 'square'));
+          } else if (type === 'step') {
+            beep(440, 0, 0.07, 0.06);
+            beep(587, 0.05, 0.09, 0.07);
+          } else if (type === 'link') {
+            beep(698, 0, 0.08, 0.06);
+            beep(880, 0.07, 0.11, 0.07);
+          } else {
+            beep(392, 0, 0.05, 0.05);
+          }
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2700);
+      }
+
+      const SHARED_STATE_KEYS = [
+        'trainerName', 'partnerId', 'streakDays', 'walletPoints',
+        'weeklyScores', 'settledDays', 'nodes', 'synapses',
+        'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog'
+      ];
+
+      function buildCloudPayload() {
+        const payload = { _lastWriter: deviceClientId, _clientTs: Date.now() };
+        SHARED_STATE_KEYS.forEach(k => { payload[k] = state[k]; });
+        return payload;
+      }
+
+      function updateSyncUI() {
+        const btn = document.getElementById('btnSyncStatus');
+        if (!btn) return;
+        const map = {
+          connecting:       { text: '☁️ 連線中...',     border: 'rgba(148,163,184,0.35)', bg: 'rgba(30,41,59,0.55)',   color: '#cbd5e1' },
+          syncing:          { text: '☁️ 同步中...',     border: '#f59e0b',                bg: 'rgba(245,158,11,0.18)', color: '#fde047' },
+          synced:           canEdit()
+            ? { text: '☁️ 雲端即時同步', border: '#22c55e', bg: 'rgba(34,197,94,0.18)',  color: '#4ade80' }
+            : { text: '☁️ 雲端同步(唯讀)', border: '#38bdf8', bg: 'rgba(56,189,248,0.16)', color: '#7dd3fc' },
+          permission_error: { text: '⚠️ 雲端權限待開通', border: '#ef4444',                bg: 'rgba(239,68,68,0.2)',   color: '#fca5a5' },
+          offline:          { text: '☁️ 離線(本機暫存)', border: '#f59e0b',                bg: 'rgba(245,158,11,0.16)', color: '#fdba74' },
+          local:            { text: '💾 本機模式',      border: 'rgba(148,163,184,0.35)', bg: 'rgba(30,41,59,0.55)',   color: '#cbd5e1' }
+        };
+        const cfg = map[cloudSyncState] || map.local;
+        btn.textContent = cfg.text;
+        btn.style.borderColor = cfg.border;
+        btn.style.backgroundColor = cfg.bg;
+        btn.style.color = cfg.color;
+      }
+
+      function applyRemoteState(remoteData, updatedBy = '', updatedAt = null, showNotice = false) {
+        if (!remoteData || !Array.isArray(remoteData.nodes)) return;
+        if (remoteData._lastWriter === deviceClientId && updatedAt && updatedAt === lastCloudUpdatedAt) return;
+
+        isApplyingRemote = true;
+        try {
+          const base = createDefaultState();
+          SHARED_STATE_KEYS.forEach(k => {
+            if (remoteData[k] !== undefined) state[k] = remoteData[k];
+          });
+          state.milestones = Object.assign(base.milestones, state.milestones || {});
+          migrateLegacyDefaults(state, base);
+          syncContactBookToSchoolNodes();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          if (updatedAt) lastCloudUpdatedAt = updatedAt;
+
+          updateHUD(false);
+          updateHintBanner();
+          if (selectedNodeId) renderInspector();
+          if (state.viewMode === 'planner') renderPlannerView();
+          if (state.viewMode === 'rewards') renderRewardsView();
+          if (state.viewMode === 'list') renderListView();
+
+          if (showNotice && remoteData._lastWriter !== deviceClientId) {
+            const prof = getEditorProfile(updatedBy);
+            const who = prof ? prof.role.split('（')[0] : (updatedBy || '家族成員');
+            showToast(`☁️ 已即時同步最新進度（由 ${who} 更新）`);
+          }
+        } finally {
+          isApplyingRemote = false;
+        }
+      }
+
+      async function pushCloudStateNow() {
+        if (!sbClient || !canEdit() || isApplyingRemote) return;
+        cloudSyncState = 'syncing';
+        updateSyncUI();
+        try {
+          const { data, error } = await sbClient
+            .from('cosmos_state')
+            .upsert({
+              id: CLOUD_CONFIG.rowId,
+              state: buildCloudPayload(),
+              updated_by: currentUserEmail,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'id' })
+            .select('updated_at')
+            .maybeSingle();
+
+          if (error) {
+            if (error.code === '42501') {
+              cloudSyncState = 'permission_error';
+              updateSyncUI();
+              showToast('⚠️ 雲端寫入被拒（請確認已用家族白名單信箱登入且已執行 GRANT SQL）');
+            } else {
+              cloudSyncState = 'offline';
+              updateSyncUI();
+            }
+            return;
+          }
+          lastCloudUpdatedAt = data?.updated_at || new Date().toISOString();
+          cloudSyncState = 'synced';
+          updateSyncUI();
+        } catch (e) {
+          cloudSyncState = 'offline';
+          updateSyncUI();
+        }
+      }
+
+      function scheduleCloudPush(immediate = false) {
+        if (!sbClient || !canEdit() || isApplyingRemote) return;
+        clearTimeout(cloudPushTimer);
+        if (immediate) {
+          cloudPushTimer = null;
+          pushCloudStateNow();
+        } else {
+          cloudSyncState = 'syncing';
+          updateSyncUI();
+          cloudPushTimer = setTimeout(() => {
+            cloudPushTimer = null;
+            pushCloudStateNow();
+          }, 450);
+        }
+      }
+
+      async function pullCloudState(userTriggered = false) {
+        if (!sbClient) return false;
+        try {
+          const { data, error } = await sbClient
+            .from('cosmos_state')
+            .select('state, updated_by, updated_at')
+            .eq('id', CLOUD_CONFIG.rowId)
+            .maybeSingle();
+
+          if (error) {
+            if (error.code === '42501') {
+              cloudSyncState = 'permission_error';
+              updateSyncUI();
+              if (userTriggered) showToast('⚠️ Supabase 尚未開通讀取權限，請在 SQL Editor 執行 GRANT 指令！');
+            } else {
+              cloudSyncState = 'offline';
+              updateSyncUI();
+              if (userTriggered) showToast('⚠️ 無法連線至雲端資料庫，請稍後再試');
+            }
+            return false;
+          }
+
+          cloudSyncState = 'synced';
+          updateSyncUI();
+
+          if (data && data.state) {
+            applyRemoteState(data.state, data.updated_by, data.updated_at, userTriggered);
+            if (userTriggered && data.state._lastWriter === deviceClientId) {
+              showToast('☁️ 目前已是最新雲端版本！');
+            }
+          } else {
+            if (canEdit()) {
+              await pushCloudStateNow();
+              if (userTriggered) showToast('☁️ 已將本機星圖初始化並上傳至雲端！');
+            } else if (userTriggered) {
+              showToast('☁️ 雲端尚未建立初始資料，請先以家族帳號登入並同步一次');
+            }
+          }
+          return true;
+        } catch (e) {
+          cloudSyncState = 'offline';
+          updateSyncUI();
+          if (userTriggered) showToast('⚠️ 網路連線異常，目前顯示本機快取');
+          return false;
+        }
+      }
+
+      function subscribeCloudRealtime() {
+        if (!sbClient || cloudRealtimeChannel) return;
+        cloudRealtimeChannel = sbClient
+          .channel('ziting-hunter-live')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'cosmos_state', filter: `id=eq.${CLOUD_CONFIG.rowId}` },
+            (payload) => {
+              const row = payload.new;
+              if (row && row.state) {
+                if (row.state._lastWriter === deviceClientId) return;
+                applyRemoteState(row.state, row.updated_by, row.updated_at, true);
+              }
+            }
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED' && cloudSyncState === 'connecting') {
+              cloudSyncState = 'synced';
+              updateSyncUI();
+            }
+          });
+      }
+
+      async function initSupabaseCloud() {
+        if (!sbClient) {
+          updateSyncUI();
+          return;
+        }
+        updateSyncUI();
+        try {
+          const { data } = await sbClient.auth.getSession();
+          cloudSession = data?.session || null;
+          currentUserEmail = (cloudSession?.user?.email || '').trim().toLowerCase();
+          updateAuthUI();
+          updateSyncUI();
+        } catch (e) {}
+
+        sbClient.auth.onAuthStateChange(async (event, session) => {
+          cloudSession = session || null;
+          currentUserEmail = (cloudSession?.user?.email || '').trim().toLowerCase();
+          updateAuthUI();
+          updateSyncUI();
+          if (selectedNodeId) renderInspector();
+          if (event === 'SIGNED_IN') {
+            pendingOtpEmail = '';
+            const otpBox = document.getElementById('authOtpBox');
+            if (otpBox) otpBox.style.display = 'none';
+            const prof = getEditorProfile(currentUserEmail);
+            if (prof) {
+              closeModal('authModal');
+              playTone('capture');
+              showToast(`☁️ 已登入 ${prof.role}！iPad 與電腦將自動即時同步`);
+              await pullCloudState(false);
+            } else {
+              showToast('🔒 此信箱不在家族白名單內，僅能唯讀檢視');
+            }
+          } else if (event === 'SIGNED_OUT') {
+            updateSyncUI();
+          }
+        });
+
+        await pullCloudState(false);
+        subscribeCloudRealtime();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            pullCloudState(false);
+          } else if (cloudPushTimer && canEdit()) {
+            scheduleCloudPush(true);
+          }
+        });
+        window.addEventListener('pagehide', () => {
+          if (cloudPushTimer && canEdit()) scheduleCloudPush(true);
+        });
+      }
+
+      function saveState(syncToCloud = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (syncToCloud) scheduleCloudPush(false);
+      }
+
+      function getTaskNodes() { return state.nodes.filter(n => n.kind === 'task'); }
+      function getHubNodes()  { return state.nodes.filter(n => n.kind === 'hub'); }
+
+      // Weighted progress per hub
+      function getHubProgress(hubId) {
+        const children = state.nodes.filter(n => n.parentId === hubId);
+        if (children.length === 0) return 0;
+        let wSum = 0, wTotal = 0;
+        children.forEach(c => {
+          const w = Number(c.weight) || 1;
+          wSum += (c.progress || 0) * w;
+          wTotal += w;
+        });
+        return wTotal === 0 ? 0 : Math.round(wSum / wTotal);
+      }
+
+      // Weighted overall stats + Schoolwork Gate check
+      function getOverallStats() {
+        const tasks = getTaskNodes();
+        let earnedScore = 0;
+        let maxScore = 0;
+        let weightedProgSum = 0;
+        let weightTotal = 0;
+        let doneCount = 0;
+
+        // School core 3-step anti-forget chain check
+        const schoolCore = tasks.filter(t => t.isSchoolCore || t.parentId === 'hub-school');
+        const schoolAvg = schoolCore.length === 0
+          ? 100
+          : Math.round(schoolCore.reduce((a, t) => a + (t.progress || 0), 0) / schoolCore.length);
+        const switchUnlocked = schoolAvg >= 80;
+
+        tasks.forEach(t => {
+          const xp = Number(t.xp) || 25;
+          const w = Number(t.weight) || 1;
+          const p = t.progress || 0;
+          maxScore += xp;
+          earnedScore += Math.round(xp * (p / 100));
+          weightedProgSum += p * w;
+          weightTotal += w;
+          if (p >= 100) doneCount++;
+        });
+
+        // Bonus +50 when school gate unlocked!
+        const bonus = switchUnlocked ? 50 : 0;
+        const totalEarned = earnedScore + bonus;
+        const weightedPct = weightTotal === 0 ? 0 : Math.round(weightedProgSum / weightTotal);
+
+        let stageIdx = 0;
+        if (weightedPct >= 95 && tasks.length > 0) stageIdx = 3;
+        else if (weightedPct >= 65) stageIdx = 2;
+        else if (weightedPct >= 30) stageIdx = 1;
+
+        return {
+          total: tasks.length,
+          done: doneCount,
+          weightedPct,
+          earnedScore: totalEarned,
+          baseEarned: earnedScore,
+          maxScore: maxScore + 50,
+          schoolAvg,
+          switchUnlocked,
+          bonus,
+          stageIdx
+        };
+      }
+
+      // Sync contact book progress into the 3 Schoolwork Core nodes!
+      function syncContactBookToSchoolNodes() {
+        const dayData = state.contactBook[state.selectedDay];
+        if (!dayData || !dayData.items || dayData.items.length === 0) return;
+        const total = dayData.items.length;
+        const broughtPct = Math.round((dayData.items.filter(i => i.brought).length / total) * 100);
+        const donePct = Math.round((dayData.items.filter(i => i.done).length / total) * 100);
+        const packedPct = Math.round((dayData.items.filter(i => i.packed).length / total) * 100);
+
+        const nBring = state.nodes.find(n => n.id === 't-bring');
+        const nDo    = state.nodes.find(n => n.id === 't-do');
+        const nHand  = state.nodes.find(n => n.id === 't-hand');
+        if (nBring) nBring.progress = broughtPct;
+        if (nDo)    nDo.progress = donePct;
+        if (nHand)  nHand.progress = packedPct;
+      }
+
+      function updateHUD(checkEvolution = false) {
+        const stats = getOverallStats();
+        const partner = PARTNERS[state.partnerId] || PARTNERS.enhancer;
+
+        // Live sync today's score into weeklyScores preview
+        state.weeklyScores[state.selectedDay] = stats.earnedScore;
+
+        document.getElementById('trainerTitle').textContent = state.trainerName || '梓庭獵人';
+        document.getElementById('streakBadge').textContent = `🔥 ${state.streakDays || 1}天`;
+        document.getElementById('partnerStageText').textContent = `${partner.stages[stats.stageIdx]} (${stats.weightedPct}%)`;
+        document.getElementById('partnerAvatar').innerHTML = getPartnerSVG(state.partnerId, stats.stageIdx, 32);
+        document.getElementById('partnerAvatar').style.borderColor = partner.color;
+
+        document.getElementById('todayScoreText').textContent = `今日念力 ${stats.earnedScore} / ${stats.maxScore}`;
+        document.getElementById('walletPointsText').textContent = `💰 ${state.walletPoints} 戒尼`;
+        document.getElementById('evoBarFill').style.width = `${stats.weightedPct}%`;
+
+        const gate = document.getElementById('switchGatePill');
+        if (stats.switchUnlocked) {
+          gate.classList.add('unlocked');
+          gate.textContent = '🔓 手機＆Switch 念力門已解鎖 (+50戒尼)';
+        } else {
+          gate.classList.remove('unlocked');
+          gate.textContent = `🔒 學業念力 ${stats.schoolAvg}% (滿80%解鎖手機/Switch)`;
+        }
+
+        document.getElementById('btnSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('btnBackdrop').textContent = state.spaceTheme === 'cosmos' ? '🌙 深空' : '☀️ 白晝';
+
+        // Highlight active day pill
+        document.querySelectorAll('.day-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.day === state.selectedDay);
+        });
+
+        // Countdown to Jan 8
+        const now = new Date();
+        let target = new Date(now.getFullYear(), 0, 8);
+        if (now > target) target = new Date(now.getFullYear() + 1, 0, 8);
+        const daysLeft = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
+        document.getElementById('examCountdownText').textContent = `🎯 1/8–1/9 期末考前五名倒數 ${daysLeft} 天`;
+
+        if (checkEvolution && stats.stageIdx > lastEvoStage) {
+          playTone('evolve');
+          showToast(`⭐ 念力晉升！獲得【${partner.stages[stats.stageIdx]}】稱號！`);
+          spawnBurst(0, 0, partner.color, 36);
+        }
+        lastEvoStage = stats.stageIdx;
+        updateAuthUI();
+      }
+
+      function updateAuthUI() {
+        const btn = document.getElementById('btnAuth');
+        if (!btn) return;
+        const prof = canEdit() ? getEditorProfile(currentUserEmail) : null;
+        if (prof) {
+          btn.textContent = `✏️ ${prof.role.split('（')[0]}・可編輯`;
+          btn.style.borderColor = '#22c55e';
+          btn.style.backgroundColor = 'rgba(34, 197, 94, 0.2)';
+          btn.style.color = '#4ade80';
+        } else {
+          btn.textContent = '👁️ 僅檢視・登入';
+          btn.style.borderColor = 'rgba(148, 163, 184, 0.35)';
+          btn.style.backgroundColor = 'var(--content, rgba(30, 41, 59, 0.55))';
+          btn.style.color = 'var(--foreground, #f1f5f9)';
+        }
+        updateSyncUI();
+      }
+
+      function openAuthModal() {
+        const prof = canEdit() ? getEditorProfile(currentUserEmail) : null;
+        const box = document.getElementById('authStatusBox');
+        if (prof) {
+          box.style.borderColor = 'rgba(34, 197, 94, 0.5)';
+          box.style.background = 'rgba(34, 197, 94, 0.14)';
+          box.innerHTML = `<strong style="color:#4ade80;">✏️ 目前為雲端授權編輯模式</strong><br />已驗證登入：<strong>${prof.email}</strong>（${prof.role}），所有修改會即時同步至 iPad、電腦與手機！`;
+        } else {
+          box.style.borderColor = 'rgba(250, 204, 21, 0.45)';
+          box.style.background = 'rgba(250, 204, 21, 0.12)';
+          box.innerHTML = `<strong style="color:#facc15;">👁️ 目前為唯讀檢視模式</strong><br />你可以即時查看最新雲端進度，但無法修改。請選取下方家族 Gmail 收取驗證碼登入即可編輯並跨裝置即時同步！`;
+        }
+
+        document.getElementById('allowlistDisplay').innerHTML = ALLOWED_EDITORS.map(a => {
+          const active = canEdit() && a.email.toLowerCase() === currentUserEmail;
+          return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--background, #071124); border:1px solid ${active ? '#22c55e' : 'rgba(148,163,184,0.22)'};">
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:800;">${a.role}</div>
+              <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">${a.email}</div>
+            </div>
+            <button type="button" class="${active ? 'secondary-btn' : 'primary-btn'}" data-quick-login="${a.email}" style="min-height:32px; padding:4px 10px; font-size:12px;">
+              ${active ? '✓ 使用中' : (sbClient ? '寄驗證碼' : '切換登入')}
+            </button>
+          </div>`;
+        }).join('');
+
+        document.getElementById('authEmailInput').value = pendingOtpEmail || currentUserEmail || '';
+        const otpBox = document.getElementById('authOtpBox');
+        if (otpBox) otpBox.style.display = (sbClient && pendingOtpEmail && !canEdit()) ? 'flex' : 'none';
+        openModal('authModal');
+      }
+
+      // Neural Network Layer Positions (Weighted 3-Layer Network)
+      function getNeuralPositions() {
+        const pos = new Map();
+        const tasks = getTaskNodes();
+        const hubs = getHubNodes();
+        const core = state.nodes.find(n => n.kind === 'core');
+
+        const xTask = -260;
+        const xHub = 90;
+        const xCore = 395;
+
+        const hubOrder = new Map(hubs.map((h, i) => [h.id, i]));
+        const sortedTasks = [...tasks].sort((a, b) => (hubOrder.get(a.parentId) ?? 99) - (hubOrder.get(b.parentId) ?? 99));
+
+        const taskGap = Math.max(70, Math.min(82, 920 / Math.max(sortedTasks.length, 1)));
+        const taskStartY = -((sortedTasks.length - 1) * taskGap) / 2;
+        sortedTasks.forEach((t, i) => {
+          pos.set(t.id, { x: xTask, y: taskStartY + i * taskGap });
+        });
+
+        const hubGap = Math.max(135, Math.min(175, 720 / Math.max(hubs.length, 1)));
+        const hubStartY = -((hubs.length - 1) * hubGap) / 2;
+        hubs.forEach((h, i) => {
+          pos.set(h.id, { x: xHub, y: hubStartY + i * hubGap });
+        });
+
+        if (core) pos.set(core.id, { x: xCore, y: 0 });
+        state.nodes.forEach((n, idx) => {
+          if (!pos.has(n.id)) pos.set(n.id, { x: 0, y: idx * 70 });
+        });
+        return pos;
+      }
+
+      function getNodeDisplayPos(node, neuralMap) {
+        if (state.viewMode === 'neural') {
+          const p = neuralMap ? neuralMap.get(node.id) : getNeuralPositions().get(node.id);
+          return p || { x: node.x, y: node.y };
+        }
+        return { x: node.x, y: node.y };
+      }
+
+      function getNodeRadius(node) {
+        if (node.kind === 'core') return 54;
+        if (node.kind === 'hub') return 44;
+        return (Number(node.weight) >= 2) ? 34 : 28;
+      }
+
+      function autoLayoutMindMap() {
+        const core = state.nodes.find(n => n.kind === 'core');
+        if (core) { core.x = 0; core.y = 0; }
+        const hubs = getHubNodes();
+        const hubRadius = 275;
+        hubs.forEach((hub, i) => {
+          const angle = -Math.PI / 2 + (i * Math.PI * 2) / Math.max(hubs.length, 1);
+          hub.x = Math.round(Math.cos(angle) * hubRadius);
+          hub.y = Math.round(Math.sin(angle) * (hubRadius * 0.84));
+          const children = state.nodes.filter(n => n.parentId === hub.id);
+          const spread = Math.min(1.35, 0.42 * children.length);
+          children.forEach((child, j) => {
+            const offset = children.length === 1 ? 0 : -spread / 2 + (j / (children.length - 1)) * spread;
+            const cAngle = angle + offset;
+            const cDist = 215 + (j % 2) * 32;
+            child.x = Math.round(hub.x + Math.cos(cAngle) * cDist);
+            child.y = Math.round(hub.y + Math.sin(cAngle) * cDist);
+          });
+        });
+        saveState();
+        fitView();
+        showToast('✨ 梓庭的獵人念能力星圖已自動整理完畢！');
+      }
+
+      function fitView() {
+        if (state.nodes.length === 0) return;
+        const isNeural = state.viewMode === 'neural';
+        const nMap = isNeural ? getNeuralPositions() : null;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        state.nodes.forEach(n => {
+          const p = getNodeDisplayPos(n, nMap);
+          const r = getNodeRadius(n) + 48;
+          const extraLeft = (isNeural && n.kind === 'task') ? 190 : 0;
+          minX = Math.min(minX, p.x - r - extraLeft);
+          maxX = Math.max(maxX, p.x + r);
+          minY = Math.min(minY, p.y - r - (isNeural ? 40 : 0));
+          maxY = Math.max(maxY, p.y + r);
+        });
+        const w = Math.max(maxX - minX, 200);
+        const h = Math.max(maxY - minY, 200);
+        const scaleX = (canvasWidth - 36) / w;
+        const scaleY = (canvasHeight - 86) / h;
+        camera.zoom = Math.max(0.36, Math.min(1.18, Math.min(scaleX, scaleY)));
+        camera.x = -(minX + maxX) / 2;
+        camera.y = -(minY + maxY) / 2;
+      }
+
+      function spawnBurst(wx, wy, color, count = 20) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 1.6 + Math.random() * 4;
+          bursts.push({
+            x: wx, y: wy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: i % 3 === 0 ? '#ffffff' : color,
+            r: 2.5 + Math.random() * 3,
+            life: 1
+          });
+        }
+      }
+
+      function spawnFloatingText(wx, wy, text, color = '#facc15') {
+        floatingTexts.push({ x: wx, y: wy - 20, text, color, life: 1 });
+      }
+
+      function screenToWorld(sx, sy) {
+        return {
+          x: (sx - canvasWidth / 2) / camera.zoom - camera.x,
+          y: (sy - canvasHeight / 2) / camera.zoom - camera.y
+        };
+      }
+
+      function findNodeAt(wx, wy) {
+        const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+        for (let i = state.nodes.length - 1; i >= 0; i--) {
+          const n = state.nodes[i];
+          const p = getNodeDisplayPos(n, nMap);
+          const r = getNodeRadius(n) + 12;
+          const dx = wx - p.x;
+          const dy = wy - p.y;
+          if (dx * dx + dy * dy <= r * r) return n;
+        }
+        return null;
+      }
+
+      // Cross-browser Canvas Drawing Helpers
+      function roundedRectPath(x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function drawHunterEmblem(cx, cy, r, done) {
+        ctx.save();
+        // Outer diamond crest
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r * 0.88, cy);
+        ctx.lineTo(cx, cy + r);
+        ctx.lineTo(cx - r * 0.88, cy);
+        ctx.closePath();
+        ctx.fillStyle = done ? '#22c55e' : '#334155';
+        ctx.fill();
+        ctx.strokeStyle = done ? '#facc15' : '#94a3b8';
+        ctx.lineWidth = Math.max(1.5, r * 0.14);
+        ctx.stroke();
+        // Hunter iconic X cross
+        const d = r * 0.48;
+        ctx.beginPath();
+        ctx.moveTo(cx - d, cy - d);
+        ctx.lineTo(cx + d, cy + d);
+        ctx.moveTo(cx + d, cy - d);
+        ctx.lineTo(cx - d, cy + d);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = Math.max(1.8, r * 0.18);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        // Center Hunter Star core
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.24, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCurvedConnection(x1, y1, x2, y2, color, strength, weight, isSynapse, isLight, neuralStyle) {
+        ctx.save();
+        ctx.beginPath();
+        let cp1x, cp1y, cp2x, cp2y;
+
+        if (neuralStyle) {
+          const dx = (x2 - x1) * 0.5;
+          cp1x = x1 + dx;
+          cp1y = y1;
+          cp2x = x2 - dx;
+          cp2y = y2;
+        } else if (isSynapse && Math.abs(x2 - x1) < 10) {
+          const bulge = Math.min(125, 55 + Math.abs(y2 - y1) * 0.22);
+          cp1x = x1 + bulge;
+          cp1y = y1 + (y2 - y1) * 0.25;
+          cp2x = x2 + bulge;
+          cp2y = y2 - (y2 - y1) * 0.25;
+        } else {
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const curve = isSynapse ? 0.22 : 0.07;
+          cp1x = mx - dy * curve;
+          cp1y = my + dx * curve;
+          cp2x = cp1x;
+          cp2y = cp1y;
+        }
+
+        ctx.moveTo(x1, y1);
+        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x2, y2);
+
+        const weightBoost = Math.max(1, Number(weight) || 1);
+        if (isSynapse) {
+          ctx.setLineDash([7, 6]);
+          ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.78)' : 'rgba(56, 189, 248, 0.8)';
+          ctx.lineWidth = 2.4;
+        } else {
+          ctx.strokeStyle = strength > 0
+            ? color
+            : (isLight ? 'rgba(100, 116, 139, 0.35)' : 'rgba(148, 163, 184, 0.24)');
+          ctx.globalAlpha = strength > 0 ? (0.4 + strength * 0.56) : 1;
+          ctx.lineWidth = (1.6 + strength * 2.4) * (0.75 + weightBoost * 0.35);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Animated neural pulses
+        if (strength > 0 || isSynapse) {
+          const count = isSynapse ? 1 : (weightBoost >= 2 ? 3 : (strength >= 1 ? 2 : 1));
+          for (let i = 0; i < count; i++) {
+            const speed = isSynapse ? 0.22 : (0.25 + strength * 0.26);
+            const t = (animTime * speed + i / count + Math.abs(x1 + y1) * 0.001) % 1;
+            const inv = 1 - t;
+            const px = inv * inv * inv * x1 + 3 * inv * inv * t * cp1x + 3 * inv * t * t * cp2x + t * t * t * x2;
+            const py = inv * inv * inv * y1 + 3 * inv * inv * t * cp1y + 3 * inv * t * t * cp2y + t * t * t * y2;
+
+            ctx.beginPath();
+            ctx.arc(px, py, isSynapse ? 3.8 : (weightBoost >= 2 ? 5.2 : 4.2), 0, Math.PI * 2);
+            ctx.fillStyle = isSynapse ? '#38bdf8' : '#fef08a';
+            ctx.globalAlpha = 0.95;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(px, py, isSynapse ? 8 : 9.5, 0, Math.PI * 2);
+            ctx.fillStyle = isSynapse ? 'rgba(56, 189, 248, 0.25)' : 'rgba(250, 204, 21, 0.26)';
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        return {
+          x: 0.125 * x1 + 0.375 * cp1x + 0.375 * cp2x + 0.125 * x2,
+          y: 0.125 * y1 + 0.375 * cp1y + 0.375 * cp2y + 0.125 * y2
+        };
+      }
+
+      function drawWrappedLabel(text, x, y, maxWidth, fontSize, fillStyle, bgFill, align = 'center') {
+        ctx.save();
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+
+        const metrics = ctx.measureText(text);
+        const padX = 9;
+        const padY = 4;
+        const w = Math.min(maxWidth, metrics.width + padX * 2);
+        const h = fontSize + padY * 2;
+        const boxX = align === 'right' ? x - w : (align === 'left' ? x : x - w / 2);
+
+        if (bgFill && bgFill !== 'transparent') {
+          ctx.fillStyle = bgFill;
+          roundedRectPath(boxX, y - h / 2, w, h, 8);
+          ctx.fill();
+        }
+        ctx.fillStyle = fillStyle;
+        const textX = align === 'right' ? x - padX : (align === 'left' ? x + padX : x);
+        ctx.fillText(text, textX, y + 0.5, maxWidth - padX * 2);
+        ctx.restore();
+      }
+
+      function renderCanvas() {
+        if (state.viewMode !== 'mindmap' && state.viewMode !== 'neural') {
+          requestAnimationFrame(renderCanvas);
+          return;
+        }
+
+        animTime += 0.016;
+        const isLight = state.spaceTheme === 'daylight';
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (isLight) {
+          const grad = ctx.createRadialGradient(canvasWidth * 0.5, canvasHeight * 0.4, 40, canvasWidth * 0.5, canvasHeight * 0.5, Math.max(canvasWidth, canvasHeight));
+          grad.addColorStop(0, '#f8fafc');
+          grad.addColorStop(1, '#e2e8f0');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        } else {
+          const grad = ctx.createRadialGradient(canvasWidth * 0.5, canvasHeight * 0.45, 50, canvasWidth * 0.5, canvasHeight * 0.5, Math.max(canvasWidth, canvasHeight) * 0.85);
+          grad.addColorStop(0, '#102145');
+          grad.addColorStop(0.55, '#081228');
+          grad.addColorStop(1, '#040915');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        }
+
+        ctx.translate(canvasWidth / 2, canvasHeight / 2);
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(camera.x, camera.y);
+
+        if (!isLight) {
+          stars.forEach(s => {
+            const alpha = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(animTime * 2 + s.phase));
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+            ctx.fill();
+          });
+        }
+
+        const isNeural = state.viewMode === 'neural';
+        const nMap = isNeural ? getNeuralPositions() : null;
+
+        if (isNeural) {
+          let topNodeY = -360;
+          nMap.forEach(p => { if (p.y < topNodeY) topNodeY = p.y; });
+          const headerY = topNodeY - 78;
+          const layers = [
+            { x: -260, title: '輸入層・每日任務神經元', sub: '粗線＝高權重學業主線(×2.5)' },
+            { x: 90,   title: '隱藏層・五大屬性星系', sub: '依權重即時計算星系能量' },
+            { x: 395,  title: '輸出層・梓宸進化核心', sub: '滿80%學業解鎖Switch＆進化' }
+          ];
+          layers.forEach(l => {
+            drawWrappedLabel(l.title, l.x, headerY, 220, 14, isLight ? '#0f172a' : '#f8fafc', isLight ? 'rgba(255,255,255,0.9)' : 'rgba(15,23,42,0.82)');
+            drawWrappedLabel(l.sub, l.x, headerY + 25, 220, 12, isLight ? '#475569' : '#94a3b8', 'transparent');
+          });
+        } else {
+          ctx.save();
+          ctx.strokeStyle = isLight ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.12)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([6, 8]);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 275, 235, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 505, 415, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const nodeById = new Map(state.nodes.map(n => [n.id, n]));
+
+        // 1. Parent-child weighted connections
+        state.nodes.forEach(node => {
+          if (!node.parentId) return;
+          const parent = nodeById.get(node.parentId);
+          if (!parent) return;
+          const pChild = getNodeDisplayPos(node, nMap);
+          const pParent = getNodeDisplayPos(parent, nMap);
+          const meta = TYPE_META[node.type] || TYPE_META.electric;
+          const prog = node.kind === 'hub' ? getHubProgress(node.id) : (node.progress || 0);
+          const mid = drawCurvedConnection(pChild.x, pChild.y, pParent.x, pParent.y, meta.color, prog / 100, node.weight || 1, false, isLight, isNeural);
+
+          if (isNeural && node.kind === 'hub') {
+            drawWrappedLabel(`w=${node.weight || 1}`, mid.x, mid.y - 10, 64, 11.5, '#facc15', isLight ? 'rgba(15,23,42,0.85)' : 'rgba(8,16,33,0.88)');
+          }
+        });
+
+        // 2. Cross-task synapses
+        state.synapses.forEach(syn => {
+          const a = nodeById.get(syn.from);
+          const b = nodeById.get(syn.to);
+          if (!a || !b) return;
+          const pa = getNodeDisplayPos(a, nMap);
+          const pb = getNodeDisplayPos(b, nMap);
+          const mid = drawCurvedConnection(pa.x, pa.y, pb.x, pb.y, '#38bdf8', 0.85, 1, true, isLight, false);
+          if (syn.label && !isNeural) {
+            drawWrappedLabel(`🧠 ${syn.label}`, mid.x, mid.y, 185, 11.5, isLight ? '#0369a1' : '#7dd3fc', isLight ? 'rgba(240,249,255,0.92)' : 'rgba(12,25,48,0.88)');
+          }
+        });
+
+        // 3. Draw Nodes
+        const stats = getOverallStats();
+        state.nodes.forEach(node => {
+          const p = getNodeDisplayPos(node, nMap);
+          const r = getNodeRadius(node);
+          const meta = TYPE_META[node.type] || TYPE_META.electric;
+          const isSelected = node.id === selectedNodeId;
+          const isLinkSource = linkMode && node.id === linkSourceId;
+          const isTodaySpecial = Array.isArray(node.scheduleDays) && node.scheduleDays.includes(state.selectedDay);
+          const prog = node.kind === 'core'
+            ? stats.weightedPct
+            : (node.kind === 'hub' ? getHubProgress(node.id) : (node.progress || 0));
+
+          if (prog >= 100 || isSelected || isLinkSource || isTodaySpecial) {
+            ctx.save();
+            const pulse = 1 + 0.08 * Math.sin(animTime * 4);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, (r + 12) * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = isLinkSource
+              ? 'rgba(56, 189, 248, 0.35)'
+              : (isSelected ? 'rgba(250, 204, 21, 0.32)' : (isTodaySpecial && prog < 100 ? 'rgba(56, 189, 248, 0.25)' : meta.glow));
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          if (node.kind === 'core') {
+            const cg = ctx.createRadialGradient(p.x - 14, p.y - 14, 6, p.x, p.y, r);
+            cg.addColorStop(0, '#22c55e');
+            cg.addColorStop(0.55, '#14532d');
+            cg.addColorStop(1, '#0f172a');
+            ctx.fillStyle = cg;
+          } else if (node.kind === 'hub') {
+            const hg = ctx.createRadialGradient(p.x - 10, p.y - 10, 4, p.x, p.y, r);
+            hg.addColorStop(0, meta.color);
+            hg.addColorStop(1, meta.dark);
+            ctx.fillStyle = hg;
+          } else {
+            ctx.fillStyle = prog >= 100
+              ? (isLight ? '#dcfce7' : '#14332a')
+              : (prog > 0 ? (isLight ? '#fef3c7' : '#312613') : (isLight ? '#ffffff' : '#13213d'));
+          }
+          ctx.fill();
+
+          ctx.lineWidth = isSelected || isLinkSource ? 4 : (Number(node.weight) >= 2 ? 3.2 : 2.3);
+          ctx.strokeStyle = isLinkSource
+            ? '#38bdf8'
+            : (isSelected ? '#facc15' : (prog >= 100 ? '#22c55e' : (Number(node.weight) >= 2 && node.kind === 'task' ? '#facc15' : (isLight ? '#cbd5e1' : 'rgba(148, 163, 184, 0.45)'))));
+          ctx.stroke();
+
+          if (prog > 0) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r + 4.5, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * prog) / 100);
+            ctx.strokeStyle = prog >= 100 ? '#22c55e' : meta.color;
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+
+          if (node.kind === 'core') {
+            drawHunterEmblem(p.x, p.y - 6, 19, stats.weightedPct >= 95);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 13px -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`${stats.weightedPct}%`, p.x, p.y + 27);
+          } else if (node.kind === 'hub') {
+            ctx.font = '21px -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(meta.icon, p.x, p.y - 7);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 12px -apple-system, sans-serif';
+            ctx.fillText(`${prog}%`, p.x, p.y + 17);
+          } else {
+            if (prog >= 100) {
+              drawHunterEmblem(p.x, p.y, 14, true);
+            } else {
+              ctx.font = '17px -apple-system, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(meta.icon, p.x, p.y - 4);
+              ctx.fillStyle = prog > 0 ? '#f59e0b' : (isLight ? '#64748b' : '#94a3b8');
+              ctx.font = '800 11px -apple-system, sans-serif';
+              ctx.fillText(`${prog}%`, p.x, p.y + 14);
+            }
+          }
+          ctx.restore();
+
+          const labelFont = node.kind === 'core' ? 14 : (node.kind === 'hub' ? 13 : 12.5);
+          const prefix = node.kind === 'task' && prog >= 100 ? '✓ ' : (isTodaySpecial ? '★今日 ' : '');
+          const suffix = node.kind === 'task' && Number(node.weight) >= 2 ? ` (+${node.xp})` : '';
+          const labelText = `${prefix}${node.title}${suffix}`;
+          const labelFg = isLight ? '#0f172a' : '#f8fafc';
+          const labelBg = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(7,17,36,0.88)';
+
+          if (isNeural && node.kind === 'task') {
+            drawWrappedLabel(labelText, p.x - r - 12, p.y, 215, labelFont, labelFg, labelBg, 'right');
+          } else {
+            drawWrappedLabel(labelText, p.x, p.y + r + 18, 210, labelFont, labelFg, labelBg, 'center');
+          }
+        });
+
+        // 4. Particles & Floating Text
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx; b.y += b.vy;
+          b.vx *= 0.96; b.vy *= 0.96;
+          b.life -= 0.025;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = b.life;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = b.color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 1.1; ft.life -= 0.018;
+          if (ft.life <= 0) { floatingTexts.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = ft.life;
+          ctx.font = '800 16px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+        requestAnimationFrame(renderCanvas);
+      }
+
+      // Pointer & Touch Canvas Controls
+      const activePointers = new Map();
+      let draggingNode = null;
+      let panning = false;
+      let pointerDownPos = { x: 0, y: 0 };
+      let pointerMoved = false;
+      let dragOffset = { x: 0, y: 0 };
+      let panStart = { x: 0, y: 0, camX: 0, camY: 0 };
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+      let lastTapInfo = { id: null, time: 0 };
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasPoint(e);
+        activePointers.set(e.pointerId, pt);
+
+        if (activePointers.size === 2) {
+          draggingNode = null;
+          panning = false;
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          pinchStartZoom = camera.zoom;
+          return;
+        }
+
+        pointerDownPos = pt;
+        pointerMoved = false;
+        const world = screenToWorld(pt.x, pt.y);
+        const hit = findNodeAt(world.x, world.y);
+
+        if (hit && state.viewMode === 'mindmap' && !linkMode && canEdit()) {
+          draggingNode = hit;
+          dragOffset.x = hit.x - world.x;
+          dragOffset.y = hit.y - world.y;
+          canvas.classList.add('dragging');
+        } else {
+          panning = true;
+          panStart = { x: pt.x, y: pt.y, camX: camera.x, camY: camera.y };
+          canvas.classList.add('dragging');
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        const pt = getCanvasPoint(e);
+        activePointers.set(e.pointerId, pt);
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (pinchStartDist > 0) camera.zoom = Math.max(0.35, Math.min(2.2, pinchStartZoom * (dist / pinchStartDist)));
+          pointerMoved = true;
+          return;
+        }
+
+        if (Math.hypot(pt.x - pointerDownPos.x, pt.y - pointerDownPos.y) > 6) pointerMoved = true;
+
+        if (draggingNode && pointerMoved) {
+          const world = screenToWorld(pt.x, pt.y);
+          draggingNode.x = Math.round(world.x + dragOffset.x);
+          draggingNode.y = Math.round(world.y + dragOffset.y);
+        } else if (panning && pointerMoved) {
+          camera.x = panStart.camX + (pt.x - panStart.x) / camera.zoom;
+          camera.y = panStart.camY + (pt.y - panStart.y) / camera.zoom;
+        }
+      });
+
+      function endPointer(e) {
+        if (!activePointers.has(e.pointerId)) return;
+        const pt = getCanvasPoint(e);
+        activePointers.delete(e.pointerId);
+
+        if (draggingNode && pointerMoved) saveState();
+        if (!pointerMoved && activePointers.size === 0) {
+          const world = screenToWorld(pt.x, pt.y);
+          handleCanvasTap(findNodeAt(world.x, world.y));
+        }
+        if (activePointers.size === 0) {
+          draggingNode = null;
+          panning = false;
+          canvas.classList.remove('dragging');
+        }
+      }
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camera.zoom = Math.max(0.35, Math.min(2.2, camera.zoom * (e.deltaY < 0 ? 1.09 : 0.92)));
+      }, { passive: false });
+
+      function handleCanvasTap(hit) {
+        if (linkMode) {
+          if (!hit) { toggleLinkMode(false); return; }
+          if (!linkSourceId) { linkSourceId = hit.id; updateHintBanner(); playTone('click'); return; }
+          if (linkSourceId === hit.id) { showToast('請點選另一個不同的星球！'); return; }
+          createSynapse(linkSourceId, hit.id);
+          toggleLinkMode(false);
+          return;
+        }
+
+        if (!hit) { closeInspector(); return; }
+
+        const now = Date.now();
+        const isDoubleTap = lastTapInfo.id === hit.id && (now - lastTapInfo.time) < 380;
+        lastTapInfo = { id: hit.id, time: now };
+
+        if (isDoubleTap && hit.kind === 'task') {
+          if (requireEdit(false)) {
+            const next = hit.progress >= 100 ? 0 : (hit.progress >= 50 ? 100 : 50);
+            setNodeProgress(hit.id, next);
+          }
+        }
+        openInspector(hit.id);
+      }
+
+      function createSynapse(fromId, toId) {
+        if (!requireEdit()) return;
+        if (state.synapses.some(s => (s.from === fromId && s.to === toId) || (s.from === toId && s.to === fromId))) {
+          showToast('這兩個星球已經連起來囉！');
+          return;
+        }
+        const a = state.nodes.find(n => n.id === fromId);
+        const b = state.nodes.find(n => n.id === toId);
+        if (!a || !b) return;
+        const label = `${a.title.slice(0, 5)}→${b.title.slice(0, 5)}`;
+        state.synapses.push({ id: 's-' + Date.now(), from: fromId, to: toId, label });
+        saveState();
+        playTone('link');
+        showToast(`🧠 建立神經突觸：${label}`);
+        if (selectedNodeId) renderInspector();
+      }
+
+      function setNodeProgress(nodeId, newProgress) {
+        if (!requireEdit()) return;
+        const node = state.nodes.find(n => n.id === nodeId);
+        if (!node || node.kind !== 'task') return;
+        const prev = node.progress || 0;
+        node.progress = newProgress;
+        saveState();
+
+        const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+        const p = getNodeDisplayPos(node, nMap);
+        const meta = TYPE_META[node.type] || TYPE_META.electric;
+
+        if (newProgress >= 100 && prev < 100) {
+          playTone('capture');
+          spawnBurst(p.x, p.y, meta.color, 26);
+          spawnFloatingText(p.x, p.y, `+${node.xp || 25} 分收服！`, '#facc15');
+          showToast(`🔴 收服「${node.title}」！+${node.xp || 25} 分`);
+        } else if (newProgress > prev) {
+          playTone('step');
+          spawnBurst(p.x, p.y, meta.color, 10);
+          spawnFloatingText(p.x, p.y, `充能 ${newProgress}%`, '#38bdf8');
+        } else {
+          playTone('click');
+        }
+
+        updateHUD(true);
+        if (selectedNodeId === nodeId) renderInspector();
+        if (state.viewMode === 'list') renderListView();
+      }
+
+      // Inspector Panel
+      function openInspector(nodeId) {
+        selectedNodeId = nodeId;
+        inspector.classList.remove('hidden-panel');
+        renderInspector();
+        setTimeout(resizeCanvas, 20);
+      }
+
+      function closeInspector() {
+        selectedNodeId = null;
+        inspector.classList.add('hidden-panel');
+        setTimeout(resizeCanvas, 20);
+      }
+
+      function renderInspector() {
+        const node = state.nodes.find(n => n.id === selectedNodeId);
+        if (!node) { closeInspector(); return; }
+        const editable = canEdit();
+        const meta = TYPE_META[node.type] || TYPE_META.electric;
+        document.getElementById('inspIcon').textContent = meta.icon;
+        document.getElementById('inspHeader').textContent = (editable ? '' : '👁️ 唯讀・') + (node.kind === 'core' ? '梓庭獵人核心' : (node.kind === 'hub' ? '念能力星系設定' : '獵人任務控制台'));
+        document.getElementById('inspTitle').value = node.title;
+        document.getElementById('inspNote').value = node.note || '';
+        ['inspTitle', 'inspNote', 'inspParent', 'inspXp', 'inspWeight', 'inspSlider'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !editable;
+        });
+
+        const isTask = node.kind === 'task';
+        const isCore = node.kind === 'core';
+        document.getElementById('inspProgressSection').style.display = isTask ? 'block' : 'none';
+        document.getElementById('inspParentWrap').style.display = isTask ? 'block' : 'none';
+        document.getElementById('inspXpWrap').style.display = isTask ? 'grid' : 'none';
+        document.getElementById('inspTypeWrap').style.display = isCore ? 'none' : 'block';
+        document.getElementById('btnDeleteNode').style.display = (isCore || !editable) ? 'none' : 'inline-flex';
+        document.getElementById('btnAddChildNode').textContent = editable ? (isCore ? '＋ 新增星系' : '＋ 新增子任務') : '🔐 登入家族帳號以修改';
+
+        // Show 3-step shortcut on schoolwork core nodes
+        const triWrap = document.getElementById('inspTriStepWrap');
+        if (node.isSchoolCore) {
+          triWrap.style.display = 'block';
+          const nB = state.nodes.find(n => n.id === 't-bring');
+          const nD = state.nodes.find(n => n.id === 't-do');
+          const nH = state.nodes.find(n => n.id === 't-hand');
+          document.getElementById('inspTriSteps').innerHTML = [
+            { id: 't-bring', label: '① 作業完成', done: (nB?.progress || 0) >= 100 },
+            { id: 't-do',    label: '② 自修精讀', done: (nD?.progress || 0) >= 100 },
+            { id: 't-hand',  label: '③ 評量訂正', done: (nH?.progress || 0) >= 100 }
+          ].map(s => `<button class="tri-btn ${s.done ? 'done' : ''}" data-tri-node="${s.id}">${s.done ? '✓' : '○'} ${s.label}</button>`).join('');
+        } else {
+          triWrap.style.display = 'none';
+        }
+
+        if (isTask) {
+          const prog = node.progress || 0;
+          document.getElementById('inspSlider').value = prog;
+          document.getElementById('inspPercentText').textContent = `${prog}%`;
+          document.querySelectorAll('.status-chip').forEach(btn => {
+            const val = Number(btn.dataset.progress);
+            btn.classList.remove('active-0', 'active-50', 'active-100');
+            if ((val === 0 && prog === 0) || (val === 50 && prog > 0 && prog < 100) || (val === 100 && prog >= 100)) {
+              btn.classList.add(`active-${val}`);
+            }
+          });
+          const parentSelect = document.getElementById('inspParent');
+          parentSelect.innerHTML = getHubNodes().map(h => `<option value="${h.id}" ${h.id === node.parentId ? 'selected' : ''}>${h.title}</option>`).join('');
+          document.getElementById('inspXp').value = String(node.xp || 30);
+          document.getElementById('inspWeight').value = String(node.weight || 1);
+        }
+
+        document.querySelectorAll('#typeGrid .type-btn').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.type === node.type);
+        });
+
+        const related = state.synapses.filter(s => s.from === node.id || s.to === node.id);
+        const synList = document.getElementById('inspSynapseList');
+        synList.innerHTML = related.length === 0
+          ? `<div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">還沒有突觸連線，可點右上把相關任務連起來！</div>`
+          : related.map(s => {
+              const other = state.nodes.find(n => n.id === (s.from === node.id ? s.to : s.from));
+              return `<div class="synapse-tag">
+                <span>🔗 ${other ? other.title : '星球'} <em style="opacity:0.8; font-style:normal;">(${s.label || '連動'})</em></span>
+                <button data-del-syn="${s.id}" style="border:none; background:transparent; color:#f87171; font-weight:800; cursor:pointer; padding:2px 6px;">✕</button>
+              </div>`;
+            }).join('');
+      }
+
+      // 20-Minute Nen Focus Pomodoro Timer (Helps Ziting stay focused on Self-Study & Workbooks!)
+      let nenTimerSec = 20 * 60;
+      let nenTimerHandle = null;
+      function formatTimerClock(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+      function updateNenTimerDisplay() {
+        const el = document.getElementById('nenTimerClock');
+        const btn = document.getElementById('btnNenTimerToggle');
+        if (el) el.textContent = formatTimerClock(nenTimerSec);
+        if (btn) btn.textContent = nenTimerHandle ? '⏸️ 暫停念力' : '▶️ 啟動 20 分鐘專注';
+      }
+      function toggleNenTimer() {
+        if (nenTimerHandle) {
+          clearInterval(nenTimerHandle);
+          nenTimerHandle = null;
+          updateNenTimerDisplay();
+          return;
+        }
+        playTone('step');
+        nenTimerHandle = setInterval(() => {
+          nenTimerSec--;
+          if (nenTimerSec <= 0) {
+            clearInterval(nenTimerHandle);
+            nenTimerHandle = null;
+            nenTimerSec = 20 * 60;
+            if (canEdit()) {
+              state.milestones.pomodorosThisWeek = (state.milestones.pomodorosThisWeek || 0) + 1;
+              state.walletPoints += 20;
+              const exNode = state.nodes.find(n => n.id === 't-exam');
+              if (exNode && exNode.progress < 100) exNode.progress = 100;
+              saveState();
+              updateHUD(true);
+              if (state.viewMode === 'planner') renderPlannerView();
+              playTone('evolve');
+              showToast('⚡ 20 分鐘獵人專注修煉完成！獲得 +20 戒尼！');
+            } else {
+              playTone('capture');
+              showToast('⏱️ 20 分鐘專注修煉完成！休息 5 分鐘再繼續！');
+            }
+          }
+          updateNenTimerDisplay();
+        }, 1000);
+        updateNenTimerDisplay();
+      }
+      function resetNenTimer() {
+        clearInterval(nenTimerHandle);
+        nenTimerHandle = null;
+        nenTimerSec = 20 * 60;
+        updateNenTimerDisplay();
+      }
+
+      // 3. Render Contact Book (Self-Study + Workbook) + Grade 6 Exam Roadmap View
+      function renderPlannerView() {
+        const dayKey = state.selectedDay;
+        const cb = state.contactBook[dayKey] || state.contactBook['1'];
+        const container = document.getElementById('plannerContainer');
+
+        const cbRows = cb.items.map(item => {
+          const cbLinks = getContactBookResourceLinks(item.title);
+          const cbLinksHtml = cbLinks.length > 0
+            ? `<div class="resource-link-row" style="margin-top:0;">${cbLinks.map(l => `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`
+            : '';
+          return `
+          <div style="padding:12px; border-radius:12px; background:var(--background, #071124); border:1px solid var(--border, rgba(148,163,184,0.2)); display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:14.5px; font-weight:800; ${item.brought && item.done && item.packed ? 'color:#4ade80;' : ''}">${item.title}</span>
+              <span style="font-size:12px; font-weight:700; white-space:nowrap; color:${item.brought && item.done && item.packed ? '#4ade80' : '#facc15'};">
+                ${item.brought && item.done && item.packed ? '⭐ 完整破關' : '進行中'}
+              </span>
+            </div>
+            ${cbLinksHtml}
+            <div class="tri-step-row">
+              <button class="tri-btn ${item.brought ? 'done' : ''}" data-cb-toggle="${item.id}:brought">${item.brought ? '✓' : '✏️'} ① 作業寫完</button>
+              <button class="tri-btn ${item.done ? 'done' : ''}" data-cb-toggle="${item.id}:done">${item.done ? '✓' : '📖'} ② 自修讀懂</button>
+              <button class="tri-btn ${item.packed ? 'done' : ''}" data-cb-toggle="${item.id}:packed">${item.packed ? '✓' : '✅'} ③ 評量訂正</button>
+            </div>
+          </div>
+        `;
+        }).join('');
+
+        const roadmapHtml = state.examRoadmap.map((subj, sIdx) => {
+          const mastered = subj.units.filter(u => u.level === 2).length;
+          const pct = Math.round((subj.units.reduce((a, u) => a + u.level, 0) / (subj.units.length * 2)) * 100);
+          const unitPills = subj.units.map(u => {
+            const badge = u.level === 2
+              ? `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; flex-shrink:0; background:rgba(34,197,94,0.22); color:#4ade80;">✓ 自修評量滿分</span>`
+              : (u.level === 1
+                ? `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; flex-shrink:0; background:rgba(250,204,21,0.2); color:#facc15;">⚡ 複習中</span>`
+                : `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; flex-shrink:0; background:rgba(148,163,184,0.18); color:#94a3b8;">○ 未開始</span>`);
+            const links = EXAM_UNIT_RESOURCES[u.id] || [];
+            const linksHtml = links.length > 0
+              ? `<div class="resource-link-row">${links.map(l => `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`
+              : '';
+            return `<div class="unit-pill" data-unit-cycle="${sIdx}:${u.id}" style="align-items:flex-start;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:13.5px; font-weight:800;">${u.name}</div>
+                <div style="font-size:12px; color:var(--muted-foreground, #94a3b8); margin-top:2px;">進度排程：${u.week}</div>
+                ${linksHtml}
+              </div>
+              ${badge}
+            </div>`;
+          }).join('');
+
+          return `<div class="section-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h3 style="margin:0; font-size:15.5px; font-weight:800; color:${subj.color};">${subj.subject}</h3>
+              <span style="font-size:13px; font-weight:800;">熟練度 ${pct}% (${mastered}/${subj.units.length})</span>
+            </div>
+            <div class="evo-bar-track" style="height:6px;">
+              <div style="height:100%; width:${pct}%; background:${subj.color}; border-radius:999px; transition:width 0.3s ease;"></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">${unitPills}</div>
+          </div>`;
+        }).join('');
+
+        const sched = WEEKLY_SCHEDULE[dayKey] || WEEKLY_SCHEDULE['1'];
+        const schedTagsHtml = sched.tags.map(t => `<span style="padding:4px 10px; border-radius:999px; font-size:12.5px; font-weight:800; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.42); color:#7dd3fc;">${t}</span>`).join('');
+
+        container.innerHTML = `
+          <div class="section-card" style="border-color:rgba(34,197,94,0.34); background:linear-gradient(135deg, rgba(34,197,94,0.12), rgba(14,27,52,0.95));">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <span style="font-size:14px; font-weight:900; color:#facc15;">🗓️ ${sched.label}獵人行程雷達：</span>
+                ${schedTagsHtml}
+              </div>
+            </div>
+            <div style="font-size:13px; color:var(--foreground, #e2e8f0); font-weight:600;">💡 ${sched.tip}</div>
+          </div>
+
+          <div class="nen-timer-box">
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <div style="font-size:15px; font-weight:900; color:#d8b4fe;">⏱️ 獵人「練」・20 分鐘專注念力計時器（專治讀書分心！）</div>
+              <div style="font-size:12px; color:#cbd5e1;">把手機放遠處，專心讀 20 分鐘「自修」或寫「評量」，計時結束自動獎勵 <strong>+20 戒尼</strong>（本週已完成 ${state.milestones.pomodorosThisWeek || 0} 次）！</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="nenTimerClock" style="font-size:24px; font-weight:900; font-variant-numeric:tabular-nums; color:#fde047; min-width:74px; text-align:center;">${formatTimerClock(nenTimerSec)}</span>
+              <button id="btnNenTimerToggle" class="primary-btn" style="min-height:38px;">${nenTimerHandle ? '⏸️ 暫停念力' : '▶️ 啟動 20 分鐘專注'}</button>
+              <button id="btnNenTimerReset" class="secondary-btn" style="min-height:38px;">↺ 重設</button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <h2 style="margin:0; font-size:18px; font-weight:800;">📓 ${cb.dateLabel} 自修＆評量防漏三連擊</h2>
+                <div style="font-size:13px; color:#86efac; font-weight:600; margin-top:3px;">${cb.focus}</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input id="quickCbInput" class="text-input" style="width:210px; padding:7px 10px; font-size:13px;" placeholder="臨時加一項今日聯絡簿/評量..." />
+                <button id="btnAddCbItem" class="primary-btn" style="min-height:36px;">＋ 新增</button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">
+              💡 勾選「作業寫完 / 自修讀懂 / 評量訂正」會<strong>即時連動強化系學業主線星球</strong>並解鎖手機＆Switch！點藍色標籤可直接開線上複習資源！
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">${cbRows}</div>
+          </div>
+
+          <div class="section-card" style="background:linear-gradient(135deg, rgba(244,63,94,0.12), rgba(14,27,52,0.95)); border-color:rgba(244,63,94,0.34);">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <h2 style="margin:0; font-size:18px; font-weight:800;">🎯 1/8、1/9 期末考前五名・丹鳳國小 115-1 六年級五科衝刺地圖</h2>
+                <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1); margin-top:3px;">國語康軒・數學翰林・自然翰林・社會翰林・英語康軒 Wonder World 7（點卡片切換熟練度，點藍色標籤看線上教學！）</div>
+              </div>
+              <span class="weight-badge" style="font-size:13px; padding:4px 12px;">Boss 戰：前 5 名＋新莊國中資優班！</span>
+            </div>
+          </div>
+
+          <div class="grid-2">${roadmapHtml}</div>
+        `;
+      }
+
+      // 4. Render Hunter Achievements, Allowance Shop, Track Captain, Violin Concertmaster, YMCA 9->10, Gifted Prep, Chores & Nutrition
+      function renderRewardsView() {
+        const container = document.getElementById('rewardsContainer');
+        const m = state.milestones;
+        const stats = getOverallStats();
+
+        const dayOrder = [
+          { k: '1', label: '週一' }, { k: '2', label: '週二' }, { k: '3', label: '週三' },
+          { k: '4', label: '週四' }, { k: '5', label: '週五' }, { k: '6', label: '週六' }, { k: '0', label: '週日' }
+        ];
+        const weekTotal = dayOrder.reduce((a, d) => a + (state.weeklyScores[d.k] || 0), 0);
+
+        const weekBoxes = dayOrder.map(d => `
+          <div class="week-day-box ${state.selectedDay === d.k ? 'today' : ''}">
+            <span style="font-size:12px; font-weight:800; color:var(--muted-foreground, #94a3b8);">${d.label}</span>
+            <span style="font-size:16px; font-weight:900; color:${(state.weeklyScores[d.k] || 0) >= 250 ? '#4ade80' : '#facc15'};">${state.weeklyScores[d.k] || 0}</span>
+            <span style="font-size:11px; color:var(--muted-foreground, #94a3b8);">${state.settledDays[d.k] ? '已入帳' : '即時'}</span>
+          </div>
+        `).join('');
+
+        const violinStages = ['第一部首席 ✓', '新北賽特優 ✓', '3月全國賽特優', '🏆 全國賽神級演出'];
+        const violinPills = violinStages.map((st, idx) => `
+          <button data-violin-stage="${idx}" style="
+            padding:6px 10px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer;
+            border:1px solid ${idx <= m.violinStage ? '#fb923c' : 'rgba(148,163,184,0.28)'};
+            background:${idx <= m.violinStage ? 'rgba(251,146,60,0.22)' : 'transparent'};
+            color:${idx <= m.violinStage ? '#fdba74' : '#94a3b8'};
+          ">${st}</button>
+        `).join('');
+
+        const rewardCards = state.rewards.map(r => {
+          const canAfford = state.walletPoints >= r.cost;
+          const isGateReward = r.id === 'zrw-1';
+          const lockedBySchool = isGateReward && !stats.switchUnlocked;
+          return `<div class="reward-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span style="font-size:24px;">${r.icon}</span>
+                <span style="font-size:14px; font-weight:900; color:#facc15;">💰 ${r.cost} 戒尼</span>
+              </div>
+              <div style="font-size:15px; font-weight:800; margin-top:6px;">${r.title}</div>
+              <div style="font-size:12px; color:var(--muted-foreground, #94a3b8); margin-top:3px;">${r.note}</div>
+            </div>
+            <button class="${canAfford && !lockedBySchool ? 'primary-btn' : 'secondary-btn'}" data-redeem="${r.id}" style="width:100%; opacity:${canAfford && !lockedBySchool ? 1 : 0.65};">
+              ${lockedBySchool ? '🔒 先破今日學業80%' : (canAfford ? '🎁 立即兌換' : `還差 ${r.cost - state.walletPoints} 戒尼`)}
+            </button>
+          </div>`;
+        }).join('');
+
+        const logsHtml = state.redemptionLog.length === 0
+          ? `<div style="font-size:12.5px; color:var(--muted-foreground, #94a3b8);">本週尚未兌換獎勵，累積戒尼就能換零用錢、甜食、飾品或去逛夜市玩夾娃娃！</div>`
+          : state.redemptionLog.slice(0, 8).map(l => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:10px; background:var(--background, #071124); font-size:12.5px;">
+                <span>🎁 <strong>${l.title}</strong> (${l.time})</span>
+                <span style="color:#facc15; font-weight:800;">-${l.cost} 戒尼</span>
+              </div>
+            `).join('');
+
+        const best100 = Number(m.trackBestSec) || 13.8;
+
+        container.innerHTML = `
+          <!-- Weekly Scoreboard & Jenny Wallet -->
+          <div class="section-card" style="background:linear-gradient(135deg, rgba(34,197,94,0.14), rgba(14,27,52,0.96)); border-color:rgba(34,197,94,0.36);">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <h2 style="margin:0; font-size:18px; font-weight:800;">🏆 梓庭的獵人每週戰績＆戒尼金庫</h2>
+                <div style="font-size:13px; color:#cbd5e1; margin-top:3px;">本週累積念力：<strong style="color:#4ade80;">${weekTotal}</strong> ｜ 目前可用：<strong style="color:#facc15;">💰 ${state.walletPoints} 戒尼</strong></div>
+              </div>
+              <button id="btnQuickSettleFromRewards" class="primary-btn">💰 結算今日戒尼入帳</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(7, minmax(60px, 1fr)); gap:8px; overflow-x:auto;">${weekBoxes}</div>
+          </div>
+
+          <!-- Allowance & Wishes Exchange Shop -->
+          <div class="section-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <h2 style="margin:0; font-size:18px; font-weight:800;">🎁 獵人協會・零用錢＆願望兌換商店</h2>
+              <span style="font-size:12.5px; color:#4ade80; font-weight:700;">累積戒尼 → 換零用錢、甜食、飾品、手機/Switch、夾娃娃逛夜市！</span>
+            </div>
+            <div class="grid-3">${rewardCards}</div>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+              <span class="field-label" style="margin:0;">🧾 最近兌換紀錄（爸媽核對發零用錢用）</span>
+              ${logsHtml}
+            </div>
+          </div>
+
+          <!-- 4 Personal Glory & Goal Trackers -->
+          <div class="grid-2">
+            <div class="section-card" style="border-color:rgba(56,189,248,0.36);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#38bdf8;">🏃 田徑隊隊長榮耀牆＆每日體能</h3>
+                <span style="font-size:12px; font-weight:900; color:#facc15;">100m 最佳：${best100.toFixed(2)} 秒</span>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px;">
+                ${(m.trackMedals || []).map(md => `
+                  <div style="padding:7px 9px; border-radius:9px; background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.34); font-size:12px; font-weight:800; color:#fde047;">
+                    ${md.name}
+                  </div>
+                `).join('')}
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input id="trackSecInput" class="text-input" type="number" step="0.01" min="10" max="25" placeholder="記錄新 100m 秒數（例：13.45）" />
+                <button id="btnLogTrackSec" class="primary-btn" style="white-space:nowrap;">⚡ 記秒數</button>
+              </div>
+              <div style="padding:10px; border-radius:11px; background:var(--background, #071124); border:1px solid rgba(74,222,128,0.3); display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span style="font-size:12.5px; font-weight:800; color:#86efac;">🔥 每日自主體能：跳繩 100 下 ／ 吊單槓吊 10 秒</span>
+                  <span style="font-size:12px; font-weight:800; color:#facc15;">本週：${m.trackRunsThisWeek || 0} 次</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                  <button class="secondary-btn" data-fitness-log="rope" style="min-height:38px; padding:6px 10px; border-color:rgba(56,189,248,0.45); color:#7dd3fc;">🪢 跳繩 100 下 (+10戒尼)</button>
+                  <button class="secondary-btn" data-fitness-log="bar" style="min-height:38px; padding:6px 10px; border-color:rgba(74,222,128,0.45); color:#86efac;">🤸 吊單槓吊 10 秒 (+10戒尼)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card" style="border-color:rgba(192,132,252,0.36);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#d8b4fe;">🏫 新莊國中資優班＆每週自修評量檢核</h3>
+                <span style="font-size:12px; font-weight:800; color:#facc15;">目標：金榜錄取 🎯</span>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1);">週六上午小提琴個練後，下午國文＋數學補習班衝刺私中／資優班，平時一定要把學校自修＆評量寫完！</div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                ${(m.giftedChecks || []).map(gf => `
+                  <button class="tri-btn ${gf.done ? 'done' : ''}" data-gifted-check="${gf.id}" style="justify-content:flex-start; text-align:left; padding:8px 10px; min-height:38px;">
+                    ${gf.done ? '✓' : '🎯'} ${gf.name}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="section-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#38bdf8;">🐬 週三晚 YMCA 游泳：${m.swimLevel} 級</h3>
+                <span style="padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:800; background:rgba(250,204,21,0.18); border:1px solid rgba(250,204,21,0.42); color:#fde047;">🏆 晉級 10 級 +600 戒尼</span>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1);">${m.swimNote}</div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                ${[8, 9, 10, 11, 12].map(lv => `
+                  <button data-swim-lv="${lv}" style="
+                    min-width:52px; min-height:36px; padding:0 9px; border-radius:10px; font-size:12.5px; font-weight:800; cursor:pointer;
+                    border:2px solid ${m.swimLevel >= lv ? '#38bdf8' : 'rgba(148,163,184,0.28)'};
+                    background:${m.swimLevel >= lv ? 'rgba(56,189,248,0.22)' : 'transparent'};
+                    color:${m.swimLevel >= lv ? '#7dd3fc' : '#94a3b8'};
+                  ">${lv}級${lv === 9 ? '🐬' : (lv === 10 ? '🎯' : '')}</button>
+                `).join('')}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px; margin-top:2px;">
+                ${(m.swimSkills || []).map(sk => {
+                  const coins = sk.coins || SWIM_PROMO_COINS;
+                  return `
+                  <button class="tri-btn ${sk.done ? 'done' : ''}" data-swim-skill="${sk.id}" style="justify-content:space-between; text-align:left; padding:8px 10px; min-height:38px; gap:8px;">
+                    <span>${sk.done ? '✓' : '🐬'} ${sk.name}</span>
+                    <span style="white-space:nowrap; font-size:11.5px; font-weight:900; padding:2px 8px; border-radius:999px; background:${sk.rewardClaimed ? 'rgba(34,197,94,0.2)' : 'rgba(250,204,21,0.2)'}; color:${sk.rewardClaimed ? '#4ade80' : '#facc15'};">
+                      ${sk.rewardClaimed ? `✓ 已領 ${coins}戒尼` : `💰 +${coins}戒尼`}
+                    </span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h3 style="margin:0; font-size:16px; font-weight:800; color:#fb923c;">🎻 丹鳳第一部首席・全國賽殿堂</h3>
+              <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1);">上週與弟弟同台奪得新北市賽特優！身為小提琴第一部首席，週二團練＋週六早個練，目標明年 3 月全國賽特優！</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">${violinPills}</div>
+            </div>
+          </div>
+
+          <!-- Daily Home Habits, Chores & Fish/Milk/Egg Nutrition Bonus -->
+          <div class="grid-2">
+            <div class="section-card" style="border-color:rgba(74,222,128,0.34);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#4ade80;">🏠 每日生活習慣＆幫忙家事加分站</h3>
+                <span style="font-size:12px; font-weight:800; color:#facc15;">每完成一項立刻領戒尼換零用錢！</span>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;">
+                ${(m.dailyChores || []).map(ch => `
+                  <button class="tri-btn ${ch.done ? 'done' : ''}" data-chore-toggle="${ch.id}" style="justify-content:space-between; text-align:left; padding:8px 10px; min-height:40px;">
+                    <span>${ch.done ? '✓ ' : ''}${ch.label}</span>
+                    <span style="white-space:nowrap; font-size:11px; color:${ch.done ? '#4ade80' : '#facc15'};">+${ch.coins}戒尼</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="section-card" style="border-color:rgba(250,204,21,0.36); background:linear-gradient(135deg, rgba(34,197,94,0.1), rgba(14,27,52,0.96));">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#fde047;">🐟 每日健康營養念力站（吃魚・喝牛奶・吃蛋）</h3>
+                <span style="font-size:12px; font-weight:800; color:#86efac;">爆發力＋專注力超級燃料！</span>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1);">每天有吃魚、喝牛奶、吃蛋就立刻勾選領戒尼，並自動充能星圖裡的「健康營養念力」星球！</div>
+              <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+                ${(m.dailyNutrition || []).map(nu => `
+                  <button class="tri-btn ${nu.done ? 'done' : ''}" data-nutri-toggle="${nu.id}" style="flex-direction:column; padding:10px 8px; min-height:56px; font-size:12.5px; gap:4px;">
+                    <span>${nu.done ? '✓ ' : ''}${nu.label}</span>
+                    <span style="font-size:11.5px; color:${nu.done ? '#4ade80' : '#facc15'};">+${nu.coins}戒尼</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 5. Render Fast Checklist View
+      function renderListView() {
+        const hubs = getHubNodes();
+        document.getElementById('listGrid').innerHTML = hubs.map(hub => {
+          const meta = TYPE_META[hub.type] || TYPE_META.electric;
+          const tasks = state.nodes.filter(n => n.parentId === hub.id);
+          const hubProg = getHubProgress(hub.id);
+          const rows = tasks.map(t => {
+            const cls = t.progress >= 100 ? 'done' : (t.progress > 0 ? 'half' : '');
+            const sym = t.progress >= 100 ? '✓' : (t.progress > 0 ? '⚡' : '');
+            const isHigh = Number(t.weight) >= 2;
+            const todayTag = Array.isArray(t.scheduleDays) && t.scheduleDays.includes(state.selectedDay) ? `<span style="color:#38bdf8; font-size:11.5px; font-weight:800;">★今日課程 </span>` : '';
+            const giftedSummaryHtml = t.id === 't-gifted' && state.selectedDay === '6'
+              ? `<div style="margin-top:3px; font-size:11.5px; font-weight:800; color:#d8b4fe;">🏫 今日下午：國文＆數學資優班衝刺課程！</div>`
+              : '';
+            return `<div class="task-row">
+              <button class="check-circle ${cls}" data-list-toggle="${t.id}">${sym}</button>
+              <div style="flex:1; min-width:0; cursor:pointer;" data-list-edit="${t.id}">
+                <div style="font-size:14px; font-weight:800; ${t.progress >= 100 ? 'text-decoration:line-through; opacity:0.62;' : ''}">${todayTag}${t.title}</div>
+                ${giftedSummaryHtml}
+                <div style="font-size:12px; color:var(--muted-foreground, #94a3b8); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.note || '點擊開啟控制台'}</div>
+              </div>
+              <span class="weight-badge ${isHigh ? '' : 'normal'}">+${t.xp || 25}分</span>
+            </div>`;
+          }).join('');
+
+          return `<div class="section-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="margin:0; font-size:16px; font-weight:800;">${hub.title}</h3>
+              <span style="font-size:13px; font-weight:800; color:${meta.color};">${hubProg}%</span>
+            </div>
+            <div class="evo-bar-track" style="height:6px;">
+              <div style="height:100%; width:${hubProg}%; background:${meta.color}; border-radius:999px;"></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">${rows}</div>
+            <button class="secondary-btn" data-quick-add="${hub.id}" style="min-height:36px;">＋ 在此星系新增任務</button>
+          </div>`;
+        }).join('');
+      }
+
+      // View Switcher
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        saveState(false);
+        document.querySelectorAll('.seg-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
+        stageWrap.style.display = (mode === 'mindmap' || mode === 'neural') ? 'block' : 'none';
+        plannerView.classList.toggle('active', mode === 'planner');
+        rewardsView.classList.toggle('active', mode === 'rewards');
+        listView.classList.toggle('active', mode === 'list');
+
+        if (mode === 'mindmap' || mode === 'neural') {
+          resizeCanvas();
+          fitView();
+        } else {
+          closeInspector();
+          if (mode === 'planner') renderPlannerView();
+          if (mode === 'rewards') renderRewardsView();
+          if (mode === 'list') renderListView();
+        }
+        updateHintBanner();
+      }
+
+      function updateHintBanner() {
+        if (linkMode) {
+          hintBanner.classList.add('link-mode');
+          hintBanner.innerHTML = linkSourceId
+            ? `<span>🔗 已選起點！請點選「第二個星球」建立神經突觸</span>`
+            : `<span>🔗 神經突觸連線模式：請點選「第一個星球」</span>`;
+          return;
+        }
+        hintBanner.classList.remove('link-mode');
+        const sched = WEEKLY_SCHEDULE[state.selectedDay] || WEEKLY_SCHEDULE['1'];
+        const tagLine = sched.tags.join(' ・ ');
+        hintBanner.innerHTML = state.viewMode === 'neural'
+          ? `<span>🧠 ${sched.label}行程【${tagLine}】｜強化系學業權重 ×2.5，清完自修＆評量最快解鎖手機與 Switch！</span>`
+          : `<span>⭐ ${sched.label}行程【${tagLine}】｜藍光「★今日」星球為本日重點・點兩下快速發動念力！</span>`;
+      }
+
+      function toggleLinkMode(forceVal, presetSourceId = null) {
+        const nextVal = typeof forceVal === 'boolean' ? forceVal : !linkMode;
+        if (nextVal && !requireEdit()) return;
+        linkMode = nextVal;
+        linkSourceId = linkMode ? presetSourceId : null;
+        document.getElementById('btnLinkMode').classList.toggle('linking', linkMode);
+        if (linkMode && state.viewMode !== 'mindmap' && state.viewMode !== 'neural') setViewMode('mindmap');
+        updateHintBanner();
+      }
+
+      // Settlement Logic
+      function settleToday() {
+        if (!requireEdit()) return;
+        const stats = getOverallStats();
+        const dayKey = state.selectedDay;
+        const already = state.settledDays[dayKey] || 0;
+        const delta = stats.earnedScore - already;
+
+        if (delta <= 0 && already > 0) {
+          showToast('今天的念力已經存入戒尼金庫囉！準備好明天再出發！');
+        } else {
+          const gained = Math.max(0, delta);
+          state.walletPoints += gained;
+          state.settledDays[dayKey] = stats.earnedScore;
+          if (stats.weightedPct >= 75) state.streakDays = (state.streakDays || 1) + 1;
+          playTone('evolve');
+          showToast(`💰 結算完成！+${gained} 戒尼入帳（目前 ${state.walletPoints} 戒尼）`);
+        }
+
+        // Advance to next weekday and reset daily progress for tomorrow
+        const nextMap = { '1': '2', '2': '3', '3': '4', '4': '5', '5': '6', '6': '0', '0': '1' };
+        state.selectedDay = nextMap[dayKey] || '1';
+        state.nodes.forEach(n => { if (n.kind === 'task') n.progress = 0; });
+        (state.milestones.dailyChores || []).forEach(c => { c.done = false; });
+        (state.milestones.dailyNutrition || []).forEach(n => { n.done = false; });
+        syncContactBookToSchoolNodes();
+        lastEvoStage = 0;
+        saveState();
+        updateHUD(false);
+        updateHintBanner();
+        if (state.viewMode === 'planner') renderPlannerView();
+        if (state.viewMode === 'rewards') renderRewardsView();
+        if (state.viewMode === 'list') renderListView();
+        closeModal('settingsModal');
+      }
+
+      // Modals
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      function openAddTaskModal(defaultParentId = null) {
+        if (!requireEdit()) return;
+        const hubs = getHubNodes();
+        document.getElementById('newTaskParent').innerHTML = hubs.map(h => `<option value="${h.id}" ${h.id === defaultParentId ? 'selected' : ''}>${h.title}</option>`).join('');
+        document.getElementById('newTaskTitle').value = '';
+        document.getElementById('newTaskNote').value = '';
+        openModal('addTaskModal');
+      }
+
+      function addTaskNode(title, parentId, xp, weight, note) {
+        if (!requireEdit()) return;
+        const parent = state.nodes.find(n => n.id === parentId) || getHubNodes()[0];
+        if (!parent) return;
+        const siblings = state.nodes.filter(n => n.parentId === parent.id);
+        const angle = Math.atan2(parent.y, parent.x) + (siblings.length - 1) * 0.44;
+        const newNode = {
+          id: 't-' + Date.now(),
+          parentId: parent.id,
+          kind: 'task',
+          title: title.trim() || '新任務',
+          type: parent.type || 'electric',
+          progress: 0,
+          xp: Number(xp) || 30,
+          weight: Number(weight) || 1,
+          note: note.trim(),
+          x: Math.round(parent.x + Math.cos(angle) * 215),
+          y: Math.round(parent.y + Math.sin(angle) * 195)
+        };
+        state.nodes.push(newNode);
+        saveState();
+        updateHUD(false);
+        if (state.viewMode === 'list') renderListView();
+        playTone('step');
+        showToast(`✨ 新任務「${newNode.title}」已發射到宇宙！`);
+        if (state.viewMode === 'mindmap' || state.viewMode === 'neural') openInspector(newNode.id);
+      }
+
+      function openPartnerModal() {
+        document.getElementById('inputTrainerName').value = state.trainerName || '';
+        const stats = getOverallStats();
+        document.getElementById('partnerChoices').innerHTML = Object.values(PARTNERS).map(p => {
+          const active = state.partnerId === p.id;
+          return `<button type="button" data-choose-partner="${p.id}" style="
+            display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px;
+            border-radius:14px; cursor:pointer; color:var(--foreground, #f8fafc);
+            background:${active ? 'rgba(250,204,21,0.16)' : 'var(--background, #071124)'};
+            border:2px solid ${active ? p.color : 'var(--border, rgba(148,163,184,0.25))'};
+          ">
+            ${getPartnerSVG(p.id, Math.max(1, stats.stageIdx), 44)}
+            <span style="font-size:14px; font-weight:800;">${p.label}</span>
+            <span style="font-size:12px; color:var(--muted-foreground, #94a3b8);">${p.stages[3]}</span>
+          </button>`;
+        }).join('');
+        openModal('partnerModal');
+      }
+
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        canvasWidth = rect.width;
+        canvasHeight = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(canvasWidth * dpr);
+        canvas.height = Math.round(canvasHeight * dpr);
+      }
+
+      // --- Event Bindings ---
+      document.querySelectorAll('.seg-tab').forEach(btn => {
+        btn.addEventListener('click', () => setViewMode(btn.dataset.mode));
+      });
+
+      document.getElementById('dayPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('.day-pill');
+        if (!btn) return;
+        state.selectedDay = btn.dataset.day;
+        syncContactBookToSchoolNodes();
+        saveState(false);
+        updateHUD(false);
+        updateHintBanner();
+        if (state.viewMode === 'planner') renderPlannerView();
+        if (state.viewMode === 'rewards') renderRewardsView();
+        if (state.viewMode === 'list') renderListView();
+        playTone('click');
+      });
+
+      async function signInFamilyEmail(email) {
+        const clean = (email || '').trim().toLowerCase();
+        const prof = getEditorProfile(clean);
+        if (!prof) {
+          showToast('🔒 此信箱不在家族白名單內，僅能使用唯讀檢視模式！');
+          return;
+        }
+        if (!sbClient) {
+          currentUserEmail = prof.email.toLowerCase();
+          try { localStorage.setItem(AUTH_STORAGE_KEY, currentUserEmail); } catch (e) {}
+          updateAuthUI();
+          if (selectedNodeId) renderInspector();
+          closeModal('authModal');
+          playTone('capture');
+          showToast(`✏️ 已授權登入：${prof.role}（本機模式）`);
+          return;
+        }
+
+        const sendBtn = document.getElementById('btnAuthEmailLogin');
+        const emailInp = document.getElementById('authEmailInput');
+        if (emailInp) emailInp.value = prof.email;
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '寄送中...'; }
+
+        try {
+          const { error } = await sbClient.auth.signInWithOtp({
+            email: prof.email,
+            options: {
+              shouldCreateUser: true,
+              emailRedirectTo: CLOUD_CONFIG.redirectUrl
+            }
+          });
+          if (error) {
+            showToast(`⚠️ 寄送失敗：${error.message || '請稍後再試（可能超過寄信頻率上限）'}`);
+            return;
+          }
+          pendingOtpEmail = prof.email;
+          const otpBox = document.getElementById('authOtpBox');
+          const otpInp = document.getElementById('authOtpInput');
+          if (otpBox) otpBox.style.display = 'flex';
+          if (otpInp) { otpInp.value = ''; otpInp.focus(); }
+          playTone('step');
+          showToast(`📧 已寄出驗證碼至 ${prof.email}，請查看信箱並輸入！`);
+        } catch (e) {
+          showToast('⚠️ 網路連線異常，無法寄送驗證碼');
+        } finally {
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '📧 寄送驗證碼'; }
+        }
+      }
+
+      async function verifyFamilyOtp() {
+        if (!sbClient) return;
+        const email = (pendingOtpEmail || document.getElementById('authEmailInput')?.value || '').trim().toLowerCase();
+        const token = (document.getElementById('authOtpInput')?.value || '').replace(/\s+/g, '').trim();
+        if (!getEditorProfile(email)) {
+          showToast('🔒 請先選擇授權的家族 Gmail！');
+          return;
+        }
+        if (!token || token.length < 6) {
+          showToast('請輸入信箱收到的 6 位數驗證碼！');
+          return;
+        }
+        const verifyBtn = document.getElementById('btnVerifyOtp');
+        if (verifyBtn) { verifyBtn.disabled = true; verifyBtn.textContent = '驗證中...'; }
+        try {
+          let res = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+          if (res.error) {
+            res = await sbClient.auth.verifyOtp({ email, token, type: 'magiclink' });
+          }
+          if (res.error) {
+            showToast(`⚠️ 驗證碼無效或已過期：${res.error.message}`);
+            return;
+          }
+          // onAuthStateChange SIGNED_IN handles UI & sync!
+        } catch (e) {
+          showToast('⚠️ 驗證過程發生網路錯誤，請再試一次');
+        } finally {
+          if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = '✅ 驗證登入'; }
+        }
+      }
+
+      document.getElementById('btnSyncStatus').addEventListener('click', () => {
+        pullCloudState(true);
+      });
+      document.getElementById('btnForcePullCloud').addEventListener('click', () => {
+        pullCloudState(true);
+      });
+      document.getElementById('btnAuth').addEventListener('click', openAuthModal);
+      document.getElementById('btnAuthEmailLogin').addEventListener('click', () => {
+        signInFamilyEmail(document.getElementById('authEmailInput').value);
+      });
+      document.getElementById('btnVerifyOtp').addEventListener('click', verifyFamilyOtp);
+      document.getElementById('authOtpInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyFamilyOtp();
+      });
+      document.getElementById('allowlistDisplay').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-quick-login]');
+        if (btn) signInFamilyEmail(btn.dataset.quickLogin);
+      });
+      document.getElementById('btnSwitchViewOnly').addEventListener('click', async () => {
+        if (sbClient) {
+          try { await sbClient.auth.signOut(); } catch (e) {}
+          cloudSession = null;
+        }
+        currentUserEmail = '';
+        pendingOtpEmail = '';
+        try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
+        updateAuthUI();
+        if (selectedNodeId) renderInspector();
+        closeModal('authModal');
+        showToast('👁️ 已登出並切換為唯讀檢視模式（仍可即時觀看雲端進度）');
+      });
+
+      document.getElementById('partnerBtn').addEventListener('click', openPartnerModal);
+      document.getElementById('btnAddTask').addEventListener('click', () => openAddTaskModal());
+      document.getElementById('btnLinkMode').addEventListener('click', () => toggleLinkMode());
+      document.getElementById('btnMenu').addEventListener('click', () => {
+        const stats = getOverallStats();
+        const cb = state.contactBook[state.selectedDay];
+        document.getElementById('settlePreviewText').innerHTML =
+          `目前檢視：<strong>${cb ? cb.dateLabel : '今日'}</strong><br />今日實得：<strong>${stats.earnedScore} 分</strong>（學業主線 ${stats.schoolAvg}%${stats.switchUnlocked ? '・含 +50 解鎖加成' : ''}）`;
+        document.getElementById('backupTextarea').value = '';
+        openModal('settingsModal');
+      });
+
+      document.getElementById('btnSound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState(false);
+        updateHUD(false);
+        if (state.soundEnabled) playTone('step');
+      });
+
+      document.getElementById('btnBackdrop').addEventListener('click', () => {
+        state.spaceTheme = state.spaceTheme === 'cosmos' ? 'daylight' : 'cosmos';
+        saveState(false);
+        updateHUD(false);
+      });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => { camera.zoom = Math.min(2.2, camera.zoom * 1.18); });
+      document.getElementById('btnZoomOut').addEventListener('click', () => { camera.zoom = Math.max(0.35, camera.zoom / 1.18); });
+      document.getElementById('btnZoomReset').addEventListener('click', fitView);
+      document.getElementById('btnAutoLayout').addEventListener('click', () => {
+        if (state.viewMode === 'neural') { fitView(); showToast('🧠 神經網路已置中對齊！'); }
+        else if (requireEdit()) autoLayoutMindMap();
+      });
+
+      // Inspector Bindings
+      document.getElementById('btnCloseInspector').addEventListener('click', closeInspector);
+      document.getElementById('inspTriSteps').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tri-node]');
+        if (!btn) return;
+        const tid = btn.dataset.triNode;
+        const tNode = state.nodes.find(n => n.id === tid);
+        if (tNode) setNodeProgress(tid, (tNode.progress || 0) >= 100 ? 0 : 100);
+        renderInspector();
+      });
+
+      document.querySelectorAll('.status-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (selectedNodeId) setNodeProgress(selectedNodeId, Number(btn.dataset.progress));
+        });
+      });
+
+      document.getElementById('inspSlider').addEventListener('input', (e) => {
+        if (selectedNodeId) setNodeProgress(selectedNodeId, Number(e.target.value));
+      });
+
+      document.getElementById('inspTitle').addEventListener('input', (e) => {
+        const node = state.nodes.find(n => n.id === selectedNodeId);
+        if (node) { node.title = e.target.value; saveState(); if (state.viewMode === 'list') renderListView(); }
+      });
+
+      document.getElementById('inspNote').addEventListener('input', (e) => {
+        const node = state.nodes.find(n => n.id === selectedNodeId);
+        if (node) { node.note = e.target.value; saveState(); if (state.viewMode === 'list') renderListView(); }
+      });
+
+      document.getElementById('inspParent').addEventListener('change', (e) => {
+        const node = state.nodes.find(n => n.id === selectedNodeId);
+        if (!node) return;
+        node.parentId = e.target.value;
+        const p = state.nodes.find(n => n.id === node.parentId);
+        if (p) node.type = p.type;
+        saveState();
+        renderInspector();
+        updateHUD(false);
+      });
+
+      document.getElementById('inspXp').addEventListener('change', (e) => {
+        const node = state.nodes.find(n => n.id === selectedNodeId);
+        if (node) { node.xp = Number(e.target.value); saveState(); updateHUD(false); if (state.viewMode === 'list') renderListView(); }
+      });
+
+      document.getElementById('inspWeight').addEventListener('change', (e) => {
+        const node = state.nodes.find(n => n.id === selectedNodeId);
+        if (node) { node.weight = Number(e.target.value); saveState(); updateHUD(false); }
+      });
+
+      document.querySelectorAll('#typeGrid .type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!requireEdit()) return;
+          const node = state.nodes.find(n => n.id === selectedNodeId);
+          if (node) { node.type = btn.dataset.type; saveState(); renderInspector(); }
+        });
+      });
+
+      document.getElementById('btnStartLinkFromHere').addEventListener('click', () => {
+        if (!selectedNodeId || !requireEdit()) return;
+        const src = selectedNodeId;
+        closeInspector();
+        toggleLinkMode(true, src);
+      });
+
+      document.getElementById('inspSynapseList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-syn]');
+        if (!btn || !requireEdit()) return;
+        state.synapses = state.synapses.filter(s => s.id !== btn.dataset.delSyn);
+        saveState();
+        renderInspector();
+        showToast('已移除神經連線');
+      });
+
+      document.getElementById('btnAddChildNode').addEventListener('click', () => {
+        if (!requireEdit()) return;
+        const node = state.nodes.find(n => n.id === selectedNodeId);
+        if (!node) return;
+        openAddTaskModal(node.kind === 'hub' ? node.id : (node.parentId || 'hub-school'));
+      });
+
+      // Two-tap delete (iframe & iPad safe)
+      let pendingDeleteId = null;
+      let pendingDeleteTimer = null;
+      const btnDeleteNode = document.getElementById('btnDeleteNode');
+      btnDeleteNode.addEventListener('click', () => {
+        if (!requireEdit()) return;
+        const node = state.nodes.find(n => n.id === selectedNodeId);
+        if (!node || node.kind === 'core') return;
+        if (pendingDeleteId !== node.id) {
+          pendingDeleteId = node.id;
+          btnDeleteNode.textContent = '⚠️ 再點刪除';
+          clearTimeout(pendingDeleteTimer);
+          pendingDeleteTimer = setTimeout(() => { pendingDeleteId = null; btnDeleteNode.textContent = '🗑️ 刪除'; }, 3000);
+          return;
+        }
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteId = null;
+        btnDeleteNode.textContent = '🗑️ 刪除';
+        const removeIds = new Set([node.id]);
+        if (node.kind === 'hub') state.nodes.filter(n => n.parentId === node.id).forEach(c => removeIds.add(c.id));
+        state.nodes = state.nodes.filter(n => !removeIds.has(n.id));
+        state.synapses = state.synapses.filter(s => !removeIds.has(s.from) && !removeIds.has(s.to));
+        saveState();
+        closeInspector();
+        updateHUD(false);
+        if (state.viewMode === 'list') renderListView();
+        showToast('🗑️ 已刪除星球');
+      });
+
+      // Planner View Delegated Events
+      document.getElementById('plannerContainer').addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+
+        if (e.target.id === 'btnNenTimerToggle') {
+          toggleNenTimer();
+          return;
+        }
+        if (e.target.id === 'btnNenTimerReset') {
+          resetNenTimer();
+          playTone('click');
+          return;
+        }
+
+        const cbBtn = e.target.closest('[data-cb-toggle]');
+        if (cbBtn) {
+          if (!requireEdit()) return;
+          const [itemId, field] = cbBtn.dataset.cbToggle.split(':');
+          const dayData = state.contactBook[state.selectedDay];
+          const item = dayData?.items.find(i => i.id === itemId);
+          if (item) {
+            item[field] = !item[field];
+            syncContactBookToSchoolNodes();
+            saveState();
+            updateHUD(true);
+            renderPlannerView();
+            playTone(item.brought && item.done && item.packed ? 'capture' : 'step');
+          }
+          return;
+        }
+
+        const unitBtn = e.target.closest('[data-unit-cycle]');
+        if (unitBtn) {
+          if (!requireEdit()) return;
+          const [sIdx, uid] = unitBtn.dataset.unitCycle.split(':');
+          const subj = state.examRoadmap[Number(sIdx)];
+          const u = subj?.units.find(x => x.id === uid);
+          if (u) {
+            u.level = (u.level + 1) % 3;
+            saveState();
+            renderPlannerView();
+            playTone(u.level === 2 ? 'capture' : 'step');
+            if (u.level === 2) showToast(`⭐ 期末考單元「${u.name.slice(0, 12)}…」自修評量滿分把握！`);
+          }
+          return;
+        }
+
+        if (e.target.id === 'btnAddCbItem') {
+          if (!requireEdit()) return;
+          const inp = document.getElementById('quickCbInput');
+          const title = inp?.value.trim();
+          if (!title) { showToast('請先輸入作業或評量名稱喔！'); return; }
+          state.contactBook[state.selectedDay].items.push({
+            id: 'cb-' + Date.now(), title, brought: false, done: false, packed: false
+          });
+          syncContactBookToSchoolNodes();
+          saveState();
+          updateHUD(false);
+          renderPlannerView();
+          playTone('step');
+          showToast(`📓 已加入今日清單：${title}`);
+        }
+      });
+
+      // Rewards & Milestones View Delegated Events
+      document.getElementById('rewardsContainer').addEventListener('click', (e) => {
+        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-skill], [data-gifted-check], #btnLogTrackSec, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
+        if (actionable && !requireEdit()) return;
+
+        if (e.target.id === 'btnQuickSettleFromRewards') {
+          settleToday();
+          return;
+        }
+
+        const redeemBtn = e.target.closest('[data-redeem]');
+        if (redeemBtn) {
+          const r = state.rewards.find(x => x.id === redeemBtn.dataset.redeem);
+          if (!r) return;
+          const stats = getOverallStats();
+          if (r.id === 'zrw-1' && !stats.switchUnlocked) {
+            showToast('🔒 先把今日學業主線（作業＋自修＋評量）達 80% 才能解鎖手機／Switch 喔！');
+            return;
+          }
+          if (state.walletPoints < r.cost) {
+            showToast(`戒尼還差 ${r.cost - state.walletPoints}，快去完成自修、家事或吃營養餐賺戒尼！`);
+            return;
+          }
+          state.walletPoints -= r.cost;
+          const nowStr = new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+          state.redemptionLog.unshift({ title: r.title, cost: r.cost, time: nowStr });
+          saveState();
+          updateHUD(false);
+          renderRewardsView();
+          playTone('evolve');
+          showToast(`🎁 兌換成功！【${r.title}】已記在爸媽核對紀錄中！`);
+          return;
+        }
+
+        const vBtn = e.target.closest('[data-violin-stage]');
+        if (vBtn) {
+          state.milestones.violinStage = Number(vBtn.dataset.violinStage);
+          saveState();
+          renderRewardsView();
+          playTone('step');
+          showToast('🎻 第一部首席全國賽進度已更新！');
+          return;
+        }
+
+        const sBtn = e.target.closest('[data-swim-lv]');
+        if (sBtn) {
+          state.milestones.swimLevel = Number(sBtn.dataset.swimLv);
+          saveState();
+          renderRewardsView();
+          playTone(state.milestones.swimLevel >= 10 ? 'evolve' : 'step');
+          showToast(state.milestones.swimLevel === 9 ? '🐬 目前在 YMCA 9 級，全力衝刺 10 級！' : `🏊 恭喜！YMCA 游泳等級更新為 ${state.milestones.swimLevel} 級！`);
+          return;
+        }
+
+        const skBtn = e.target.closest('[data-swim-skill]');
+        if (skBtn) {
+          const sk = (state.milestones.swimSkills || []).find(x => x.id === skBtn.dataset.swimSkill);
+          if (sk) {
+            sk.done = !sk.done;
+            const coins = sk.coins || SWIM_PROMO_COINS;
+            const stageTitle = (sk.name || '').split('：')[0];
+            if (sk.done) {
+              if (!sk.rewardClaimed) {
+                sk.rewardClaimed = true;
+                state.walletPoints += coins;
+                playTone('evolve');
+                showToast(`🐬 恭喜完成【${stageTitle}】！獲得 💰 +${coins} 戒尼！`);
+              } else {
+                playTone('capture');
+                showToast(`🐬 【${stageTitle}】已標記完成（${coins} 戒尼已入帳）`);
+              }
+            } else {
+              playTone('click');
+            }
+            saveState();
+            updateHUD(false);
+            renderRewardsView();
+          }
+          return;
+        }
+
+        const gfBtn = e.target.closest('[data-gifted-check]');
+        if (gfBtn) {
+          const gf = (state.milestones.giftedChecks || []).find(x => x.id === gfBtn.dataset.giftedCheck);
+          if (gf) {
+            gf.done = !gf.done;
+            if (gf.done) {
+              state.walletPoints += 25;
+              playTone('capture');
+              showToast(`🏫 資優班準備達標！額外獎勵 +25 戒尼！`);
+            } else {
+              playTone('click');
+            }
+            saveState();
+            updateHUD(false);
+            renderRewardsView();
+          }
+          return;
+        }
+
+        if (e.target.id === 'btnLogTrackSec') {
+          const sec = Number(document.getElementById('trackSecInput')?.value);
+          if (!sec || sec < 10 || sec > 25) { showToast('請輸入 10～25 之間的 100 公尺秒數喔！'); return; }
+          const prevBest = Number(state.milestones.trackBestSec) || 13.8;
+          const nowStr = new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+          state.milestones.trackHistory = state.milestones.trackHistory || [];
+          state.milestones.trackHistory.push({ date: nowStr, sec });
+          if (sec < prevBest) {
+            state.milestones.trackBestSec = sec;
+            state.walletPoints += 50;
+            playTone('evolve');
+            showToast(`🥇 破個人紀錄！100m 跑出 ${sec.toFixed(2)} 秒！獎勵 +50 戒尼！`);
+          } else {
+            playTone('step');
+            showToast(`🏃 已記錄 100m 成績：${sec.toFixed(2)} 秒！繼續挑戰破 PB！`);
+          }
+          saveState();
+          updateHUD(false);
+          renderRewardsView();
+          return;
+        }
+
+        const fitBtn = e.target.closest('[data-fitness-log]');
+        if (fitBtn) {
+          const kind = fitBtn.dataset.fitnessLog;
+          const label = kind === 'bar' ? '🤸 吊單槓吊 10 秒' : '🪢 跳繩 100 下';
+          state.milestones.trackRunsThisWeek = (state.milestones.trackRunsThisWeek || 0) + 1;
+          state.walletPoints += 10;
+          const fitNode = state.nodes.find(n => n.id === 't-fitness');
+          if (fitNode && fitNode.progress < 100) fitNode.progress = 100;
+          saveState();
+          updateHUD(true);
+          renderRewardsView();
+          playTone('capture');
+          showToast(`${label} 達成！每日體能點亮＋獎勵 +10 戒尼！`);
+          return;
+        }
+
+        const choreBtn = e.target.closest('[data-chore-toggle]');
+        if (choreBtn) {
+          const list = state.milestones.dailyChores || [];
+          const ch = list.find(x => x.id === choreBtn.dataset.choreToggle);
+          if (ch) {
+            ch.done = !ch.done;
+            const delta = ch.coins || 10;
+            state.walletPoints = Math.max(0, state.walletPoints + (ch.done ? delta : -delta));
+            const doneCnt = list.filter(x => x.done).length;
+            const choreNode = state.nodes.find(n => n.id === 't-chores');
+            if (choreNode) choreNode.progress = Math.min(100, Math.round((doneCnt / Math.min(4, list.length)) * 100));
+            const gearIds = ['zch-coat', 'zch-books', 'zch-table'];
+            const gearNode = state.nodes.find(n => n.id === 't-gear');
+            if (gearNode) gearNode.progress = Math.round((list.filter(x => gearIds.includes(x.id) && x.done).length / gearIds.length) * 100);
+            const bathIds = ['zch-dirty', 'zch-bath', 'zch-squee'];
+            const bathNode = state.nodes.find(n => n.id === 't-bath');
+            if (bathNode) bathNode.progress = Math.round((list.filter(x => bathIds.includes(x.id) && x.done).length / bathIds.length) * 100);
+            saveState();
+            updateHUD(true);
+            renderRewardsView();
+            playTone(ch.done ? 'capture' : 'click');
+            if (ch.done) showToast(`🏠 ${ch.label} 完成！獎勵 +${delta} 戒尼！`);
+          }
+          return;
+        }
+
+        const nutriBtn = e.target.closest('[data-nutri-toggle]');
+        if (nutriBtn) {
+          const list = state.milestones.dailyNutrition || [];
+          const nu = list.find(x => x.id === nutriBtn.dataset.nutriToggle);
+          if (nu) {
+            nu.done = !nu.done;
+            const delta = nu.coins || 15;
+            state.walletPoints = Math.max(0, state.walletPoints + (nu.done ? delta : -delta));
+            const doneCnt = list.filter(x => x.done).length;
+            const eatNode = state.nodes.find(n => n.id === 't-eat');
+            if (eatNode) eatNode.progress = Math.round((doneCnt / Math.max(1, list.length)) * 100);
+            saveState();
+            updateHUD(true);
+            renderRewardsView();
+            playTone(nu.done ? 'capture' : 'click');
+            if (nu.done) showToast(`🐟 ${nu.label} 達標！健康營養獎勵 +${delta} 戒尼！`);
+          }
+        }
+      });
+
+      // List View Delegated Clicks
+      document.getElementById('listGrid').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-list-toggle]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.listToggle;
+          const node = state.nodes.find(n => n.id === id);
+          if (node) setNodeProgress(id, node.progress >= 100 ? 0 : (node.progress >= 50 ? 100 : 50));
+          return;
+        }
+        const editRow = e.target.closest('[data-list-edit]');
+        if (editRow) { openInspector(editRow.dataset.listEdit); return; }
+        const addBtn = e.target.closest('[data-quick-add]');
+        if (addBtn) openAddTaskModal(addBtn.dataset.quickAdd);
+      });
+
+      // Partner Modal Events
+      document.getElementById('partnerChoices').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-choose-partner]');
+        if (!btn) return;
+        state.partnerId = btn.dataset.choosePartner;
+        openPartnerModal();
+      });
+
+      document.getElementById('btnSavePartner').addEventListener('click', () => {
+        const val = document.getElementById('inputTrainerName').value.trim();
+        if (val) state.trainerName = val;
+        saveState();
+        updateHUD(false);
+        closeModal('partnerModal');
+        showToast('⚡ 梓庭獵人檔案已更新！');
+      });
+
+      // Add Task Confirm
+      document.getElementById('btnConfirmAddTask').addEventListener('click', () => {
+        const title = document.getElementById('newTaskTitle').value.trim();
+        if (!title) { showToast('請輸入任務名稱喔！'); return; }
+        const parentId = document.getElementById('newTaskParent').value;
+        const xp = document.getElementById('newTaskXp').value;
+        const weight = document.getElementById('newTaskWeight').value;
+        const note = document.getElementById('newTaskNote').value;
+        closeModal('addTaskModal');
+        addTaskNode(title, parentId, xp, weight, note);
+      });
+
+      // Settings Modal Actions
+      document.getElementById('btnSettleDay').addEventListener('click', settleToday);
+
+      document.getElementById('btnResetWeek').addEventListener('click', () => {
+        state.weeklyScores = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 };
+        state.settledDays = {};
+        state.milestones.trackRunsThisWeek = 0;
+        state.milestones.pomodorosThisWeek = 0;
+        saveState();
+        updateHUD(false);
+        if (state.viewMode === 'rewards') renderRewardsView();
+        closeModal('settingsModal');
+        showToast('🗓️ 全新一週戰績表已啟動！（戒尼餘額完整保留）');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', async () => {
+        const text = JSON.stringify(state);
+        document.getElementById('backupTextarea').value = text;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('📤 已複製備份碼！可直接貼到 iPad 還原');
+        } catch (e) {
+          document.getElementById('backupTextarea').select();
+          showToast('備份碼已顯示在文字框中，請全選複製');
+        }
+      });
+
+      document.getElementById('btnDownloadJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `zichen-poke-cosmos-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('💾 已下載 JSON 備份檔');
+      });
+
+      document.getElementById('btnImportJson').addEventListener('click', () => {
+        if (!requireEdit()) return;
+        const raw = document.getElementById('backupTextarea').value.trim();
+        if (!raw) { showToast('請先貼上備份碼！'); return; }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.nodes)) throw new Error('invalid');
+          state = Object.assign(createDefaultState(), parsed);
+          saveState(true);
+          closeInspector();
+          updateHUD(false);
+          setViewMode(state.viewMode || 'mindmap');
+          closeModal('settingsModal');
+          showToast('📥 已成功還原並同步梓庭的獵人星圖！');
+        } catch (e) {
+          showToast('備份碼格式不正確，請確認有完整複製');
+        }
+      });
+
+      let pendingReset = false;
+      let pendingResetTimer = null;
+      const btnFactoryReset = document.getElementById('btnFactoryReset');
+      btnFactoryReset.addEventListener('click', () => {
+        if (!requireEdit()) return;
+        if (!pendingReset) {
+          pendingReset = true;
+          btnFactoryReset.textContent = '⚠️ 再點確認重設';
+          clearTimeout(pendingResetTimer);
+          pendingResetTimer = setTimeout(() => { pendingReset = false; btnFactoryReset.textContent = '♻️ 重設預設星圖'; }, 3000);
+          return;
+        }
+        clearTimeout(pendingResetTimer);
+        pendingReset = false;
+        btnFactoryReset.textContent = '♻️ 重設預設星圖';
+        state = createDefaultState();
+        saveState(true);
+        closeInspector();
+        updateHUD(false);
+        setViewMode('mindmap');
+        closeModal('settingsModal');
+        showToast('♻️ 已還原為梓庭專屬初始獵人星圖並同步至雲端！');
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bg => {
+        bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('themechange', () => {});
+
+      // Init
+      lastEvoStage = getOverallStats().stageIdx;
+      updateHUD(false);
+      resizeCanvas();
+      setViewMode(state.viewMode || 'mindmap');
+      fitView();
+      requestAnimationFrame(renderCanvas);
+      initSupabaseCloud();
+    })();
+  </script>
+</body>
+</html>
