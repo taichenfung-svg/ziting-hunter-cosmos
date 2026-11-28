@@ -1169,27 +1169,59 @@
 
       <div id="authStatusBox" style="padding:12px; border-radius:12px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.32); font-size:13px; line-height:1.55;"></div>
 
+      <!-- Shown when already logged in (e.g. in Safari) to set a password for iPad Home Screen App direct login -->
+      <div id="authSetPasswordBox" style="display:none; flex-direction:column; gap:8px; padding:12px; border-radius:12px; background:rgba(34,197,94,0.12); border:1.5px solid rgba(34,197,94,0.5);">
+        <div style="font-size:13.5px; font-weight:800; color:#4ade80;">🔑 設定／修改本帳號密碼（讓 iPad 主畫面 App 直接密碼登入！）</div>
+        <div style="font-size:12px; color:var(--muted-foreground, #cbd5e1); line-height:1.5;">
+          設定一組 6 碼以上密碼後，回到 <strong>iPad 主畫面 App</strong>、電腦或弟弟星圖都能直接點帳號＋密碼登入，<strong>再也不用收信或跳轉 Safari</strong>！
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input id="authNewPasswordInput" class="text-input" type="password" autocomplete="new-password" placeholder="輸入 6 碼以上新密碼（例：家族密碼）" style="flex:1;" />
+          <button id="btnToggleNewPwd" type="button" class="secondary-btn" title="顯示/隱藏密碼" style="min-height:38px; padding:0 10px;">👁️</button>
+          <button id="btnSaveAccountPassword" type="button" class="primary-btn" style="white-space:nowrap; background:#22c55e; color:#052e16;">💾 儲存密碼</button>
+        </div>
+        <div id="authSetPasswordHint" style="display:none; font-size:12px; font-weight:700; color:#4ade80; line-height:1.45;"></div>
+      </div>
+
       <div>
-        <span class="field-label">✅ 已授權可編輯家族帳號白名單（非名單內皆為「唯讀檢視、無法寫入雲端」）</span>
+        <span class="field-label">✅ 點選家族帳號（白名單外皆為「唯讀檢視、無法寫入雲端」）</span>
         <div id="allowlistDisplay" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
 
-      <div id="authLoginBox" style="display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:12px; background:var(--background, #071124); border:1px solid var(--border, rgba(148,163,184,0.24));">
-        <label class="field-label" for="authEmailInput" style="margin:0;">步驟 1：選擇上方帳號或輸入家族 Gmail，寄送登入驗證碼</label>
-        <div style="display:flex; gap:8px;">
-          <input id="authEmailInput" class="text-input" type="email" placeholder="例如：daiziting1029@gmail.com" />
-          <button id="btnAuthEmailLogin" class="primary-btn" style="white-space:nowrap;">📧 寄送驗證碼</button>
+      <!-- Primary Direct Login (Email + Password) — Works directly inside iPad Home Screen PWA without leaving the app -->
+      <div id="authLoginBox" style="display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:12px; background:var(--background, #071124); border:1.5px solid rgba(250,204,21,0.38);">
+        <div style="font-size:13.5px; font-weight:800; color:#facc15;">📱 直接密碼登入（iPad 主畫面 App 推薦・免跳出 Safari！）</div>
+        <input id="authEmailInput" class="text-input" type="email" autocomplete="username" placeholder="點上方帳號或輸入家族 Gmail（例：daiziting1029@gmail.com）" />
+        <div style="display:flex; gap:6px;">
+          <input id="authPasswordInput" class="text-input" type="password" autocomplete="current-password" placeholder="輸入 6 碼以上家族密碼" style="flex:1;" />
+          <button id="btnTogglePwd" type="button" class="secondary-btn" title="顯示/隱藏密碼" style="min-height:38px; padding:0 10px;">👁️</button>
         </div>
-
-        <div id="authOtpBox" style="display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.28);">
-          <label class="field-label" for="authOtpInput" style="margin:0; color:#4ade80;">步驟 2：輸入 Gmail 收到的 6 位數驗證碼（在 iPad 桌面開啟時直接輸入即可，免跳出 App！）</label>
-          <div style="display:flex; gap:8px;">
-            <input id="authOtpInput" class="text-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="請輸入信中的驗證碼（例：123456）" />
-            <button id="btnVerifyOtp" class="primary-btn" style="white-space:nowrap; background:#22c55e; color:#052e16;">✅ 驗證登入</button>
-          </div>
-          <div style="font-size:11.5px; color:var(--muted-foreground, #94a3b8);">💡 電腦端也可以直接點擊信中的登入連結；驗證一次後 iPad 與電腦會自動長期保持登入與即時同步！</div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnAuthPasswordLogin" type="button" class="primary-btn" style="flex:1.4; background:#22c55e; color:#052e16;">🔓 密碼直接登入</button>
+          <button id="btnAuthPasswordSignup" type="button" class="secondary-btn" style="flex:1;">✨ 首次註冊密碼</button>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted-foreground, #94a3b8); line-height:1.5;">
+          💡 密碼設定一次後，<strong>梓庭＆梓宸兩邊星圖＋iPad 主畫面 App＋電腦</strong>全都通用，登入後會自動長期保持登入與即時同步！
         </div>
       </div>
+
+      <!-- Fallback Email OTP / Copy-Link Paste inside PWA -->
+      <details id="authOtpFallback" style="padding:10px 12px; border-radius:12px; background:var(--background, #071124); border:1px solid var(--border, rgba(148,163,184,0.24));">
+        <summary style="cursor:pointer; font-size:12.5px; font-weight:800; color:#38bdf8; list-style:none;">
+          📧 還沒設密碼／忘記密碼？用信箱驗證登入（免跳 Safari 秘訣 ▾）
+        </summary>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <div style="font-size:11.5px; color:var(--muted-foreground, #cbd5e1); line-height:1.5;">
+            ① <strong>最快方式</strong>：若已在 iPad Safari 登入過，直接去 Safari 點上方綠色帳號→「設定密碼」，再回來主畫面 App 直接用密碼登入！<br />
+            ② <strong>信箱驗證</strong>：點下方寄信後，在 Gmail <strong>長按「Log In」→「拷貝連結」</strong>（或複製 6 位數驗證碼），貼回下方即可在 App 內完成登入，不會跳去 Safari！
+          </div>
+          <button id="btnAuthEmailLogin" type="button" class="secondary-btn" style="width:100%;">📧 寄送登入信／驗證碼至上方 Gmail</button>
+          <div id="authOtpBox" style="display:flex; gap:8px;">
+            <input id="authOtpInput" class="text-input" type="text" autocomplete="one-time-code" placeholder="貼上信中「拷貝連結」或輸入 6 位數驗證碼" style="flex:1;" />
+            <button id="btnVerifyOtp" type="button" class="primary-btn" style="white-space:nowrap;">✅ 驗證登入</button>
+          </div>
+        </div>
+      </details>
 
       <div style="display:flex; gap:8px;">
         <button id="btnForcePullCloud" class="secondary-btn" style="flex:1;">🔄 立即從雲端拉取最新進度</button>
@@ -2053,8 +2085,12 @@
           if (selectedNodeId) renderInspector();
           if (event === 'SIGNED_IN') {
             pendingOtpEmail = '';
-            const otpBox = document.getElementById('authOtpBox');
-            if (otpBox) otpBox.style.display = 'none';
+            const otpDetails = document.getElementById('authOtpFallback');
+            if (otpDetails) otpDetails.open = false;
+            const pwdInp = document.getElementById('authPasswordInput');
+            if (pwdInp) pwdInp.value = '';
+            const otpInp = document.getElementById('authOtpInput');
+            if (otpInp) otpInp.value = '';
             const prof = getEditorProfile(currentUserEmail);
             if (prof) {
               closeModal('authModal');
@@ -2243,35 +2279,52 @@
         updateSyncUI();
       }
 
-      function openAuthModal() {
-        const prof = canEdit() ? getEditorProfile(currentUserEmail) : null;
-        const box = document.getElementById('authStatusBox');
-        if (prof) {
-          box.style.borderColor = 'rgba(34, 197, 94, 0.5)';
-          box.style.background = 'rgba(34, 197, 94, 0.14)';
-          box.innerHTML = `<strong style="color:#4ade80;">✏️ 目前為雲端授權編輯模式</strong><br />已驗證登入：<strong>${prof.email}</strong>（${prof.role}），所有修改會即時同步至 iPad、電腦與手機！`;
-        } else {
-          box.style.borderColor = 'rgba(250, 204, 21, 0.45)';
-          box.style.background = 'rgba(250, 204, 21, 0.12)';
-          box.innerHTML = `<strong style="color:#facc15;">👁️ 目前為唯讀檢視模式</strong><br />你可以即時查看最新雲端進度，但無法修改。請選取下方家族 Gmail 收取驗證碼登入即可編輯並跨裝置即時同步！`;
-        }
-
+      function renderAuthAllowlist(selectedEmail) {
+        const sel = (selectedEmail || '').trim().toLowerCase();
         document.getElementById('allowlistDisplay').innerHTML = ALLOWED_EDITORS.map(a => {
-          const active = canEdit() && a.email.toLowerCase() === currentUserEmail;
-          return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--background, #071124); border:1px solid ${active ? '#22c55e' : 'rgba(148,163,184,0.22)'};">
+          const lower = a.email.toLowerCase();
+          const active = canEdit() && lower === currentUserEmail;
+          const picked = !active && sel === lower;
+          const borderCol = active ? '#22c55e' : (picked ? '#facc15' : 'rgba(148,163,184,0.22)');
+          const bgCol = active ? 'rgba(34,197,94,0.12)' : (picked ? 'rgba(250,204,21,0.12)' : 'var(--background, #071124)');
+          return `<div data-quick-login="${a.email}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; cursor:pointer; background:${bgCol}; border:1.5px solid ${borderCol};">
             <div style="min-width:0;">
               <div style="font-size:13px; font-weight:800;">${a.role}</div>
               <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">${a.email}</div>
             </div>
-            <button type="button" class="${active ? 'secondary-btn' : 'primary-btn'}" data-quick-login="${a.email}" style="min-height:32px; padding:4px 10px; font-size:12px;">
-              ${active ? '✓ 使用中' : (sbClient ? '寄驗證碼' : '切換登入')}
+            <button type="button" class="${active ? 'secondary-btn' : (picked ? 'primary-btn' : 'secondary-btn')}" data-quick-login="${a.email}" style="min-height:32px; padding:4px 10px; font-size:12px; white-space:nowrap;">
+              ${active ? '✓ 使用中' : (picked ? '✓ 已選取' : (sbClient ? '選取帳號' : '切換登入'))}
             </button>
           </div>`;
         }).join('');
+      }
 
-        document.getElementById('authEmailInput').value = pendingOtpEmail || currentUserEmail || '';
-        const otpBox = document.getElementById('authOtpBox');
-        if (otpBox) otpBox.style.display = (sbClient && pendingOtpEmail && !canEdit()) ? 'flex' : 'none';
+      function openAuthModal() {
+        const prof = canEdit() ? getEditorProfile(currentUserEmail) : null;
+        const box = document.getElementById('authStatusBox');
+        const setPwdBox = document.getElementById('authSetPasswordBox');
+        const setPwdHint = document.getElementById('authSetPasswordHint');
+        if (setPwdHint) { setPwdHint.style.display = 'none'; setPwdHint.textContent = ''; }
+
+        if (prof) {
+          box.style.borderColor = 'rgba(34, 197, 94, 0.5)';
+          box.style.background = 'rgba(34, 197, 94, 0.14)';
+          box.innerHTML = `<strong style="color:#4ade80;">✏️ 目前為雲端授權編輯模式</strong><br />已驗證登入：<strong>${prof.email}</strong>（${prof.role}），所有修改會即時同步至 iPad、電腦與手機！`;
+          if (setPwdBox) setPwdBox.style.display = sbClient ? 'flex' : 'none';
+        } else {
+          box.style.borderColor = 'rgba(250, 204, 21, 0.45)';
+          box.style.background = 'rgba(250, 204, 21, 0.12)';
+          box.innerHTML = `<strong style="color:#facc15;">👁️ 目前為唯讀檢視模式</strong><br />你可以即時查看最新雲端進度，但無法修改。請點選下方家族帳號並輸入<strong>家族密碼</strong>直接登入，在 iPad 主畫面 App 內免跳轉 Safari！`;
+          if (setPwdBox) setPwdBox.style.display = 'none';
+        }
+
+        const defaultEmail = pendingOtpEmail || currentUserEmail || 'daiziting1029@gmail.com';
+        const emailInp = document.getElementById('authEmailInput');
+        if (emailInp) emailInp.value = defaultEmail;
+        renderAuthAllowlist(defaultEmail);
+
+        const otpDetails = document.getElementById('authOtpFallback');
+        if (otpDetails) otpDetails.open = Boolean(sbClient && pendingOtpEmail && !canEdit());
         openModal('authModal');
       }
 
@@ -3685,7 +3738,7 @@
         playTone('click');
       });
 
-      async function signInFamilyEmail(email) {
+      function selectFamilyAccount(email) {
         const clean = (email || '').trim().toLowerCase();
         const prof = getEditorProfile(clean);
         if (!prof) {
@@ -3702,10 +3755,180 @@
           showToast(`✏️ 已授權登入：${prof.role}（本機模式）`);
           return;
         }
+        const emailInp = document.getElementById('authEmailInput');
+        const pwdInp = document.getElementById('authPasswordInput');
+        if (emailInp) emailInp.value = prof.email;
+        renderAuthAllowlist(prof.email);
+        if (pwdInp) pwdInp.focus();
+        playTone('click');
+        showToast(`✅ 已選取 ${prof.role}，請輸入家族密碼直接登入！`);
+      }
+
+      async function signInFamilyPassword() {
+        const email = (document.getElementById('authEmailInput')?.value || '').trim().toLowerCase();
+        const password = document.getElementById('authPasswordInput')?.value || '';
+        const prof = getEditorProfile(email);
+        if (!prof) {
+          showToast('🔒 此信箱不在家族白名單內，僅能使用唯讀檢視模式！');
+          return;
+        }
+        if (!sbClient) {
+          selectFamilyAccount(prof.email);
+          return;
+        }
+        if (password.length < 6) {
+          showToast('請輸入至少 6 碼以上的家族密碼！');
+          document.getElementById('authPasswordInput')?.focus();
+          return;
+        }
+
+        const btn = document.getElementById('btnAuthPasswordLogin');
+        if (btn) { btn.disabled = true; btn.textContent = '登入中...'; }
+        try {
+          const { data, error } = await sbClient.auth.signInWithPassword({
+            email: prof.email,
+            password
+          });
+          if (error) {
+            const msg = String(error.message || '');
+            if (/invalid login credentials/i.test(msg)) {
+              showToast('⚠️ 密碼不正確，或此帳號尚未設定密碼！若已在 Safari 登入可先設密碼，或點下方用信箱驗證。');
+            } else if (/email not confirmed/i.test(msg)) {
+              showToast('⚠️ 此信箱尚未完成首次驗證，請開啟 Gmail 長按確認連結「拷貝連結」貼到下方驗證！');
+              const otpDetails = document.getElementById('authOtpFallback');
+              if (otpDetails) otpDetails.open = true;
+            } else {
+              showToast(`⚠️ 登入失敗：${msg}`);
+            }
+            return;
+          }
+          if (data?.session) {
+            cloudSession = data.session;
+            currentUserEmail = (data.session.user?.email || prof.email).trim().toLowerCase();
+            updateAuthUI();
+            if (selectedNodeId) renderInspector();
+            closeModal('authModal');
+          }
+        } catch (e) {
+          showToast('⚠️ 網路連線異常，請稍後再試');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🔓 密碼直接登入'; }
+        }
+      }
+
+      async function signUpFamilyPassword() {
+        const email = (document.getElementById('authEmailInput')?.value || '').trim().toLowerCase();
+        const password = document.getElementById('authPasswordInput')?.value || '';
+        const prof = getEditorProfile(email);
+        if (!prof) {
+          showToast('🔒 此信箱不在家族白名單內，無法註冊編輯權限！');
+          return;
+        }
+        if (!sbClient) {
+          selectFamilyAccount(prof.email);
+          return;
+        }
+        if (password.length < 6) {
+          showToast('首次設定密碼至少需要 6 個字元喔！');
+          document.getElementById('authPasswordInput')?.focus();
+          return;
+        }
+
+        const btn = document.getElementById('btnAuthPasswordSignup');
+        if (btn) { btn.disabled = true; btn.textContent = '註冊中...'; }
+        try {
+          const { data, error } = await sbClient.auth.signUp({
+            email: prof.email,
+            password,
+            options: {
+              emailRedirectTo: CLOUD_CONFIG.redirectUrl
+            }
+          });
+          if (error) {
+            const msg = String(error.message || '');
+            if (/already registered|already exists/i.test(msg)) {
+              showToast('💡 此帳號已建立過！請直接密碼登入，或到已登入的 Safari 設定密碼／展開下方信箱驗證。');
+              const otpDetails = document.getElementById('authOtpFallback');
+              if (otpDetails) otpDetails.open = true;
+            } else {
+              showToast(`⚠️ 註冊失敗：${msg}`);
+            }
+            return;
+          }
+          if (data?.session) {
+            // Auto-confirmed & signed in immediately!
+            return;
+          }
+          if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            showToast('💡 此信箱已建立過帳號！請在已登入的 Safari 點「設定密碼」，或展開下方「寄送登入信→拷貝連結貼回 App」！');
+            const otpDetails = document.getElementById('authOtpFallback');
+            if (otpDetails) otpDetails.open = true;
+            return;
+          }
+          pendingOtpEmail = prof.email;
+          const otpDetails = document.getElementById('authOtpFallback');
+          if (otpDetails) otpDetails.open = true;
+          document.getElementById('authOtpInput')?.focus();
+          playTone('step');
+          showToast(`📧 註冊成功！已寄出驗證信至 ${prof.email}，請長按信中按鈕「拷貝連結」貼到下方驗證（完成一次後就能永遠密碼直登！）`);
+        } catch (e) {
+          showToast('⚠️ 網路連線異常，無法完成註冊');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '✨ 首次註冊密碼'; }
+        }
+      }
+
+      async function saveAccountPassword() {
+        if (!sbClient || !canEdit()) {
+          showToast('請先登入家族帳號後再設定密碼！');
+          return;
+        }
+        const inp = document.getElementById('authNewPasswordInput');
+        const password = inp?.value || '';
+        if (password.length < 6) {
+          showToast('密碼至少需要 6 碼以上喔！');
+          inp?.focus();
+          return;
+        }
+        const btn = document.getElementById('btnSaveAccountPassword');
+        if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
+        try {
+          const { error } = await sbClient.auth.updateUser({ password });
+          if (error) {
+            showToast(`⚠️ 密碼設定失敗：${error.message}`);
+            return;
+          }
+          if (inp) inp.value = '';
+          const hint = document.getElementById('authSetPasswordHint');
+          if (hint) {
+            hint.style.display = 'block';
+            hint.textContent = `✅ 已為 ${currentUserEmail} 儲存密碼！現在可以打開 iPad 主畫面 App，點選此帳號輸入密碼直接登入（梓庭＆梓宸星圖通用）！`;
+          }
+          playTone('capture');
+          showToast('🔑 密碼設定成功！iPad 主畫面 App 現在可以直接用密碼登入囉！');
+        } catch (e) {
+          showToast('⚠️ 網路連線異常，無法儲存密碼');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 儲存密碼'; }
+        }
+      }
+
+      async function signInFamilyEmail(email) {
+        const clean = (email || '').trim().toLowerCase();
+        const prof = getEditorProfile(clean);
+        if (!prof) {
+          showToast('🔒 此信箱不在家族白名單內，僅能使用唯讀檢視模式！');
+          return;
+        }
+        if (!sbClient) {
+          selectFamilyAccount(prof.email);
+          return;
+        }
 
         const sendBtn = document.getElementById('btnAuthEmailLogin');
         const emailInp = document.getElementById('authEmailInput');
         if (emailInp) emailInp.value = prof.email;
+        renderAuthAllowlist(prof.email);
         if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '寄送中...'; }
 
         try {
@@ -3721,45 +3944,79 @@
             return;
           }
           pendingOtpEmail = prof.email;
-          const otpBox = document.getElementById('authOtpBox');
+          const otpDetails = document.getElementById('authOtpFallback');
           const otpInp = document.getElementById('authOtpInput');
-          if (otpBox) otpBox.style.display = 'flex';
+          if (otpDetails) otpDetails.open = true;
           if (otpInp) { otpInp.value = ''; otpInp.focus(); }
           playTone('step');
-          showToast(`📧 已寄出驗證碼至 ${prof.email}，請查看信箱並輸入！`);
+          showToast(`📧 已寄信至 ${prof.email}！在 Gmail 長按登入鈕「拷貝連結」貼回下方即可直接登入，免開 Safari！`);
         } catch (e) {
-          showToast('⚠️ 網路連線異常，無法寄送驗證碼');
+          showToast('⚠️ 網路連線異常，無法寄送驗證信');
         } finally {
-          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '📧 寄送驗證碼'; }
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '📧 寄送登入信／驗證碼至上方 Gmail'; }
         }
       }
 
       async function verifyFamilyOtp() {
         if (!sbClient) return;
         const email = (pendingOtpEmail || document.getElementById('authEmailInput')?.value || '').trim().toLowerCase();
-        const token = (document.getElementById('authOtpInput')?.value || '').replace(/\s+/g, '').trim();
-        if (!getEditorProfile(email)) {
-          showToast('🔒 請先選擇授權的家族 Gmail！');
+        const raw = (document.getElementById('authOtpInput')?.value || '').trim();
+        if (!raw) {
+          showToast('請貼上 Gmail 信中的「拷貝連結」，或輸入 6 位數驗證碼！');
           return;
         }
-        if (!token || token.length < 6) {
-          showToast('請輸入信箱收到的 6 位數驗證碼！');
-          return;
-        }
+
         const verifyBtn = document.getElementById('btnVerifyOtp');
         if (verifyBtn) { verifyBtn.disabled = true; verifyBtn.textContent = '驗證中...'; }
         try {
-          let res = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
-          if (res.error) {
-            res = await sbClient.auth.verifyOtp({ email, token, type: 'magiclink' });
+          let res = { error: new Error('無法辨識驗證內容') };
+          const urlMatch = raw.match(/https?:\/\/\S+/i);
+
+          if (urlMatch || /[?#&](token|token_hash|access_token|code)=/i.test(raw)) {
+            const parsedUrl = new URL(urlMatch ? urlMatch[0] : (raw.startsWith('http') ? raw : `https://local.invalid/${raw.replace(/^\/+/, '')}`));
+            const hashStr = (parsedUrl.hash || '').replace(/^#/, '');
+            const hashParams = new URLSearchParams(hashStr);
+            const accessToken = hashParams.get('access_token') || parsedUrl.searchParams.get('access_token');
+            const refreshToken = hashParams.get('refresh_token') || parsedUrl.searchParams.get('refresh_token');
+            const pkceCode = parsedUrl.searchParams.get('code');
+            const tokenVal = parsedUrl.searchParams.get('token_hash') || parsedUrl.searchParams.get('token');
+            const typeVal = (parsedUrl.searchParams.get('type') || 'magiclink').toLowerCase();
+
+            if (accessToken && refreshToken) {
+              res = await sbClient.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+            } else if (pkceCode) {
+              res = await sbClient.auth.exchangeCodeForSession(pkceCode);
+            } else if (tokenVal) {
+              res = await sbClient.auth.verifyOtp({ token_hash: tokenVal, type: typeVal });
+              if (res.error && typeVal !== 'email') {
+                res = await sbClient.auth.verifyOtp({ token_hash: tokenVal, type: 'email' });
+              }
+              if (res.error && getEditorProfile(email)) {
+                res = await sbClient.auth.verifyOtp({ email, token: tokenVal, type: typeVal });
+              }
+            }
+          } else {
+            if (!getEditorProfile(email)) {
+              showToast('🔒 請先點選上方的家族 Gmail！');
+              return;
+            }
+            const token = raw.replace(/\s+/g, '');
+            if (token.length < 6) {
+              showToast('請輸入信箱收到的 6 位數驗證碼，或貼上完整登入連結！');
+              return;
+            }
+            res = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+            if (res.error) res = await sbClient.auth.verifyOtp({ email, token, type: 'magiclink' });
+            if (res.error) res = await sbClient.auth.verifyOtp({ email, token, type: 'signup' });
           }
+
           if (res.error) {
-            showToast(`⚠️ 驗證碼無效或已過期：${res.error.message}`);
+            showToast(`⚠️ 驗證失敗或連結已過期／已使用：${res.error.message}`);
             return;
           }
           // onAuthStateChange SIGNED_IN handles UI & sync!
         } catch (e) {
-          showToast('⚠️ 驗證過程發生網路錯誤，請再試一次');
+          showToast('⚠️ 驗證格式不正確或網路錯誤，請重新拷貝信中連結或寄送新信');
         } finally {
           if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = '✅ 驗證登入'; }
         }
@@ -3772,6 +4029,26 @@
         pullCloudState(true);
       });
       document.getElementById('btnAuth').addEventListener('click', openAuthModal);
+      document.getElementById('btnAuthPasswordLogin').addEventListener('click', signInFamilyPassword);
+      document.getElementById('btnAuthPasswordSignup').addEventListener('click', signUpFamilyPassword);
+      document.getElementById('btnSaveAccountPassword').addEventListener('click', saveAccountPassword);
+      document.getElementById('authPasswordInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') signInFamilyPassword();
+      });
+      document.getElementById('authNewPasswordInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveAccountPassword();
+      });
+      document.getElementById('authEmailInput').addEventListener('input', (e) => {
+        renderAuthAllowlist(e.target.value);
+      });
+      document.getElementById('btnTogglePwd').addEventListener('click', () => {
+        const inp = document.getElementById('authPasswordInput');
+        if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('btnToggleNewPwd').addEventListener('click', () => {
+        const inp = document.getElementById('authNewPasswordInput');
+        if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
       document.getElementById('btnAuthEmailLogin').addEventListener('click', () => {
         signInFamilyEmail(document.getElementById('authEmailInput').value);
       });
@@ -3781,7 +4058,7 @@
       });
       document.getElementById('allowlistDisplay').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-quick-login]');
-        if (btn) signInFamilyEmail(btn.dataset.quickLogin);
+        if (btn) selectFamilyAccount(btn.dataset.quickLogin);
       });
       document.getElementById('btnSwitchViewOnly').addEventListener('click', async () => {
         if (sbClient) {
