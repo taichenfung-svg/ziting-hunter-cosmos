@@ -788,6 +788,76 @@
       border-color: #38bdf8;
       color: #e0f2fe;
     }
+
+    .resource-link.quiz {
+      color: #fde047;
+      background-color: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    .resource-link.quiz:hover {
+      background-color: rgba(250, 204, 21, 0.28);
+      border-color: #facc15;
+      color: #fef9c3;
+    }
+
+    .school-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.24));
+    }
+
+    .school-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: center;
+      background-color: var(--background, #071124);
+    }
+
+    .school-table th,
+    .school-table td {
+      padding: 8px 6px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .school-table th {
+      font-weight: 900;
+      background-color: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+    }
+
+    .school-table th[data-school-day] {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .school-table th[data-school-day]:hover {
+      background-color: rgba(34, 197, 94, 0.22);
+    }
+
+    .school-table th.today-col {
+      background-color: rgba(34, 197, 94, 0.28);
+      color: #86efac;
+      border-bottom: 2px solid #22c55e;
+    }
+
+    .school-table td.today-col {
+      background-color: rgba(34, 197, 94, 0.12);
+      color: #f8fafc;
+      font-weight: 800;
+    }
+
+    .school-table td.time-col {
+      background-color: rgba(15, 23, 42, 0.82);
+      color: #94a3b8;
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
   </style>
 </head>
 <body>
@@ -1208,15 +1278,36 @@
         return false;
       }
 
-      // Ziting's Weekly Schedule (Grade 6 Danfeng Elementary — Draft v1, easy to refine when school timetable arrives!)
+      // Danfeng Elementary Class 603 (六年級三班) Official School Timetable (Mon-Fri, Periods 1-7)
+      const SCHOOL_603_TIMETABLE = {
+        className: '丹鳳國小 六年級三班 (603)',
+        periods: [
+          { no: '第一節', time: '08:45–09:25', '1': '精進閱讀', '2': '英語',     '3': '體育',     '4': '美術',     '5': '本國語言' },
+          { no: '第二節', time: '09:35–10:15', '1': '本國語言', '2': '數學',     '3': '本國語言', '4': '表演藝術', '5': '健康' },
+          { no: '第三節', time: '10:30–11:10', '1': '數學',     '2': '本國語言', '3': '數學',     '4': '生活數學', '5': '資訊達人' },
+          { no: '第四節', time: '11:20–12:00', '1': '音樂',     '2': '社會',     '3': '閱讀菁英', '4': '本國語言', '5': '數學' },
+          { no: '第五節', time: '13:20–14:00', '1': '體育',     '2': '自然科學', '3': '— (半天)', '4': '社會',     '5': '自然科學' },
+          { no: '第六節', time: '14:10–14:50', '1': '英語',     '2': '本土/新住民語文', '3': '—', '4': '社會',     '5': '自然科學' },
+          { no: '第七節', time: '15:00–15:40', '1': '寫作高手', '2': '綜合活動', '3': '—',        '4': '綜合活動', '5': '英悅饗宴' }
+        ],
+        dayTips: {
+          '1': '🎒 週一 603 帶書提醒：國語、數學、英語、音樂課本＋體育課運動服與水壺（第5節體育、第7節寫作高手）！',
+          '2': '🎒 週二 603 五大主科全到齊（英/數/國/社/自然）！記得帶齊五科課本習作，以及弦樂團練小提琴與譜！',
+          '3': '🎒 週三 603 半天課（12:00 放學）！早上有體育、國語、數學、閱讀菁英；下午思奇英文、晚上 YMCA 游泳 9 級！',
+          '4': '🎒 週四 603 有美術(第1節)、生活數學、國語、社會連兩節(第5、6節)！記得帶美術用品＋社會自修評量！',
+          '5': '🎒 週五 603 有國語、健康、資訊達人、數學、自然連兩節(第5、6節)、英悅饗宴！記得帶自然課本習作＋下午思奇英文！'
+        }
+      };
+
+      // Ziting's Weekly Schedule (Danfeng Elementary Class 603 + Extracurriculars)
       const WEEKLY_SCHEDULE = {
-        '1': { label: '週一', tags: ['🏃 田徑隊練習', '🎹 鋼琴課（暫排週一）', '📖 自修＋評量 20 分鐘'], tip: '週一起跑日！先開 20 分鐘「念力專注計時器」讀完自修＋寫評量，再去享受田徑練習與鋼琴！回家記得掛外套、收東西！' },
-        '2': { label: '週二', tags: ['🏃 田徑隊練習', '🎻 學校弦樂團練（第一部首席）'], tip: '週二弦樂團練日！身為第一部首席，帶齊小提琴與譜全力備戰明年 3 月全國賽！寫完作業後再花 20 分鐘清掉一個單元評量！' },
-        '3': { label: '週三', tags: ['🌍 思奇英文', '🏊 晚上 YMCA 游泳 9 級（衝 10 級！）'], tip: '週三高能量戰鬥日！空檔先用番茄鐘解決作業＋自修，晚上去 YMCA 游泳 9 級衝刺晉級 10 級（+600 戒尼大獎）！' },
-        '4': { label: '週四', tags: ['🏃 田徑隊練習', '📖 國數自然社會自修＆評量重點日'], tip: '週四沒有晚上才藝課，是把各科「自修讀懂＋評量寫完」的黃金衝刺夜！把弱點單元一次掃光，期末穩進前 5 名！' },
-        '5': { label: '週五', tags: ['🏃 田徑隊練習', '🌍 思奇英文', '🗣️ 線上英文（每週1次）'], tip: '週五思奇英文＋準備週末！先把本週各科評量與錯題訂正清完，週日就能滿滿戒尼換零用錢、甜食或去逛夜市！' },
+        '1': { label: '週一', tags: ['🏫 603(國/數/英/音樂/體育/寫作)', '🏃 田徑隊練習', '🎹 鋼琴課'], tip: '週一 603 有體育、音樂、英語與寫作高手！放學先開 20 分鐘專注計時器讀自修＋寫評量，回家記得掛外套、收書歸位！' },
+        '2': { label: '週二', tags: ['🏫 603 五大主科全滿', '🏃 田徑隊練習', '🎻 弦樂團練（第一部首席）'], tip: '週二 603 英/數/國/社/自然五大主科全到齊＋弦樂團練！帶齊小提琴與譜全力備戰 3 月全國賽，晚上再花 20 分鐘清完 1 單元評量！' },
+        '3': { label: '週三', tags: ['🏫 603 半天課(12:00放學)', '🌍 思奇英文', '🏊 晚YMCA 9級(衝10級)'], tip: '週三 603 上午半天課（體育/國/數/閱讀菁英）！善用中午空檔先完成作業與線上小評量，下午思奇英文、晚上 YMCA 9 級衝 10 級（+600 戒尼）！' },
+        '4': { label: '週四', tags: ['🏫 603(美術/生活數學/國/社會×2)', '🏃 田徑隊練習', '📖 自修評量黃金夜'], tip: '週四 603 有美術(記得帶用具)與兩節社會！晚上沒才藝課，是把各科「自修讀懂＋評量清光」的黃金衝刺夜！' },
+        '5': { label: '週五', tags: ['🏫 603(國/數/自然×2/英悅饗宴)', '🏃 田徑隊練習', '🌍 思奇英文'], tip: '週五 603 下午連兩節自然科學＋英悅饗宴！放學思奇英文前先把本週評量與自然錯題訂正清完，週末準備領滿滿戒尼！' },
         '6': { label: '週六', tags: ['🎻 上午小提琴個練', '🏫 下午國文＆數學補習班（新莊國中資優衝刺）'], tip: '週六雙核心日！上午精修小提琴首席獨奏與全國賽難段，下午專心吸收國數補習班解題技巧，朝「新莊國中資優班」邁進！' },
-        '0': { label: '週日', tags: ['💰 每週戒尼結算換零用錢＆願望', '📖 補習班＆五科錯題總整理', '🧺 整理書包與房間'], tip: '週日跟爸媽結算本週戒尼換零用錢、吃甜食或去夜市玩！順便把書桌收乾淨、髒衣服丟洗衣機，迎接新的一週！' }
+        '0': { label: '週日', tags: ['💰 每週戒尼結算換零用錢＆願望', '📖 補習班＆五科錯題總整理', '🧺 整理週一 603 書包'], tip: '週日跟爸媽結算本週戒尼換零用錢、吃甜食或去逛夜市！晚上對照 603 週一課表收好書包、運動服與音樂課本！' }
       };
 
       // Hunter x Hunter Nen Categories (念能力系統配色)
@@ -1377,75 +1468,92 @@
         ];
       }
 
-      // Verified Online Learning Resource Links for Danfeng Grade 6 (115-1)
+      // Verified Online Learning & Quick Quiz Links for Danfeng Grade 6 (115-1)
       const EXAM_UNIT_RESOURCES = {
         'zt-c1': [
           { label: '📚 學習吧 康軒六上國語', url: 'https://www.learnmode.net/course/592060/content' },
+          { label: '📝 快速線上評量：大小剛好的鞋子(10題)', url: 'https://wayground.com/admin/quiz/64dc8cdbac3332000821f992/5bq36lus5zyl6kqe5ywt5lik56ys5ywr6kqylewkpwwjwjmwlveeahomeiwtka', quiz: true },
           { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
         ],
         'zt-c2': [
           { label: '📚 學習吧 康軒六上國語', url: 'https://www.learnmode.net/course/592060/content' },
+          { label: '📝 快速線上評量：空城計綜合測驗(15題)', url: 'https://quizizz.com/admin/quiz/5c1c47284459da001b6e172a/5zyl6kqe56ys5y2b5lij6kqyioepuuwfjuioicdntpzlkijmukzpqzc', quiz: true },
           { label: '🎬 空城計課文導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%85%AD%E4%B8%8A+%E5%9C%8B%E8%AA%9E+%E7%A9%BA%E5%9F%8E%E8%A8%88' }
         ],
         'zt-c3': [
           { label: '📚 學習吧 康軒六上國語', url: 'https://www.learnmode.net/course/592060/content' },
+          { label: '📝 全國題庫網：六上國語考卷', url: 'https://exam.naer.edu.tw/', quiz: true },
           { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
         ],
         'zt-c4': [
           { label: '📚 學習吧 康軒六上國語', url: 'https://www.learnmode.net/course/592060/content' },
+          { label: '📝 全國題庫網：六上國語考卷', url: 'https://exam.naer.edu.tw/', quiz: true },
           { label: '🎬 祕密花園課文導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%85%AD%E4%B8%8A+%E5%9C%8B%E8%AA%9E+%E7%A5%95%E5%AF%86%E8%8A%B1%E5%9C%92' }
         ],
         'zt-c5': [
-          { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' },
-          { label: '📚 學習吧 康軒六年級總覽', url: 'https://www.learnmode.net/course_library/2468/sixth-grade' }
+          { label: '📝 全國題庫網：期末模擬試題', url: 'https://exam.naer.edu.tw/', quiz: true },
+          { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
         ],
         'zt-m1': [
-          { label: '⚡ 均一 翰林六上 U5 兩量關係', url: 'https://www.junyiacademy.org/topics/h-m6a-c05' }
+          { label: '⚡ 均一 U5 兩量關係教學', url: 'https://www.junyiacademy.org/topics/h-m6a-c05' },
+          { label: '📝 均一快速評量：兩量關係測驗', url: 'https://www.junyiacademy.org/exam/a73375c6fa554470a47982b0b5b931aa', quiz: true }
         ],
         'zt-m2': [
-          { label: '⚡ 均一 翰林六上 U6 圓周長與扇形', url: 'https://www.junyiacademy.org/topics/h-m6a-c06' }
+          { label: '⚡ 均一 U6 圓周長與扇形教學', url: 'https://www.junyiacademy.org/topics/h-m6a-c06' },
+          { label: '📝 均一快速評量：U6 後測(18題)', url: 'https://www.junyiacademy.org/exam/b65924efe63a414ebcd0d06ef50df73c', quiz: true }
         ],
         'zt-m3': [
-          { label: '⚡ 均一 翰林六上 U7 放大縮小與比例尺', url: 'https://www.junyiacademy.org/topics/tainan-di-h-m6a-c07' }
+          { label: '⚡ 均一 U7 放大縮小與比例尺', url: 'https://www.junyiacademy.org/topics/h-m6a-c07' },
+          { label: '📝 均一快速評量：U7 比例尺後測', url: 'https://www.junyiacademy.org/exam/3264dcd9a21c4de084ffb215f6d7320a', quiz: true }
         ],
         'zt-m4': [
-          { label: '⚡ 均一 翰林六上 U8 怎樣解題', url: 'https://www.junyiacademy.org/topics/h-m6a-c08' }
+          { label: '⚡ 均一 U8 怎樣解題教學', url: 'https://www.junyiacademy.org/topics/h-m6a-c08' },
+          { label: '📝 均一快速評量：數量關係測驗', url: 'https://www.junyiacademy.org/exam/75388ed29dc84a34b2cf979db0b067d8', quiz: true }
         ],
         'zt-m5': [
           { label: '⚡ 均一 翰林六上全單元', url: 'https://www.junyiacademy.org/topics/h-m6a' },
-          { label: '🧠 均一 六年級進階數學', url: 'https://www.junyiacademy.org/topics/math-6' }
+          { label: '📝 全國題庫網：六上數學段考卷', url: 'https://exam.naer.edu.tw/', quiz: true }
         ],
         'zt-s1': [
           { label: '🪨 均一 六年級 地表的變化', url: 'https://www.junyiacademy.org/topics/99ns-g6-03' },
+          { label: '📝 均一快速評量：地表的地質作用', url: 'https://www.junyiacademy.org/exercise/njesl-ba', quiz: true },
           { label: '🎬 翰林六上 U3 發現大地的奧祕', url: 'https://www.youtube.com/watch?v=aZlq50tnyJ0' }
         ],
         'zt-s2': [
-          { label: '🧲 均一 六年級 電磁作用與電磁鐵', url: 'https://www.junyiacademy.org/topics/ns-g6-03' }
+          { label: '🧲 均一 六年級 電磁作用教學', url: 'https://www.junyiacademy.org/topics/ns-g6-03' },
+          { label: '📝 均一快速評量：電磁作用測驗', url: 'https://www.junyiacademy.org/exercise/ns-g6-03-5a', quiz: true }
         ],
         'zt-s3': [
-          { label: '🔬 均一 國小高年級自然總覽', url: 'https://www.junyiacademy.org/topics/ns-ele-high' }
+          { label: '🔬 均一 國小高年級自然總覽', url: 'https://www.junyiacademy.org/topics/ns-ele-high' },
+          { label: '📝 全國題庫網：六上自然考卷', url: 'https://exam.naer.edu.tw/', quiz: true }
         ],
         'zt-so1': [
           { label: '📚 學習吧 翰林六上社會', url: 'https://www.learnmode.net/course/591396/content' },
-          { label: '🌏 均一 國小六年級社會（經濟與理財）', url: 'https://www.junyiacademy.org/topics/coocele-t6' }
+          { label: '🌏 均一 六年級社會（經濟理財）', url: 'https://www.junyiacademy.org/topics/coocele-t6' },
+          { label: '📝 全國題庫網：六上社會考卷', url: 'https://exam.naer.edu.tw/', quiz: true }
         ],
         'zt-so2': [
-          { label: '🌏 均一 國小六年級社會（法律與人權）', url: 'https://www.junyiacademy.org/topics/coocele-t6' },
-          { label: '📚 學習吧 翰林六上社會', url: 'https://www.learnmode.net/course/591396/content' }
+          { label: '🌏 均一 六年級社會（法律人權）', url: 'https://www.junyiacademy.org/topics/coocele-t6' },
+          { label: '📚 學習吧 翰林六上社會', url: 'https://www.learnmode.net/course/591396/content' },
+          { label: '📝 全國題庫網：六上社會考卷', url: 'https://exam.naer.edu.tw/', quiz: true }
         ],
         'zt-so3': [
-          { label: '🌏 均一 國小六年級社會總複習', url: 'https://www.junyiacademy.org/topics/coocele-t6' }
+          { label: '🌏 均一 國小六年級社會總複習', url: 'https://www.junyiacademy.org/topics/coocele-t6' },
+          { label: '📝 全國題庫網：期末社會考卷', url: 'https://exam.naer.edu.tw/', quiz: true }
         ],
         'zt-e1': [
           { label: '🔤 均一 康軒 Wonder World 7', url: 'https://www.junyiacademy.org/topics/k-ww-7' },
+          { label: '📝 Wordwall：WW7 互動小測驗', url: 'https://wordwall.net/tc-ph/community/english/wonder-world-7', quiz: true },
           { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
         ],
         'zt-e2': [
           { label: '🔤 均一 康軒 Wonder World 7', url: 'https://www.junyiacademy.org/topics/k-ww-7' },
+          { label: '📝 Wordwall：WW7 互動小測驗', url: 'https://wordwall.net/tc-ph/community/english/wonder-world-7', quiz: true },
           { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
         ],
         'zt-e3': [
-          { label: '🔤 均一 Wonder World 7 全冊複習', url: 'https://www.junyiacademy.org/topics/k-ww-7' },
+          { label: '🔤 均一 Wonder World 7 全冊', url: 'https://www.junyiacademy.org/topics/k-ww-7' },
+          { label: '📝 Wordwall：WW7 總複習測驗', url: 'https://wordwall.net/tc-ph/community/english/wonder-world-7', quiz: true },
           { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
         ]
       };
@@ -1455,19 +1563,24 @@
         const links = [];
         if (/國語|國文|康軒六上|生字|空城計|自修/.test(t)) {
           links.push({ label: '📚 學習吧六上國語', url: 'https://www.learnmode.net/course/592060/content' });
+          links.push({ label: '📝 空城計線上測驗', url: 'https://quizizz.com/admin/quiz/5c1c47284459da001b6e172a/5zyl6kqe56ys5y2b5lij6kqyioepuuwfjuioicdntpzlkijmukzpqzc', quiz: true });
           links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
         }
         if (/數學|圓周長|比例尺|翰林六上|錯題/.test(t)) {
           links.push({ label: '⚡ 均一 翰林六上數學', url: 'https://www.junyiacademy.org/topics/h-m6a' });
+          links.push({ label: '📝 均一 U6 圓周長線上評量', url: 'https://www.junyiacademy.org/exam/b65924efe63a414ebcd0d06ef50df73c', quiz: true });
         }
         if (/自然|大地|電磁/.test(t)) {
           links.push({ label: '🔬 均一 高年級自然', url: 'https://www.junyiacademy.org/topics/ns-ele-high' });
+          links.push({ label: '📝 均一 電磁線上評量', url: 'https://www.junyiacademy.org/exercise/ns-g6-03-5a', quiz: true });
         }
         if (/社會|經濟|法治/.test(t)) {
           links.push({ label: '🌏 均一 六年級社會', url: 'https://www.junyiacademy.org/topics/coocele-t6' });
+          links.push({ label: '📝 全國題庫網考卷', url: 'https://exam.naer.edu.tw/', quiz: true });
         }
         if (/Wonder World|英語|英文/.test(t)) {
           links.push({ label: '🔤 均一 WW7 英語', url: 'https://www.junyiacademy.org/topics/k-ww-7' });
+          links.push({ label: '📝 Wordwall 互動評量', url: 'https://wordwall.net/tc-ph/community/english/wonder-world-7', quiz: true });
         }
         return links;
       }
@@ -3003,7 +3116,7 @@
         const cbRows = cb.items.map(item => {
           const cbLinks = getContactBookResourceLinks(item.title);
           const cbLinksHtml = cbLinks.length > 0
-            ? `<div class="resource-link-row" style="margin-top:0;">${cbLinks.map(l => `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`
+            ? `<div class="resource-link-row" style="margin-top:0;">${cbLinks.map(l => `<a class="resource-link${l.quiz ? ' quiz' : ''}" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`
             : '';
           return `
           <div style="padding:12px; border-radius:12px; background:var(--background, #071124); border:1px solid var(--border, rgba(148,163,184,0.2)); display:flex; flex-direction:column; gap:8px;">
@@ -3034,7 +3147,7 @@
                 : `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; flex-shrink:0; background:rgba(148,163,184,0.18); color:#94a3b8;">○ 未開始</span>`);
             const links = EXAM_UNIT_RESOURCES[u.id] || [];
             const linksHtml = links.length > 0
-              ? `<div class="resource-link-row">${links.map(l => `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`
+              ? `<div class="resource-link-row">${links.map(l => `<a class="resource-link${l.quiz ? ' quiz' : ''}" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`
               : '';
             return `<div class="unit-pill" data-unit-cycle="${sIdx}:${u.id}" style="align-items:flex-start;">
               <div style="min-width:0; flex:1;">
@@ -3061,6 +3174,22 @@
         const sched = WEEKLY_SCHEDULE[dayKey] || WEEKLY_SCHEDULE['1'];
         const schedTagsHtml = sched.tags.map(t => `<span style="padding:4px 10px; border-radius:999px; font-size:12.5px; font-weight:800; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.42); color:#7dd3fc;">${t}</span>`).join('');
 
+        const schoolDays = [
+          { k: '1', label: '星期一' },
+          { k: '2', label: '星期二' },
+          { k: '3', label: '星期三' },
+          { k: '4', label: '星期四' },
+          { k: '5', label: '星期五' }
+        ];
+        const schoolDayTip = SCHOOL_603_TIMETABLE.dayTips[dayKey]
+          || '✨ 週末時間！可點擊下方「星期一～星期五」欄位標題查看 603 各日課表，週日晚上對照課表收好週一書包！';
+        const schoolTableRows = SCHOOL_603_TIMETABLE.periods.map(p => `
+          <tr>
+            <td class="time-col">${p.no}<br /><span style="font-size:10.5px; opacity:0.85;">${p.time}</span></td>
+            ${schoolDays.map(d => `<td class="${dayKey === d.k ? 'today-col' : ''}">${p[d.k]}</td>`).join('')}
+          </tr>
+        `).join('');
+
         container.innerHTML = `
           <div class="section-card" style="border-color:rgba(34,197,94,0.34); background:linear-gradient(135deg, rgba(34,197,94,0.12), rgba(14,27,52,0.95));">
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
@@ -3070,6 +3199,30 @@
               </div>
             </div>
             <div style="font-size:13px; color:var(--foreground, #e2e8f0); font-weight:600;">💡 ${sched.tip}</div>
+          </div>
+
+          <div class="section-card" style="border-color:rgba(56,189,248,0.34); background:linear-gradient(135deg, rgba(56,189,248,0.09), rgba(14,27,52,0.96));">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <h2 style="margin:0; font-size:17px; font-weight:900; color:#7dd3fc;">🏫 ${SCHOOL_603_TIMETABLE.className} 學校教學課表</h2>
+                <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">綠底為目前檢視日（點「星期一～星期五」標題可直接切換當日課表與聯絡簿）</div>
+              </div>
+              <span style="padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:800; background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.42); color:#86efac;">週三半天 12:00 放學</span>
+            </div>
+            <div style="padding:8px 11px; border-radius:10px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.34); font-size:12.5px; color:#e2e8f0; font-weight:700;">
+              ${schoolDayTip}
+            </div>
+            <div class="school-table-wrap">
+              <table class="school-table">
+                <thead>
+                  <tr>
+                    <th style="width:94px;">節次／時間</th>
+                    ${schoolDays.map(d => `<th data-school-day="${d.k}" class="${dayKey === d.k ? 'today-col' : ''}" title="點擊切換至${d.label}">${d.label}${dayKey === d.k ? ' ★' : ''}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>${schoolTableRows}</tbody>
+              </table>
+            </div>
           </div>
 
           <div class="nen-timer-box">
@@ -3792,6 +3945,18 @@
       // Planner View Delegated Events
       document.getElementById('plannerContainer').addEventListener('click', (e) => {
         if (e.target.closest('a')) return;
+
+        const schoolDayTh = e.target.closest('[data-school-day]');
+        if (schoolDayTh) {
+          state.selectedDay = schoolDayTh.dataset.schoolDay;
+          syncContactBookToSchoolNodes();
+          saveState(false);
+          updateHUD(false);
+          updateHintBanner();
+          renderPlannerView();
+          playTone('click');
+          return;
+        }
 
         if (e.target.id === 'btnNenTimerToggle') {
           toggleNenTimer();
