@@ -858,6 +858,98 @@
       white-space: nowrap;
       font-size: 11.5px;
     }
+    /* Hunter x Hunter Planet Defense / Phantom Troupe Invasion UI */
+    @keyframes defensePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+    }
+
+    .icon-btn.defense-alert {
+      border-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.24);
+      color: #fecaca;
+      animation: defensePulse 1.6s infinite;
+    }
+
+    .icon-btn.defense-safe {
+      border-color: rgba(34, 197, 94, 0.45);
+      background-color: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+    }
+
+    .hint-banner.danger-mode {
+      border-color: #ef4444;
+      background-color: rgba(127, 29, 29, 0.92);
+      color: #fecaca;
+      pointer-events: auto;
+      cursor: pointer;
+      animation: defensePulse 1.8s infinite;
+    }
+
+    .defense-quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border, rgba(148, 163, 184, 0.3));
+      background-color: var(--background, #071124);
+      color: var(--foreground, #f8fafc);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .defense-quiz-opt:hover {
+      border-color: #38bdf8;
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+
+    .defense-quiz-opt.correct {
+      border-color: #22c55e;
+      background-color: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .defense-quiz-opt.wrong {
+      border-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    .defense-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: var(--background, #071124);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .defense-check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #22c55e;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .defense-timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
   </style>
 </head>
 <body>
@@ -897,6 +989,7 @@
       </nav>
 
       <div class="hud-actions">
+        <button id="btnDefenseRadar" class="icon-btn defense-safe" title="獵人念力圓・防衛雷達：監控鋼琴／小提琴週間 2 天未練＆作業評量缺交！">🛡️ 念力結界安全</button>
         <button id="btnSyncStatus" class="icon-btn" title="點擊立即從雲端重新同步最新進度">☁️ 連線中...</button>
         <button id="btnAuth" class="icon-btn" title="切換家族授權登入或唯讀檢視模式">👁️ 僅檢視・登入</button>
         <button id="btnAddTask" class="icon-btn primary">＋ 新增任務</button>
@@ -976,6 +1069,8 @@
           </div>
           <button id="btnCloseInspector" class="secondary-btn" style="min-height:32px; padding:4px 10px;">✕</button>
         </div>
+
+        <div id="inspDefenseAlert" style="display:none; padding:10px 12px; border-radius:12px; background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; flex-direction:column; gap:8px;"></div>
 
         <div id="inspTriStepWrap" style="display:none; padding:10px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.36);">
           <span class="field-label" style="color:#86efac;">⚡ 強化系・學業破關三連擊（作業＋自修＋評量全勾 = 100% 滿分！）</span>
@@ -1226,6 +1321,96 @@
       <div style="display:flex; gap:8px;">
         <button id="btnForcePullCloud" class="secondary-btn" style="flex:1;">🔄 立即從雲端拉取最新進度</button>
         <button id="btnSwitchViewOnly" class="secondary-btn" style="flex:1;">👁️ 登出／唯讀模式</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hunter x Hunter Planet Defense Battle Modal (Phantom Troupe / Hisoka / Chimera Ant!) -->
+  <div id="defenseBattleModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:560px; border-color:rgba(239,68,68,0.65);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 id="defenseBattleTitle" style="margin:0; font-size:18px; font-weight:900; color:#fca5a5;">🕷️ 獵人防衛戰！擊退入侵強敵</h2>
+        <button class="secondary-btn" data-close="defenseBattleModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+
+      <div id="defenseBattleEnemyBanner" style="padding:12px; border-radius:14px; background:linear-gradient(135deg, rgba(239,68,68,0.22), rgba(15,23,42,0.95)); border:1.5px solid rgba(239,68,68,0.55); display:flex; align-items:center; gap:12px;"></div>
+
+      <div id="defensePenaltyStrip" style="padding:9px 12px; border-radius:11px; background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.38); font-size:12.5px; font-weight:700; color:#fde047; line-height:1.5;"></div>
+
+      <!-- Random Nen Defense Challenge Card -->
+      <div style="padding:12px; border-radius:14px; background:var(--background, #071124); border:1.5px solid rgba(56,189,248,0.42); display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:13px; font-weight:900; color:#7dd3fc;">🎯 隨機獵人防衛試煉</span>
+          <button id="btnRerollDefenseChallenge" type="button" class="secondary-btn" style="min-height:30px; padding:3px 10px; font-size:12px;">🎲 重抽隨機試煉</button>
+        </div>
+        <div id="defenseChallengeTitle" style="font-size:15.5px; font-weight:900; color:#f8fafc;"></div>
+        <div id="defenseChallengeDesc" style="font-size:13px; color:#cbd5e1; line-height:1.55;"></div>
+
+        <!-- 10-minute practice timer (shown for Piano / Violin invasions) -->
+        <div id="defenseMusicTimerWrap" style="display:none; flex-direction:column; gap:8px;">
+          <div class="defense-timer-box">
+            <div>
+              <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">⏱️ 10 分鐘念力加碼練習計時器</div>
+              <div id="defenseTimerDisplay" style="font-size:24px; font-weight:900; color:#facc15; font-variant-numeric:tabular-nums;">10:00</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btnDefenseTimerToggle" type="button" class="primary-btn" style="min-height:34px; padding:4px 12px; font-size:12.5px;">▶️ 開始計時</button>
+              <button id="btnDefenseTimerReset" type="button" class="secondary-btn" style="min-height:34px; padding:4px 10px; font-size:12.5px;">↺ 重設</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade 6 Unit Quiz (shown for Homework / Self-study missing invasions) -->
+        <div id="defenseHomeworkQuizWrap" style="display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.3);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="defenseQuizSubjectBadge" style="font-size:12px; font-weight:900; color:#facc15;">🧠 六上對應單元解題試煉</span>
+            <button id="btnRerollDefenseQuiz" type="button" class="secondary-btn" style="min-height:28px; padding:2px 9px; font-size:11.5px;">🎲 換一題單元題</button>
+          </div>
+          <div id="defenseQuizQuestion" style="font-size:14px; font-weight:800; color:#f8fafc; line-height:1.5;"></div>
+          <div id="defenseQuizOptions" style="display:flex; flex-direction:column; gap:6px;"></div>
+          <div id="defenseQuizFeedback" style="display:none; padding:8px 10px; border-radius:10px; font-size:12.5px; font-weight:800; line-height:1.45;"></div>
+          <div id="defenseQuizResourceLink" class="resource-link-row" style="margin-top:0;"></div>
+        </div>
+      </div>
+
+      <!-- Parent / Hunter completion confirmation checkbox -->
+      <label class="defense-check-row" for="defenseConfirmCheck">
+        <input id="defenseConfirmCheck" type="checkbox" />
+        <span id="defenseConfirmLabel">✅ 我已完成這次防衛試煉（請爸媽確認後勾選）</span>
+      </label>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btnDefeatEnemy" type="button" class="primary-btn" style="flex:1.5; background:#22c55e; color:#052e16; font-size:15px;">⚡ 發動念能力必殺技・擊退強敵！</button>
+        <button type="button" class="secondary-btn" data-close="defenseBattleModal" style="flex:0.6;">稍後迎戰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hunter x Hunter Defense Radar HQ Modal -->
+  <div id="defenseRadarModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:580px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 style="margin:0; font-size:18px; font-weight:900;">🛡️ 梓庭獵人・念力「圓」防衛雷達總部</h2>
+        <button class="secondary-btn" data-close="defenseRadarModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+
+      <div style="padding:10px 12px; border-radius:12px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.38); font-size:12.5px; color:#fecaca; line-height:1.55;">
+        <strong>🕷️ 獵人結界防衛規則：</strong><br />
+        • 🎹 <strong>鋼琴</strong>／🎻 <strong>小提琴</strong>若<strong>週間 2 天</strong>未練習，或 📚 <strong>學校作業／自修評量缺交</strong>，<strong>幻影旅團・西索・嵌合蟻王</strong>會立刻入侵對應星系！<br />
+        • 💰 <strong>未擊退將每日遞增扣戒尼</strong>：第 1 天扣 <strong>1</strong> → 第 2 天扣 <strong>5</strong> → 第 3 天扣 <strong>10</strong> → 第 4 天扣 <strong>15</strong> → 第 5 天扣 <strong>20</strong>…<br />
+        • ⚡ <strong>防守方式</strong>：點擊星圖上的敵人（或下方迎戰按鈕），完成隨機練琴加碼／補繳作業＋解六上單元題即可擊退強敵，並獲得 <strong>+80 升級 XP</strong>！
+      </div>
+
+      <div id="defenseActiveListWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <div>
+        <span class="field-label">📡 三大守護星系警戒狀態（點「✅ 今日已練／已交」更新紀錄，或由家長手動觸發敵人襲擊）</span>
+        <div id="defenseStatusGrid" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div>
+        <span class="field-label">📜 最近獵人防衛戰＆戒尼扣款戰報</span>
+        <div id="defenseLogList" style="display:flex; flex-direction:column; gap:6px; max-height:145px; overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -1659,6 +1844,234 @@
         ];
       }
 
+      // === Hunter x Hunter Planet Defense System (Phantom Troupe, Hisoka & Chimera Ants!) ===
+      function getTodayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function diffDaysISO(fromIso, toIso) {
+        if (!fromIso || !toIso) return 0;
+        const a = new Date(fromIso + 'T00:00:00');
+        const b = new Date(toIso + 'T00:00:00');
+        if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
+        return Math.max(0, Math.floor((b - a) / (1000 * 60 * 60 * 24)));
+      }
+
+      function countWeekdaysBetween(fromIso, toIso) {
+        if (!fromIso || !toIso) return 0;
+        const start = new Date(fromIso + 'T00:00:00');
+        const end = new Date(toIso + 'T00:00:00');
+        if (isNaN(start.getTime()) || isNaN(end.getTime()) || end <= start) return 0;
+        let count = 0;
+        const cur = new Date(start);
+        cur.setDate(cur.getDate() + 1);
+        while (cur <= end) {
+          const dow = cur.getDay();
+          if (dow >= 1 && dow <= 5) count++;
+          cur.setDate(cur.getDate() + 1);
+        }
+        return count;
+      }
+
+      function getInvasionDailyPenalty(attackDay) {
+        // 第1天扣1戒尼，第2天扣5戒尼，第3天扣10戒尼，第4天扣15戒尼，第5天扣20戒尼...
+        if (attackDay <= 0) return 0;
+        if (attackDay === 1) return 1;
+        return (attackDay - 1) * 5;
+      }
+
+      const DEFENSE_CATEGORIES = {
+        piano:    { key: 'piano',    nodeId: 't-piano', label: '🎹 鋼琴星系',           thresholdDays: 2, defaultReason: '鋼琴已連續週間 2 天未練習，幻影旅團趁機襲擊變化系星系！' },
+        violin:   { key: 'violin',   nodeId: 't-vsolo', label: '🎻 小提琴首席星系',     thresholdDays: 2, defaultReason: '小提琴已連續週間 2 天未練習，強敵來挑戰丹鳳第一部首席！' },
+        homework: { key: 'homework', nodeId: 't-hand',  label: '📚 作業＆自修評量星系', thresholdDays: 1, defaultReason: '學校作業或自修評量尚未完成繳交，敵人趁虛偷襲強化系學業主線！' }
+      };
+
+      const DEFENSE_ENEMIES = [
+        { id: 'troupe-chrollo', name: '幻影旅團團長・庫洛洛', badge: '旅', emoji: '🕷️', color: '#a855f7', quote: '你的戒尼和首席光環，就由我們幻影旅團收進「盜賊的極意」了！' },
+        { id: 'hisoka',         name: '魔術師・西索',         badge: '♦',  emoji: '🃏', color: '#ec4899', quote: '呵呵呵♣ 兩天沒練琴、自修沒複習的青澀果實，我現在就要摘下來囉♥' },
+        { id: 'troupe-feitan',  name: '幻影旅團・飛坦',       badge: '旅', emoji: '🔥', color: '#ef4444', quote: '敢偷懶不練琴？準備承受「罪無可赦之人」的戒尼扣款吧！' },
+        { id: 'ant-meruem',     name: '嵌合蟻王・梅路艾姆',   badge: '蟻', emoji: '👑', color: '#10b981', quote: '想考上新莊國中資優班＆期末前五名？先通過我的六上單元試煉！' },
+        { id: 'zoldyck-illumi', name: '揍敵客長男・伊耳謎',   badge: '針', emoji: '🪡', color: '#dc2626', quote: '作業和評量還沒寫完訂正之前，別想碰手機、Switch 或夜市零食。' }
+      ];
+
+      const PIANO_DEFENSE_CHALLENGES = [
+        { id: 'zdp-1', title: '🎹 鋼琴念力加碼特訓：多練 10 分鐘', desc: '打開節拍器，先把本週鋼琴曲慢練 1 遍，再用原速流暢彈奏，合計多練 10 分鐘擊退幻影旅團！' },
+        { id: 'zdp-2', title: '🎹 變化系音階連彈反擊戰（多練 10 分鐘）', desc: '左右手音階＋琶音連續彈完 5 次零停頓，再把本週曲目多練 10 分鐘，讓西索無計可施！' },
+        { id: 'zdp-3', title: '🎹 難點小節突破特訓（多練 10 分鐘）', desc: '挑出最容易卡住的 4～8 小節分段慢練 10 遍並流暢串接，合計多練 10 分鐘！' },
+        { id: 'zdp-4', title: '🎹 首席迷你演奏反擊（多練 10 分鐘）', desc: '專心加碼練琴 10 分鐘後完整演奏 1 遍給爸媽聽，驗收通過立刻發動念能力擊退強敵！' }
+      ];
+
+      const VIOLIN_DEFENSE_CHALLENGES = [
+        { id: 'zdv-1', title: '🎻 首席小提琴加碼特訓：多練 10 分鐘', desc: '空弦長弓暖手 3 分鐘＋個練曲最難樂句慢練 7 分鐘，合計多練 10 分鐘守護第一部首席！' },
+        { id: 'zdv-2', title: '🎻 3月全國賽合奏段反擊戰（多練 10 分鐘）', desc: '把週二弦樂團練合奏曲的快板與高把位段落慢練 5 遍，再加碼練琴 10 分鐘！' },
+        { id: 'zdv-3', title: '🎻 音準「凝」集中特訓（多練 10 分鐘）', desc: '對照調音器慢拉高把位音階與換把，確認音色飽滿準確，合計多練 10 分鐘！' },
+        { id: 'zdv-4', title: '🎻 新北特優首席完整拉奏（多練 10 分鐘）', desc: '加碼專注練琴 10 分鐘並完整拉奏週六個練主曲 1 遍給爸媽驗收，一招擊飛幻影旅團！' }
+      ];
+
+      const HOMEWORK_DEFENSE_CHALLENGES = [
+        { id: 'zdh-1', title: '📚 補繳作業＋完成自修評量＋六上解題試煉', desc: '把缺交的學校作業與空白評量立刻補寫訂正完畢（請爸媽核對），並答對下方丹鳳六上對應單元題，擊退強敵！' },
+        { id: 'zdh-2', title: '📚 強化系學業緊急修補＋資優單元題挑戰', desc: '拿出聯絡簿與各科自修評量補齊缺漏頁數，並解開下方六上實戰題，重奪期末考前五名防線！' },
+        { id: 'zdh-3', title: '📚 幻影旅團考卷突襲戰（補齊作業＋解題）', desc: '庫洛洛盯上你的評量空白頁了！先補繳作業與訂正錯題，再答對下方對應單元題發動必殺技！' }
+      ];
+
+      // Danfeng Elementary 115-1 Grade 6 Real Curriculum Quiz Pool (A/B/C/D evenly mixed)
+      const HOMEWORK_QUIZ_POOL = [
+        {
+          id: 'zhq-m1', subject: '數學｜翰林六上 圓周長與圓面積',
+          q: '一個半徑 10 公分的圓形轉盤，它的「圓面積」大約是多少平方公分？（圓周率取 3.14）',
+          options: ['62.8 平方公分', '314 平方公分', '31.4 平方公分', '628 平方公分'], answerIdx: 1,
+          explain: '圓面積公式＝半徑 × 半徑 × 3.14 ＝ 10 × 10 × 3.14 ＝ 314 平方公分！',
+          linkLabel: '📐 均一六上翰林數學', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-6/m-g6-hanlin'
+        },
+        {
+          id: 'zhq-m2', subject: '數學｜翰林六上 比與比值',
+          q: '調配飲料時「紅茶：牛奶 ＝ 3：2」，如果紅茶用了 150 毫升，牛奶需要幾毫升才能維持相同比例？',
+          options: ['75 毫升', '120 毫升', '100 毫升', '225 毫升'], answerIdx: 2,
+          explain: '3 → 150 放大了 50 倍，所以牛奶 2 × 50 ＝ 100 毫升！',
+          linkLabel: '📐 均一六上比與比值', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-6/m-g6-hanlin'
+        },
+        {
+          id: 'zhq-m3', subject: '數學｜翰林六上 分數除法',
+          q: '計算分數除法：(3/4) ÷ (1/8) 等於多少？（提示：除以分數＝乘上它的倒數！）',
+          options: ['3/32', '2', '3', '6'], answerIdx: 3,
+          explain: '(3/4) ÷ (1/8) ＝ (3/4) × 8 ＝ 24/4 ＝ 6！',
+          linkLabel: '📐 均一六上分數除法', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-6/m-g6-hanlin'
+        },
+        {
+          id: 'zhq-m4', subject: '數學｜翰林六上 速率與田徑衝刺',
+          q: '梓庭隊長以「每秒 7 公尺」的速率等速慢跑 20 秒，總共跑了幾公尺？',
+          options: ['140 公尺', '27 公尺', '120 公尺', '280 公尺'], answerIdx: 0,
+          explain: '距離＝速率 × 時間 ＝ 7 × 20 ＝ 140 公尺！',
+          linkLabel: '📐 均一六上速率與應用', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-6/m-g6-hanlin'
+        },
+        {
+          id: 'zhq-m5', subject: '數學｜翰林六上 質數與最大公因數',
+          q: '求 24 和 36 的「最大公因數」是多少？',
+          options: ['6', '12', '18', '72'], answerIdx: 1,
+          explain: '24＝12×2，36＝12×3，兩數共同最大的因數就是 12！',
+          linkLabel: '📐 均一六上質因數分解', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-6/m-g6-hanlin'
+        },
+        {
+          id: 'zhq-c1', subject: '國語｜康軒六上 修辭與成語',
+          q: '「操場上的跑道像一條金色的巨龍，引領我們衝向終點」這句話主要運用了哪一種修辭法？',
+          options: ['設問法', '倒反法', '譬喻法', '雙關法'], answerIdx: 2,
+          explain: '用「像」把跑道比喻成金色的巨龍，屬於「明喻（譬喻法）」！',
+          linkLabel: '📖 教育部國語辭典', linkUrl: 'https://dict.concised.moe.edu.tw/search.jsp'
+        },
+        {
+          id: 'zhq-c2', subject: '國語｜康軒六上 成語辨析',
+          q: '形容賽前做好萬全準備、複習自修與評量不遺漏，遇到考試就能游刃有餘，最適合用哪一個成語？',
+          options: ['畫蛇添足', '守株待兔', '掩耳盜鈴', '胸有成竹'], answerIdx: 3,
+          explain: '「胸有成竹」比喻做事之前已經有充分的準備與把握！',
+          linkLabel: '📚 學習吧 康軒六上國語', linkUrl: 'https://www.learnmode.net/'
+        },
+        {
+          id: 'zhq-s1', subject: '自然｜翰林六上 熱的傳播與保溫',
+          q: '冬天喝熱湯時，金屬湯匙放進熱湯裡很快握柄就變燙，這主要是哪一種熱的傳播方式？',
+          options: ['熱傳導', '熱對流', '熱輻射', '水循環'], answerIdx: 0,
+          explain: '熱沿著固體（尤其是金屬）從高溫處傳到低溫處，稱為「熱傳導」！',
+          linkLabel: '🔬 均一國小自然', linkUrl: 'https://www.junyiacademy.org/junyi-science'
+        },
+        {
+          id: 'zhq-s2', subject: '自然｜翰林六上 天氣與鋒面',
+          q: '台灣冬季常有「冷鋒」過境，下列哪一種天氣變化最符合冷鋒通過時的特徵？',
+          options: ['天氣變得酷熱乾燥', '氣溫下降、常伴隨短暫陣雨或強風', '立刻出現大颱風', '整天萬里無雲且高溫 38°C'], answerIdx: 1,
+          explain: '冷鋒過境時冷空氣推擠暖空氣上升，容易造成氣溫驟降、風勢增強與降雨！',
+          linkLabel: '🔬 均一國小自然', linkUrl: 'https://www.junyiacademy.org/junyi-science'
+        },
+        {
+          id: 'zhq-so1', subject: '社會｜翰林六上 台灣經濟與消費理財',
+          q: '使用零用錢購物時，如果先比較「想要」和「需要」、並預留一部分儲蓄，這展現了哪一種好習慣？',
+          options: ['衝動消費', '借貸消費', '理性消費與規劃理財', '完全不花錢'], answerIdx: 2,
+          explain: '區分需要與想要、做好預算與儲蓄，就是最棒的理性消費與理財觀念！',
+          linkLabel: '📚 學習吧 翰林六上社會', linkUrl: 'https://www.learnmode.net/'
+        },
+        {
+          id: 'zhq-e1', subject: '英語｜翰林 Wonder World 7',
+          q: '想問同學「你昨天做了什麼？」哪一句英文文法（過去式）完全正確？',
+          options: ['What do you did yesterday?', 'What did you did yesterday?', 'What are you doing yesterday?', 'What did you do yesterday?'], answerIdx: 3,
+          explain: '過去式疑問句用助動詞 did，後面動詞要還原成原形 do → "What did you do yesterday?"！',
+          linkLabel: '🗣️ 酷英網 Cool English', linkUrl: 'https://www.coolenglish.edu.tw/'
+        },
+        {
+          id: 'zhq-e2', subject: '英語｜翰林 Wonder World 7',
+          q: '想表達「我昨天練習了小提琴並去跑步」，過去式動詞哪一組拼寫完全正確？',
+          options: ['practiced / ran', 'practice / runned', 'practicing / ran', 'practiced / runned'], answerIdx: 0,
+          explain: 'practice 的過去式是規則變化 practiced，run 的過去式是不規則變化 ran！',
+          linkLabel: '🗣️ 酷英網 Cool English', linkUrl: 'https://www.coolenglish.edu.tw/'
+        }
+      ];
+
+      function createDefaultDefense() {
+        const today = getTodayISO();
+        return {
+          lastPractice: {
+            piano: today,
+            violin: today,
+            homework: today
+          },
+          invasions: [],
+          defenseLog: [],
+          victoriesCount: 0
+        };
+      }
+
+      // === Weekly Cumulative XP & Hunter License Level-Up System (Lv.1 -> Lv.2 -> ...) ===
+      const XP_PER_LEVEL = 1500;
+      const HUNTER_RANKS = [
+        '🌱 見習獵人',
+        '⭐ 單星獵人',
+        '⭐⭐ 二星獵人',
+        '⭐⭐⭐ 三星獵人',
+        '👑 十二支候補',
+        '🌌 傳說念能力大師'
+      ];
+
+      function createDefaultProgression() {
+        return {
+          totalXp: 0,
+          level: 1,
+          shieldCards: 0
+        };
+      }
+
+      function ensureProgressionShape(targetState) {
+        const def = createDefaultProgression();
+        if (!targetState.progression || typeof targetState.progression !== 'object') {
+          targetState.progression = def;
+          return;
+        }
+        if (typeof targetState.progression.totalXp !== 'number' || isNaN(targetState.progression.totalXp)) targetState.progression.totalXp = 0;
+        if (typeof targetState.progression.level !== 'number' || targetState.progression.level < 1) targetState.progression.level = Math.floor(targetState.progression.totalXp / XP_PER_LEVEL) + 1;
+        if (typeof targetState.progression.shieldCards !== 'number' || targetState.progression.shieldCards < 0) targetState.progression.shieldCards = 0;
+      }
+
+      function ensureDefenseShape(targetState) {
+        const def = createDefaultDefense();
+        if (!targetState.defense || typeof targetState.defense !== 'object') {
+          targetState.defense = def;
+          return;
+        }
+        targetState.defense.lastPractice = Object.assign({}, def.lastPractice, targetState.defense.lastPractice || {});
+        if (!Array.isArray(targetState.defense.invasions)) targetState.defense.invasions = [];
+        if (!Array.isArray(targetState.defense.defenseLog)) targetState.defense.defenseLog = [];
+        if (typeof targetState.defense.victoriesCount !== 'number') targetState.defense.victoriesCount = 0;
+      }
+
+      function isWeeklyCourseNode(node) {
+        return Boolean(node && node.kind === 'task' && Array.isArray(node.scheduleDays) && node.scheduleDays.length > 0);
+      }
+
+      function getRankTitleForLevel(level) {
+        const idx = Math.min(HUNTER_RANKS.length - 1, Math.max(0, (level || 1) - 1));
+        return HUNTER_RANKS[idx];
+      }
+
+      function getLevelCoinBonusPct(level) {
+        return Math.min(30, Math.max(0, ((level || 1) - 1) * 5));
+      }
+
       function createDefaultState() {
         return {
           trainerName: '梓庭獵人',
@@ -1732,7 +2145,9 @@
             { id: 'zrw-6', icon: '🧸', title: '逛夜市＋夾娃娃／套圈圈大冒險', cost: 800, note: '週末帶你去夜市夾娃娃、套圈圈、吃美食！' },
             { id: 'zrw-7', icon: '👑', title: '期末前五名＆新莊國中資優班傳說獎金', cost: 1500, note: '1/8–1/9 期末考前五名或錄取資優班解鎖終極大獎！' }
           ],
-          redemptionLog: []
+          redemptionLog: [],
+          defense: createDefaultDefense(),
+          progression: createDefaultProgression()
         };
       }
 
@@ -1745,6 +2160,8 @@
           if (!Array.isArray(targetState.milestones.trackMedals)) targetState.milestones.trackMedals = baseState.milestones.trackMedals;
           if (!Array.isArray(targetState.milestones.trackHistory)) targetState.milestones.trackHistory = baseState.milestones.trackHistory;
         }
+        ensureDefenseShape(targetState);
+        ensureProgressionShape(targetState);
       }
 
       function loadState() {
@@ -1862,6 +2279,12 @@
           } else if (type === 'link') {
             beep(698, 0, 0.08, 0.06);
             beep(880, 0.07, 0.11, 0.07);
+          } else if (type === 'alarm') {
+            beep(660, 0, 0.12, 0.09, 'sawtooth');
+            beep(520, 0.14, 0.14, 0.09, 'sawtooth');
+            beep(660, 0.30, 0.14, 0.09, 'sawtooth');
+          } else if (type === 'victory') {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => beep(f, i * 0.07, 0.16, 0.1, 'triangle'));
           } else {
             beep(392, 0, 0.05, 0.05);
           }
@@ -1879,7 +2302,7 @@
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
-        'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog'
+        'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
       ];
 
       function buildCloudPayload() {
@@ -1930,6 +2353,7 @@
           if (state.viewMode === 'planner') renderPlannerView();
           if (state.viewMode === 'rewards') renderRewardsView();
           if (state.viewMode === 'list') renderListView();
+          if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
 
           if (showNotice && remoteData._lastWriter !== deviceClientId) {
             const prof = getEditorProfile(updatedBy);
@@ -2066,6 +2490,7 @@
       async function initSupabaseCloud() {
         if (!sbClient) {
           updateSyncUI();
+          evaluateDefenseInvasions(true);
           return;
         }
         updateSyncUI();
@@ -2097,6 +2522,7 @@
               playTone('capture');
               showToast(`☁️ 已登入 ${prof.role}！iPad 與電腦將自動即時同步`);
               await pullCloudState(false);
+              evaluateDefenseInvasions(true);
             } else {
               showToast('🔒 此信箱不在家族白名單內，僅能唯讀檢視');
             }
@@ -2106,11 +2532,12 @@
         });
 
         await pullCloudState(false);
+        evaluateDefenseInvasions(true);
         subscribeCloudRealtime();
 
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
-            pullCloudState(false);
+            pullCloudState(false).then(() => evaluateDefenseInvasions(true));
           } else if (cloudPushTimer && canEdit()) {
             scheduleCloudPush(true);
           }
@@ -2143,14 +2570,18 @@
         return wTotal === 0 ? 0 : Math.round(wSum / wTotal);
       }
 
-      // Weighted overall stats + Schoolwork Gate check
+      // Weighted overall stats + Schoolwork Gate check + Weekly Cumulative XP Hunter Level System
       function getOverallStats() {
+        ensureProgressionShape(state);
         const tasks = getTaskNodes();
+        const dayKey = state.selectedDay;
         let earnedScore = 0;
         let maxScore = 0;
         let weightedProgSum = 0;
         let weightTotal = 0;
         let doneCount = 0;
+        let weeklyCourseDone = 0;
+        let weeklyCourseTotal = 0;
 
         // School core 3-step anti-forget chain check
         const schoolCore = tasks.filter(t => t.isSchoolCore || t.parentId === 'hub-school');
@@ -2163,10 +2594,20 @@
           const xp = Number(t.xp) || 25;
           const w = Number(t.weight) || 1;
           const p = t.progress || 0;
-          maxScore += xp;
-          earnedScore += Math.round(xp * (p / 100));
-          weightedProgSum += p * w;
-          weightTotal += w;
+          const isWeekly = isWeeklyCourseNode(t);
+          const isScheduledToday = isWeekly && t.scheduleDays.includes(dayKey);
+
+          if (isWeekly) {
+            weeklyCourseTotal++;
+            if (p >= 100) weeklyCourseDone++;
+          }
+
+          if (!isWeekly || isScheduledToday) {
+            maxScore += xp;
+            earnedScore += Math.round(xp * (p / 100));
+            weightedProgSum += p * w;
+            weightTotal += w;
+          }
           if (p >= 100) doneCount++;
         });
 
@@ -2175,10 +2616,21 @@
         const totalEarned = earnedScore + bonus;
         const weightedPct = weightTotal === 0 ? 0 : Math.round(weightedProgSum / weightTotal);
 
-        let stageIdx = 0;
-        if (weightedPct >= 95 && tasks.length > 0) stageIdx = 3;
-        else if (weightedPct >= 65) stageIdx = 2;
-        else if (weightedPct >= 30) stageIdx = 1;
+        // Weekly + Permanent Cumulative XP Level Calculation (100% = 1500 XP -> Lv.1 -> Lv.2 -> ...)
+        const settledToday = state.settledDays[dayKey] || 0;
+        const liveTodayDelta = Math.max(0, totalEarned - settledToday);
+        const effectiveTotalXp = (state.progression.totalXp || 0) + liveTodayDelta;
+        const level = Math.floor(effectiveTotalXp / XP_PER_LEVEL) + 1;
+        const xpInLevel = effectiveTotalXp % XP_PER_LEVEL;
+        const coreLevelPct = Math.round((xpInLevel / XP_PER_LEVEL) * 100);
+        const rankTitle = getRankTitleForLevel(level);
+        const coinBonusPct = getLevelCoinBonusPct(level);
+
+        let dailyStageIdx = 0;
+        if (weightedPct >= 95 && tasks.length > 0) dailyStageIdx = 3;
+        else if (weightedPct >= 65) dailyStageIdx = 2;
+        else if (weightedPct >= 30) dailyStageIdx = 1;
+        const stageIdx = Math.max(Math.min(3, level - 1), dailyStageIdx);
 
         return {
           total: tasks.length,
@@ -2190,7 +2642,15 @@
           schoolAvg,
           switchUnlocked,
           bonus,
-          stageIdx
+          stageIdx,
+          level,
+          effectiveTotalXp,
+          xpInLevel,
+          coreLevelPct,
+          rankTitle,
+          coinBonusPct,
+          weeklyCourseDone,
+          weeklyCourseTotal
         };
       }
 
@@ -2212,26 +2672,41 @@
       }
 
       function updateHUD(checkEvolution = false) {
+        ensureProgressionShape(state);
         const stats = getOverallStats();
         const partner = PARTNERS[state.partnerId] || PARTNERS.enhancer;
 
         // Live sync today's score into weeklyScores preview
         state.weeklyScores[state.selectedDay] = stats.earnedScore;
 
+        // Check permanent Hunter License Level-Up (100% Core XP -> Lv.1 -> Lv.2 -> ...)!
+        if (checkEvolution && stats.level > state.progression.level && (!sbClient || canEdit())) {
+          const gainedLevels = stats.level - state.progression.level;
+          state.progression.level = stats.level;
+          const chestCoins = gainedLevels * 100;
+          state.walletPoints += chestCoins;
+          state.progression.shieldCards = (state.progression.shieldCards || 0) + gainedLevels;
+          saveState(true);
+          playTone('evolve');
+          spawnBurst(0, 0, '#facc15', 44);
+          spawnFloatingText(0, -30, `⭐ 晉級 Lv.${stats.level}！+${chestCoins} 戒尼`, '#facc15');
+          showToast(`⭐ 恭喜獵人晉級 Lv.${stats.level}【${stats.rankTitle}】！獲得升級寶箱 +${chestCoins} 戒尼＋🛡️念力護盾卡＋結算加成 +${stats.coinBonusPct}%！`);
+        }
+
         document.getElementById('trainerTitle').textContent = state.trainerName || '梓庭獵人';
-        document.getElementById('streakBadge').textContent = `🔥 ${state.streakDays || 1}天`;
-        document.getElementById('partnerStageText').textContent = `${partner.stages[stats.stageIdx]} (${stats.weightedPct}%)`;
+        document.getElementById('streakBadge').textContent = `Lv.${stats.level}・🔥${state.streakDays || 1}天`;
+        document.getElementById('partnerStageText').textContent = `${stats.rankTitle}｜${partner.stages[stats.stageIdx]}`;
         document.getElementById('partnerAvatar').innerHTML = getPartnerSVG(state.partnerId, stats.stageIdx, 32);
         document.getElementById('partnerAvatar').style.borderColor = partner.color;
 
-        document.getElementById('todayScoreText').textContent = `今日念力 ${stats.earnedScore} / ${stats.maxScore}`;
-        document.getElementById('walletPointsText').textContent = `💰 ${state.walletPoints} 戒尼`;
-        document.getElementById('evoBarFill').style.width = `${stats.weightedPct}%`;
+        document.getElementById('todayScoreText').textContent = `Lv.${stats.level} 念力核心 ${stats.coreLevelPct}% (${stats.xpInLevel}/${XP_PER_LEVEL} XP)`;
+        document.getElementById('walletPointsText').textContent = `💰 ${state.walletPoints} 戒尼${stats.coinBonusPct > 0 ? ` (+${stats.coinBonusPct}%)` : ''}`;
+        document.getElementById('evoBarFill').style.width = `${stats.coreLevelPct}%`;
 
         const gate = document.getElementById('switchGatePill');
         if (stats.switchUnlocked) {
           gate.classList.add('unlocked');
-          gate.textContent = '🔓 手機＆Switch 念力門已解鎖 (+50戒尼)';
+          gate.textContent = `🔓 手機＆Switch 念力門已解鎖 (今日 ${stats.earnedScore}分)`;
         } else {
           gate.classList.remove('unlocked');
           gate.textContent = `🔒 學業念力 ${stats.schoolAvg}% (滿80%解鎖手機/Switch)`;
@@ -2259,6 +2734,7 @@
         }
         lastEvoStage = stats.stageIdx;
         updateAuthUI();
+        updateDefenseHUD();
       }
 
       function updateAuthUI() {
@@ -2277,6 +2753,503 @@
           btn.style.color = 'var(--foreground, #f1f5f9)';
         }
         updateSyncUI();
+      }
+
+      // === Hunter x Hunter Planet Defense Runtime Engine ===
+      let activeBattleInvasionId = null;
+      let battleQuizSolved = false;
+      let defenseTimerSec = 600;
+      let defenseTimerHandle = null;
+
+      function pickRandomItem(arr, excludeId = null) {
+        if (!Array.isArray(arr) || arr.length === 0) return null;
+        const pool = excludeId && arr.length > 1 ? arr.filter(x => x.id !== excludeId) : arr;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function getChallengesForCategory(cat) {
+        if (cat === 'piano') return PIANO_DEFENSE_CHALLENGES;
+        if (cat === 'violin') return VIOLIN_DEFENSE_CHALLENGES;
+        return HOMEWORK_DEFENSE_CHALLENGES;
+      }
+
+      function getInvasionForNode(nodeId) {
+        ensureDefenseShape(state);
+        return state.defense.invasions.find(inv => inv.nodeId === nodeId) || null;
+      }
+
+      function updateDefenseHUD() {
+        ensureDefenseShape(state);
+        const btn = document.getElementById('btnDefenseRadar');
+        if (!btn) return;
+        const count = state.defense.invasions.length;
+        if (count > 0) {
+          btn.classList.remove('defense-safe');
+          btn.classList.add('defense-alert');
+          btn.textContent = `🕷️ 強敵入侵 (${count})`;
+        } else {
+          btn.classList.remove('defense-alert');
+          btn.classList.add('defense-safe');
+          btn.textContent = '🛡️ 念力結界安全';
+        }
+      }
+
+      function logDefenseEvent(text) {
+        ensureDefenseShape(state);
+        const nowStr = new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+        state.defense.defenseLog.unshift({ time: nowStr, text });
+        if (state.defense.defenseLog.length > 20) state.defense.defenseLog.length = 20;
+      }
+
+      function createInvasionRecord(category, customReason = '') {
+        const meta = DEFENSE_CATEGORIES[category] || DEFENSE_CATEGORIES.homework;
+        const enemy = pickRandomItem(DEFENSE_ENEMIES);
+        const challenge = pickRandomItem(getChallengesForCategory(category));
+        const quiz = category === 'homework' ? pickRandomItem(HOMEWORK_QUIZ_POOL) : null;
+        const today = getTodayISO();
+        return {
+          id: `inv-${category}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          category,
+          nodeId: meta.nodeId,
+          planetLabel: meta.label,
+          enemyId: enemy.id,
+          enemyName: enemy.name,
+          enemyBadge: enemy.badge,
+          enemyEmoji: enemy.emoji,
+          enemyColor: enemy.color,
+          enemyQuote: enemy.quote,
+          reason: customReason || meta.defaultReason,
+          startedDate: today,
+          attackDay: 1,
+          penalizedUpToDay: 0,
+          lastPenaltyDate: '',
+          totalDeducted: 0,
+          challengeId: challenge.id,
+          challengeTitle: challenge.title,
+          challengeDesc: challenge.desc,
+          quizId: quiz ? quiz.id : null
+        };
+      }
+
+      function applyPenaltiesForInvasions() {
+        ensureDefenseShape(state);
+        const today = getTodayISO();
+        let totalNewPenalty = 0;
+        const notes = [];
+
+        state.defense.invasions.forEach(inv => {
+          const currentDay = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+          inv.attackDay = currentDay;
+          if (inv.lastPenaltyDate === today) return;
+
+          const startDay = Math.max(1, (inv.penalizedUpToDay || 0) + 1);
+          let invPenalty = 0;
+          for (let d = startDay; d <= currentDay; d++) {
+            invPenalty += getInvasionDailyPenalty(d);
+          }
+          if (invPenalty > 0) {
+            const actualDeduct = Math.min(state.walletPoints, invPenalty);
+            state.walletPoints = Math.max(0, state.walletPoints - invPenalty);
+            inv.totalDeducted = (inv.totalDeducted || 0) + invPenalty;
+            inv.penalizedUpToDay = currentDay;
+            inv.lastPenaltyDate = today;
+            totalNewPenalty += invPenalty;
+            const msg = `🕷️ ${inv.enemyName} 入侵【${inv.planetLabel}】第 ${currentDay} 天，奪走 -${invPenalty} 戒尼${actualDeduct < invPenalty ? '（餘額歸 0）' : ''}！`;
+            notes.push(msg);
+            logDefenseEvent(msg);
+          }
+        });
+        return { totalNewPenalty, notes };
+      }
+
+      function evaluateDefenseInvasions(allowAutoSave = true) {
+        ensureDefenseShape(state);
+        if (sbClient && !canEdit()) {
+          updateDefenseHUD();
+          updateHintBanner();
+          return;
+        }
+        const today = getTodayISO();
+        let changed = false;
+
+        // 1. Check 2 weekdays without Piano practice
+        const pianoWeekdays = countWeekdaysBetween(state.defense.lastPractice.piano, today);
+        if (pianoWeekdays >= 2 && !state.defense.invasions.some(i => i.category === 'piano')) {
+          state.defense.invasions.push(createInvasionRecord('piano', `鋼琴已經連續週間 ${pianoWeekdays} 天未練習！幻影旅團襲擊鋼琴星系！`));
+          changed = true;
+        }
+
+        // 2. Check 2 weekdays without Violin practice
+        const violinWeekdays = countWeekdaysBetween(state.defense.lastPractice.violin, today);
+        if (violinWeekdays >= 2 && !state.defense.invasions.some(i => i.category === 'violin')) {
+          state.defense.invasions.push(createInvasionRecord('violin', `小提琴已經連續週間 ${violinWeekdays} 天未練習！強敵挑戰第一部首席星系！`));
+          changed = true;
+        }
+
+        // 3. Check school-day missing homework / self-study
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yDow = yesterday.getDay();
+        const hwDays = diffDaysISO(state.defense.lastPractice.homework, today);
+        if (yDow >= 1 && yDow <= 5 && hwDays >= 1 && !state.defense.invasions.some(i => i.category === 'homework')) {
+          state.defense.invasions.push(createInvasionRecord('homework', '前一個上學日的學校作業／自修評量未確認完成，強敵襲擊學業主線！'));
+          changed = true;
+        }
+
+        // 4. Escalating Jenny penalties (Day 1: -1, Day 2: -5, Day 3: -10, Day 4: -15, Day 5: -20...)
+        const { totalNewPenalty, notes } = applyPenaltiesForInvasions();
+        if (totalNewPenalty > 0) changed = true;
+
+        if (changed && allowAutoSave) {
+          saveState(true);
+          updateHUD(false);
+          updateHintBanner();
+          if (selectedNodeId) renderInspector();
+          if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+          if (totalNewPenalty > 0) {
+            playTone('alarm');
+            showToast(notes[0] || `🕷️ 強敵入侵！已扣 -${totalNewPenalty} 戒尼，快點敵人發動念能力防守！`);
+          }
+        } else {
+          updateDefenseHUD();
+          updateHintBanner();
+        }
+      }
+
+      function spawnManualInvasion(category, customReason = '') {
+        if (!requireEdit()) return;
+        ensureDefenseShape(state);
+        const existing = state.defense.invasions.find(i => i.category === category);
+        if (existing) {
+          closeModal('defenseRadarModal');
+          openDefenseBattleModal(existing.id);
+          showToast(`🕷️ ${existing.planetLabel} 已經被 ${existing.enemyName} 入侵中，快發動念能力擊退！`);
+          return;
+        }
+        const inv = createInvasionRecord(category, customReason);
+        state.defense.invasions.push(inv);
+        const { totalNewPenalty } = applyPenaltiesForInvasions();
+        saveState(true);
+        updateHUD(false);
+        updateHintBanner();
+        if (selectedNodeId) renderInspector();
+        if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+
+        const targetNode = state.nodes.find(n => n.id === inv.nodeId);
+        if (targetNode) {
+          const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+          const p = getNodeDisplayPos(targetNode, nMap);
+          spawnBurst(p.x, p.y, '#ef4444', 28);
+          spawnFloatingText(p.x, p.y - 26, `🕷️ 強敵入侵！-${totalNewPenalty || 1} 戒尼`, '#fca5a5');
+        }
+        playTone('alarm');
+        showToast(`🕷️ 警報！${inv.enemyName} 正在攻擊【${inv.planetLabel}】！首日扣 -${totalNewPenalty || 1} 戒尼，快點敵人迎戰！`);
+      }
+
+      function markPracticeToday(category, silent = false) {
+        ensureDefenseShape(state);
+        const today = getTodayISO();
+        if (!state.defense.lastPractice) state.defense.lastPractice = {};
+        state.defense.lastPractice[category] = today;
+        if (!silent) {
+          const meta = DEFENSE_CATEGORIES[category];
+          saveState(true);
+          updateHUD(false);
+          if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+          playTone('step');
+          showToast(`✅ 已記錄今日完成【${meta ? meta.label : category}】，念力「圓」結界重新充能（週間 2 天安全）！`);
+        }
+      }
+
+      function stopDefenseTimer() {
+        if (defenseTimerHandle) {
+          clearInterval(defenseTimerHandle);
+          defenseTimerHandle = null;
+        }
+        const btn = document.getElementById('btnDefenseTimerToggle');
+        if (btn) btn.textContent = '▶️ 開始計時';
+      }
+
+      function updateDefenseTimerDisplay() {
+        const el = document.getElementById('defenseTimerDisplay');
+        if (!el) return;
+        const m = String(Math.floor(defenseTimerSec / 60)).padStart(2, '0');
+        const s = String(defenseTimerSec % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+      }
+
+      function getEnemyWorldPos(inv, nMap) {
+        const node = state.nodes.find(n => n.id === inv.nodeId);
+        if (!node) return null;
+        const p = getNodeDisplayPos(node, nMap);
+        const r = getNodeRadius(node);
+        const side = p.x >= 0 ? 1 : -1;
+        const bobX = Math.cos(animTime * 2.4 + (inv.category === 'piano' ? 0 : 2)) * 7;
+        const bobY = Math.sin(animTime * 3.1 + (inv.category === 'violin' ? 1.5 : 0)) * 9;
+        return {
+          x: p.x + side * (r + 54) + bobX,
+          y: p.y - 34 + bobY,
+          px: p.x,
+          py: p.y,
+          pr: r
+        };
+      }
+
+      function findEnemyAt(wx, wy) {
+        ensureDefenseShape(state);
+        if (!state.defense.invasions.length) return null;
+        const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+        for (let i = state.defense.invasions.length - 1; i >= 0; i--) {
+          const inv = state.defense.invasions[i];
+          const pos = getEnemyWorldPos(inv, nMap);
+          if (!pos) continue;
+          if (Math.hypot(wx - pos.x, wy - pos.y) <= 40) return inv;
+        }
+        return null;
+      }
+
+      function openDefenseBattleModal(invasionId) {
+        ensureDefenseShape(state);
+        const inv = state.defense.invasions.find(i => i.id === invasionId);
+        if (!inv) {
+          showToast('這名強敵已經被擊退囉！');
+          return;
+        }
+        stopDefenseTimer();
+        defenseTimerSec = 600;
+        activeBattleInvasionId = inv.id;
+        battleQuizSolved = inv.category !== 'homework';
+        renderDefenseBattleModal();
+        openModal('defenseBattleModal');
+      }
+
+      function renderDefenseBattleModal() {
+        ensureDefenseShape(state);
+        const inv = state.defense.invasions.find(i => i.id === activeBattleInvasionId);
+        if (!inv) { closeModal('defenseBattleModal'); return; }
+
+        const today = getTodayISO();
+        const dayNum = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+        const todayPen = getInvasionDailyPenalty(dayNum);
+        const nextPen = getInvasionDailyPenalty(dayNum + 1);
+
+        document.getElementById('defenseBattleTitle').textContent = `🕷️ 獵人防衛戰！擊退【${inv.enemyName}】`;
+        document.getElementById('defenseBattleEnemyBanner').innerHTML = `
+          <div style="width:58px; height:58px; border-radius:50%; background:${inv.enemyColor}; border:3px solid #fef08a; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; box-shadow:0 0 18px ${inv.enemyColor};">
+            ${inv.enemyEmoji}
+          </div>
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <strong style="font-size:15.5px; color:#ffffff;">${inv.enemyName}</strong>
+              <span style="padding:2px 8px; border-radius:999px; font-size:11px; font-weight:900; background:rgba(239,68,68,0.35); color:#fecaca;">襲擊目標：${inv.planetLabel}</span>
+            </div>
+            <div style="font-size:12.5px; color:#fca5a5; font-weight:700; margin-top:3px;">⚠️ ${inv.reason}</div>
+            <div style="font-size:12px; color:#cbd5e1; font-style:italic; margin-top:2px;">「${inv.enemyQuote}」</div>
+          </div>
+        `;
+
+        document.getElementById('defensePenaltyStrip').innerHTML = `
+          💰 <strong>入侵第 ${dayNum} 天</strong>｜今日已扣 <strong>-${todayPen} 戒尼</strong>（累計已損失 ${inv.totalDeducted || todayPen} 戒尼）<br />
+          ⏰ 若今天不擊退強敵，<strong>明天（第 ${dayNum + 1} 天）將再扣 -${nextPen} 戒尼</strong>！（遞增規則：1 → 5 → 10 → 15 → 20…）
+        `;
+
+        document.getElementById('defenseChallengeTitle').textContent = inv.challengeTitle;
+        document.getElementById('defenseChallengeDesc').textContent = inv.challengeDesc;
+
+        const musicWrap = document.getElementById('defenseMusicTimerWrap');
+        const hwWrap = document.getElementById('defenseHomeworkQuizWrap');
+        const confirmCheck = document.getElementById('defenseConfirmCheck');
+        const confirmLabel = document.getElementById('defenseConfirmLabel');
+        if (confirmCheck) confirmCheck.checked = false;
+
+        if (inv.category === 'homework') {
+          musicWrap.style.display = 'none';
+          hwWrap.style.display = 'flex';
+          confirmLabel.textContent = '✅ 我已經把缺交的學校作業與自修評量補寫訂正完畢（爸媽確認）';
+
+          let quiz = HOMEWORK_QUIZ_POOL.find(q => q.id === inv.quizId);
+          if (!quiz) {
+            quiz = pickRandomItem(HOMEWORK_QUIZ_POOL);
+            inv.quizId = quiz.id;
+          }
+          document.getElementById('defenseQuizSubjectBadge').textContent = `🧠 六上對應單元解題試煉：${quiz.subject}`;
+          document.getElementById('defenseQuizQuestion').textContent = quiz.q;
+          document.getElementById('defenseQuizOptions').innerHTML = quiz.options.map((opt, idx) => `
+            <button type="button" class="defense-quiz-opt ${battleQuizSolved && idx === quiz.answerIdx ? 'correct' : ''}" data-quiz-opt="${idx}">
+              ${String.fromCharCode(65 + idx)}. ${opt}
+            </button>
+          `).join('');
+          const fb = document.getElementById('defenseQuizFeedback');
+          if (battleQuizSolved) {
+            fb.style.display = 'block';
+            fb.style.background = 'rgba(34,197,94,0.16)';
+            fb.style.color = '#86efac';
+            fb.textContent = `🎉 答對了！${quiz.explain}`;
+          } else {
+            fb.style.display = 'none';
+            fb.textContent = '';
+          }
+          document.getElementById('defenseQuizResourceLink').innerHTML = quiz.linkUrl
+            ? `<a class="resource-link" href="${quiz.linkUrl}" target="_blank" rel="noopener noreferrer">${quiz.linkLabel || '📚 前往單元複習'} ↗</a>`
+            : '';
+        } else {
+          musicWrap.style.display = 'flex';
+          hwWrap.style.display = 'none';
+          updateDefenseTimerDisplay();
+          confirmLabel.textContent = inv.category === 'piano'
+            ? '✅ 我已完成鋼琴加碼 10 分鐘念力特訓（爸媽確認）'
+            : '✅ 我已完成小提琴加碼 10 分鐘念力特訓（爸媽確認）';
+        }
+      }
+
+      function rerollDefenseChallenge() {
+        if (!requireEdit()) return;
+        const inv = state.defense.invasions.find(i => i.id === activeBattleInvasionId);
+        if (!inv) return;
+        const next = pickRandomItem(getChallengesForCategory(inv.category), inv.challengeId);
+        if (next) {
+          inv.challengeId = next.id;
+          inv.challengeTitle = next.title;
+          inv.challengeDesc = next.desc;
+          saveState(true);
+          renderDefenseBattleModal();
+          playTone('click');
+          showToast('🎲 已重抽新的隨機獵人防衛試煉！');
+        }
+      }
+
+      function rerollDefenseQuiz() {
+        if (!requireEdit()) return;
+        const inv = state.defense.invasions.find(i => i.id === activeBattleInvasionId);
+        if (!inv || inv.category !== 'homework') return;
+        const next = pickRandomItem(HOMEWORK_QUIZ_POOL, inv.quizId);
+        if (next) {
+          inv.quizId = next.id;
+          battleQuizSolved = false;
+          saveState(true);
+          renderDefenseBattleModal();
+          playTone('click');
+          showToast(`🎲 已換一題：${next.subject}`);
+        }
+      }
+
+      function defeatActiveEnemy() {
+        if (!requireEdit()) return;
+        ensureDefenseShape(state);
+        const idx = state.defense.invasions.findIndex(i => i.id === activeBattleInvasionId);
+        if (idx === -1) { closeModal('defenseBattleModal'); return; }
+        const inv = state.defense.invasions[idx];
+
+        if (inv.category === 'homework' && !battleQuizSolved) {
+          showToast('🧠 請先答對上方的六年級對應單元題目才能發動必殺技喔！');
+          playTone('alarm');
+          return;
+        }
+        const checked = document.getElementById('defenseConfirmCheck')?.checked;
+        if (!checked) {
+          showToast('✅ 請先完成試煉並勾選下方的確認方塊喔！');
+          return;
+        }
+
+        stopDefenseTimer();
+        state.defense.invasions.splice(idx, 1);
+        state.defense.lastPractice[inv.category] = getTodayISO();
+        state.defense.victoriesCount = (state.defense.victoriesCount || 0) + 1;
+        ensureProgressionShape(state);
+        state.progression.totalXp += 80;
+
+        const targetNode = state.nodes.find(n => n.id === inv.nodeId);
+        if (targetNode && targetNode.kind === 'task' && targetNode.progress < 100) {
+          targetNode.progress = 100;
+        }
+
+        const winMsg = `⚡ 發動念能力擊退 ${inv.enemyName}！成功守護【${inv.planetLabel}】並獲 +80 XP（完成：${inv.challengeTitle}）`;
+        logDefenseEvent(winMsg);
+        saveState(true);
+        closeModal('defenseBattleModal');
+        activeBattleInvasionId = null;
+
+        if (targetNode) {
+          const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+          const p = getNodeDisplayPos(targetNode, nMap);
+          spawnBurst(p.x, p.y, '#facc15', 38);
+          spawnBurst(p.x, p.y, '#22c55e', 24);
+          spawnFloatingText(p.x, p.y - 24, '⚡ 擊退強敵！+80 XP', '#4ade80');
+        }
+        updateHUD(true);
+        updateHintBanner();
+        if (selectedNodeId) renderInspector();
+        if (state.viewMode === 'list') renderListView();
+        if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+        playTone('victory');
+        showToast(`🎉 漂亮防衛！${inv.enemyName} 被念能力必殺技擊飛，【${inv.planetLabel}】危機解除並獲得 +80 升級 XP！`);
+      }
+
+      function openDefenseRadarModal() {
+        evaluateDefenseInvasions(true);
+        renderDefenseRadarModal();
+        openModal('defenseRadarModal');
+      }
+
+      function renderDefenseRadarModal() {
+        ensureDefenseShape(state);
+        ensureProgressionShape(state);
+        const today = getTodayISO();
+        const activeWrap = document.getElementById('defenseActiveListWrap');
+        const invs = state.defense.invasions;
+
+        if (invs.length === 0) {
+          activeWrap.innerHTML = `<div style="padding:10px 12px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.38); font-size:13px; font-weight:800; color:#86efac;">
+            ✨ 念力「圓」結界掃描完成：目前沒有強敵入侵！累計擊退 ${state.defense.victoriesCount || 0} 次（目前 Lv.${state.progression.level}・🛡️念力護盾卡 ${state.progression.shieldCards || 0} 張）
+          </div>`;
+        } else {
+          activeWrap.innerHTML = invs.map(inv => {
+            const dNum = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+            const curPen = getInvasionDailyPenalty(dNum);
+            const nextPen = getInvasionDailyPenalty(dNum + 1);
+            return `<div style="padding:11px 12px; border-radius:12px; background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div style="min-width:0;">
+                <div style="font-size:14px; font-weight:900; color:#fecaca;">${inv.enemyEmoji} ${inv.enemyName} 正在攻擊【${inv.planetLabel}】</div>
+                <div style="font-size:12px; color:#fde047; font-weight:700; margin-top:2px;">第 ${dNum} 天（今日 -${curPen} 戒尼・明日將扣 -${nextPen} 戒尼）</div>
+              </div>
+              <button type="button" class="primary-btn" data-open-battle="${inv.id}" style="white-space:nowrap; background:#ef4444; color:#ffffff; min-height:36px;">⚔️ 點此迎戰</button>
+            </div>`;
+          }).join('');
+        }
+
+        const statusGrid = document.getElementById('defenseStatusGrid');
+        statusGrid.innerHTML = ['piano', 'violin', 'homework'].map(cat => {
+          const meta = DEFENSE_CATEGORIES[cat];
+          const last = state.defense.lastPractice[cat] || today;
+          const wdAgo = countWeekdaysBetween(last, today);
+          const activeInv = invs.find(i => i.category === cat);
+          const statusText = activeInv
+            ? `<span style="color:#f87171; font-weight:900;">🕷️ 被襲擊中（第 ${activeInv.attackDay || 1} 天）</span>`
+            : (cat === 'homework'
+              ? `<span style="color:#4ade80; font-weight:800;">✅ 上次確認繳交：${last}</span>`
+              : `<span style="color:${wdAgo >= 1 ? '#facc15' : '#4ade80'}; font-weight:800;">週間未練 ${wdAgo} / 2 天警戒（上次：${last}）</span>`);
+
+          return `<div style="padding:10px 12px; border-radius:12px; background:var(--background, #071124); border:1px solid ${activeInv ? '#ef4444' : 'rgba(148,163,184,0.24)'}; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:14px; font-weight:900;">${meta.label}</div>
+              <div style="font-size:12px; margin-top:2px;">${statusText}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${activeInv
+                ? `<button type="button" class="primary-btn" data-open-battle="${activeInv.id}" style="min-height:32px; padding:4px 10px; font-size:12px; background:#ef4444; color:#fff;">⚔️ 迎戰防守</button>`
+                : `<button type="button" class="secondary-btn" data-mark-practice="${cat}" style="min-height:32px; padding:4px 10px; font-size:12px; color:#86efac; border-color:rgba(34,197,94,0.45);">✅ 今日已${cat === 'homework' ? '交' : '練'}</button>
+                   <button type="button" class="danger-btn" data-summon-enemy="${cat}" style="min-height:32px; padding:4px 10px; font-size:12px;">🕷️ 召喚敵人</button>`}
+            </div>
+          </div>`;
+        }).join('');
+
+        const logList = document.getElementById('defenseLogList');
+        const logs = state.defense.defenseLog || [];
+        logList.innerHTML = logs.length === 0
+          ? `<div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">尚無戰鬥或扣戒尼紀錄，繼續保持練琴與準時完成作業評量！</div>`
+          : logs.map(l => `<div style="padding:6px 10px; border-radius:8px; background:var(--background, #071124); border:1px solid rgba(148,163,184,0.18); font-size:12px; color:#e2e8f0;">
+              <strong style="color:#7dd3fc;">[${l.time}]</strong> ${l.text}
+            </div>`).join('');
       }
 
       function renderAuthAllowlist(selectedEmail) {
@@ -2720,9 +3693,10 @@
           const meta = TYPE_META[node.type] || TYPE_META.electric;
           const isSelected = node.id === selectedNodeId;
           const isLinkSource = linkMode && node.id === linkSourceId;
-          const isTodaySpecial = Array.isArray(node.scheduleDays) && node.scheduleDays.includes(state.selectedDay);
+          const isWeekly = isWeeklyCourseNode(node);
+          const isTodaySpecial = isWeekly && node.scheduleDays.includes(state.selectedDay);
           const prog = node.kind === 'core'
-            ? stats.weightedPct
+            ? stats.coreLevelPct
             : (node.kind === 'hub' ? getHubProgress(node.id) : (node.progress || 0));
 
           if (prog >= 100 || isSelected || isLinkSource || isTodaySpecial) {
@@ -2767,19 +3741,22 @@
           if (prog > 0) {
             ctx.beginPath();
             ctx.arc(p.x, p.y, r + 4.5, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * prog) / 100);
-            ctx.strokeStyle = prog >= 100 ? '#22c55e' : meta.color;
+            ctx.strokeStyle = prog >= 100 ? '#22c55e' : (node.kind === 'core' ? '#facc15' : meta.color);
             ctx.lineWidth = 4.5;
             ctx.lineCap = 'round';
             ctx.stroke();
           }
 
           if (node.kind === 'core') {
-            drawHunterEmblem(p.x, p.y - 6, 19, stats.weightedPct >= 95);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '800 13px -apple-system, sans-serif';
+            drawHunterEmblem(p.x, p.y - 11, 17, stats.coreLevelPct >= 95);
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '900 12px -apple-system, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(`${stats.weightedPct}%`, p.x, p.y + 27);
+            ctx.fillText(`Lv.${stats.level}`, p.x, p.y + 15);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 11.5px -apple-system, sans-serif';
+            ctx.fillText(`${stats.coreLevelPct}%`, p.x, p.y + 30);
           } else if (node.kind === 'hub') {
             ctx.font = '21px -apple-system, sans-serif';
             ctx.textAlign = 'center';
@@ -2804,18 +3781,104 @@
           ctx.restore();
 
           const labelFont = node.kind === 'core' ? 14 : (node.kind === 'hub' ? 13 : 12.5);
-          const prefix = node.kind === 'task' && prog >= 100 ? '✓ ' : (isTodaySpecial ? '★今日 ' : '');
+          const prefix = node.kind === 'task' && prog >= 100
+            ? (isWeekly ? '✓週課 ' : '✓ ')
+            : (isTodaySpecial ? '★今日週課 ' : (isWeekly ? '🗓️週課 ' : ''));
           const suffix = node.kind === 'task' && Number(node.weight) >= 2 ? ` (+${node.xp})` : '';
-          const labelText = `${prefix}${node.title}${suffix}`;
+          const labelText = node.kind === 'core'
+            ? `⭐ Lv.${stats.level} ${stats.rankTitle} (${stats.xpInLevel}/${XP_PER_LEVEL} XP)`
+            : `${prefix}${node.title}${suffix}`;
           const labelFg = isLight ? '#0f172a' : '#f8fafc';
           const labelBg = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(7,17,36,0.88)';
 
           if (isNeural && node.kind === 'task') {
-            drawWrappedLabel(labelText, p.x - r - 12, p.y, 215, labelFont, labelFg, labelBg, 'right');
+            drawWrappedLabel(labelText, p.x - r - 12, p.y, 225, labelFont, labelFg, labelBg, 'right');
           } else {
-            drawWrappedLabel(labelText, p.x, p.y + r + 18, 210, labelFont, labelFg, labelBg, 'center');
+            drawWrappedLabel(labelText, p.x, p.y + r + 18, 225, labelFont, labelFg, labelBg, 'center');
           }
         });
+
+        // 3.5. Active Hunter x Hunter Enemies (Phantom Troupe, Hisoka & Chimera Ants!)
+        ensureDefenseShape(state);
+        if (state.defense.invasions.length > 0) {
+          const todayIso = getTodayISO();
+          state.defense.invasions.forEach(inv => {
+            const pos = getEnemyWorldPos(inv, nMap);
+            if (!pos) return;
+            const pulse = 0.5 + 0.5 * Math.sin(animTime * 6.5);
+            const dayNum = Math.max(1, diffDaysISO(inv.startedDate, todayIso) + 1);
+            const curPen = getInvasionDailyPenalty(dayNum);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(pos.px, pos.py, pos.pr + 11 + pulse * 6, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(239, 68, 68, ${(0.45 + pulse * 0.45).toFixed(2)})`;
+            ctx.lineWidth = 3.5;
+            ctx.setLineDash([7, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const laserGrad = ctx.createLinearGradient(pos.x, pos.y, pos.px, pos.py);
+            laserGrad.addColorStop(0, inv.enemyColor || '#a855f7');
+            laserGrad.addColorStop(0.5, '#facc15');
+            laserGrad.addColorStop(1, 'rgba(239, 68, 68, 0.85)');
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            ctx.lineTo(pos.px, pos.py);
+            ctx.strokeStyle = laserGrad;
+            ctx.lineWidth = 3 + pulse * 2;
+            ctx.stroke();
+
+            const sparkT = (animTime * 1.45) % 1;
+            const sx = pos.x + (pos.px - pos.x) * sparkT;
+            const sy = pos.y + (pos.py - pos.y) * sparkT;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#fef08a';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 29 + pulse * 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.28)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+            ctx.fillStyle = '#180912';
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = inv.enemyColor || '#a855f7';
+            ctx.stroke();
+
+            ctx.font = '21px -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(inv.enemyEmoji || '🕷️', pos.x, pos.y + 1);
+
+            ctx.beginPath();
+            ctx.arc(pos.x + 17, pos.y - 17, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#dc2626';
+            ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 10.5px -apple-system, sans-serif';
+            ctx.fillText(inv.enemyBadge || '旅', pos.x + 17, pos.y - 16.5);
+            ctx.restore();
+
+            drawWrappedLabel(
+              `🕷️ 點強敵防守！第${dayNum}天(-${curPen}戒尼)`,
+              pos.x,
+              pos.y - 38,
+              225,
+              12,
+              '#ffffff',
+              'rgba(185, 28, 28, 0.94)',
+              'center'
+            );
+          });
+        }
 
         // 4. Particles & Floating Text
         for (let i = bursts.length - 1; i >= 0; i--) {
@@ -2884,6 +3947,12 @@
         pointerDownPos = pt;
         pointerMoved = false;
         const world = screenToWorld(pt.x, pt.y);
+        const enemyHit = findEnemyAt(world.x, world.y);
+        if (enemyHit) {
+          draggingNode = null;
+          panning = false;
+          return;
+        }
         const hit = findNodeAt(world.x, world.y);
 
         if (hit && state.viewMode === 'mindmap' && !linkMode && canEdit()) {
@@ -2931,7 +4000,13 @@
         if (draggingNode && pointerMoved) saveState();
         if (!pointerMoved && activePointers.size === 0) {
           const world = screenToWorld(pt.x, pt.y);
-          handleCanvasTap(findNodeAt(world.x, world.y));
+          const enemyHit = findEnemyAt(world.x, world.y);
+          if (enemyHit) {
+            playTone('alarm');
+            openDefenseBattleModal(enemyHit.id);
+          } else {
+            handleCanvasTap(findNodeAt(world.x, world.y));
+          }
         }
         if (activePointers.size === 0) {
           draggingNode = null;
@@ -2995,6 +4070,20 @@
         if (!node || node.kind !== 'task') return;
         const prev = node.progress || 0;
         node.progress = newProgress;
+
+        // Auto-refresh Hunter Defense practice tracker when practicing Piano / Violin / Homework
+        ensureDefenseShape(state);
+        if (newProgress >= 50) {
+          if (nodeId === 't-piano' && !state.defense.invasions.some(i => i.category === 'piano')) {
+            markPracticeToday('piano', true);
+          } else if ((nodeId === 't-vsolo' || nodeId === 't-vorch') && !state.defense.invasions.some(i => i.category === 'violin')) {
+            markPracticeToday('violin', true);
+          }
+        }
+        if (nodeId === 't-hand' && newProgress >= 100 && !state.defense.invasions.some(i => i.category === 'homework')) {
+          markPracticeToday('homework', true);
+        }
+
         saveState();
 
         const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
@@ -3004,8 +4093,8 @@
         if (newProgress >= 100 && prev < 100) {
           playTone('capture');
           spawnBurst(p.x, p.y, meta.color, 26);
-          spawnFloatingText(p.x, p.y, `+${node.xp || 25} 分收服！`, '#facc15');
-          showToast(`🔴 收服「${node.title}」！+${node.xp || 25} 分`);
+          spawnFloatingText(p.x, p.y, `+${node.xp || 25} 念力！`, '#facc15');
+          showToast(`⭐ 完成「${node.title}」！+${node.xp || 25} 念力`);
         } else if (newProgress > prev) {
           playTone('step');
           spawnBurst(p.x, p.y, meta.color, 10);
@@ -3046,6 +4135,26 @@
           const el = document.getElementById(id);
           if (el) el.disabled = !editable;
         });
+
+        // Show Hunter Defense Alert inside Inspector if this planet is under attack!
+        const defAlert = document.getElementById('inspDefenseAlert');
+        const nodeInv = getInvasionForNode(node.id);
+        if (defAlert) {
+          if (nodeInv) {
+            const dNum = Math.max(1, diffDaysISO(nodeInv.startedDate, getTodayISO()) + 1);
+            const curPen = getInvasionDailyPenalty(dNum);
+            const nextPen = getInvasionDailyPenalty(dNum + 1);
+            defAlert.style.display = 'flex';
+            defAlert.innerHTML = `
+              <div style="font-size:13px; font-weight:900; color:#fecaca;">🕷️ ${nodeInv.enemyEmoji} ${nodeInv.enemyName} 正在襲擊此星系！</div>
+              <div style="font-size:12px; color:#fde047; font-weight:700;">入侵第 ${dNum} 天（已扣 -${curPen} 戒尼・明日將扣 -${nextPen} 戒尼）</div>
+              <button type="button" class="primary-btn" data-insp-defend="${nodeInv.id}" style="background:#ef4444; color:#ffffff; min-height:36px;">⚔️ 立即迎戰・完成試煉擊退強敵！</button>
+            `;
+          } else {
+            defAlert.style.display = 'none';
+            defAlert.innerHTML = '';
+          }
+        }
 
         const isTask = node.kind === 'task';
         const isCore = node.kind === 'core';
@@ -3296,9 +4405,10 @@
                 <h2 style="margin:0; font-size:18px; font-weight:800;">📓 ${cb.dateLabel} 自修＆評量防漏三連擊</h2>
                 <div style="font-size:13px; color:#86efac; font-weight:600; margin-top:3px;">${cb.focus}</div>
               </div>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <input id="quickCbInput" class="text-input" style="width:210px; padding:7px 10px; font-size:13px;" placeholder="臨時加一項今日聯絡簿/評量..." />
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <input id="quickCbInput" class="text-input" style="width:195px; padding:7px 10px; font-size:13px;" placeholder="臨時加一項今日聯絡簿/評量..." />
                 <button id="btnAddCbItem" class="primary-btn" style="min-height:36px;">＋ 新增</button>
+                <button id="btnSummonHwEnemy" class="danger-btn" style="min-height:36px; font-size:12.5px;" title="如果今天有作業或自修評量缺交，點此立刻召喚幻影旅團襲擊學業星系！">🕷️ 作業缺交・召喚敵人</button>
               </div>
             </div>
             <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">
@@ -3589,6 +4699,7 @@
 
       function updateHintBanner() {
         if (linkMode) {
+          hintBanner.classList.remove('danger-mode');
           hintBanner.classList.add('link-mode');
           hintBanner.innerHTML = linkSourceId
             ? `<span>🔗 已選起點！請點選「第二個星球」建立神經突觸</span>`
@@ -3596,11 +4707,22 @@
           return;
         }
         hintBanner.classList.remove('link-mode');
+        ensureDefenseShape(state);
+        if (state.defense.invasions.length > 0) {
+          const inv = state.defense.invasions[0];
+          const today = getTodayISO();
+          const dNum = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+          const curPen = getInvasionDailyPenalty(dNum);
+          hintBanner.classList.add('danger-mode');
+          hintBanner.innerHTML = `<span>🕷️ 強敵入侵警報！${inv.enemyEmoji} ${inv.enemyName} 正在襲擊【${inv.planetLabel}】（第 ${dNum} 天已扣 -${curPen} 戒尼）→ <strong>點星圖上的強敵或點此立即迎戰！</strong></span>`;
+          return;
+        }
+        hintBanner.classList.remove('danger-mode');
         const sched = WEEKLY_SCHEDULE[state.selectedDay] || WEEKLY_SCHEDULE['1'];
         const tagLine = sched.tags.join(' ・ ');
         hintBanner.innerHTML = state.viewMode === 'neural'
           ? `<span>🧠 ${sched.label}行程【${tagLine}】｜強化系學業權重 ×2.5，清完自修＆評量最快解鎖手機與 Switch！</span>`
-          : `<span>⭐ ${sched.label}行程【${tagLine}】｜藍光「★今日」星球為本日重點・點兩下快速發動念力！</span>`;
+          : `<span>⭐ ${sched.label}行程【${tagLine}】｜藍光「★今日週課」星球為本日重點・點兩下快速發動念力！</span>`;
       }
 
       function toggleLinkMode(forceVal, presetSourceId = null) {
@@ -3613,35 +4735,40 @@
         updateHintBanner();
       }
 
-      // Settlement Logic
+      // Settlement Logic (Daily tasks reset for tomorrow; Weekly courses persist all week; XP accumulates permanently!)
       function settleToday() {
         if (!requireEdit()) return;
+        ensureProgressionShape(state);
         const stats = getOverallStats();
         const dayKey = state.selectedDay;
         const already = state.settledDays[dayKey] || 0;
         const delta = stats.earnedScore - already;
 
         if (delta <= 0 && already > 0) {
-          showToast('今天的念力已經存入戒尼金庫囉！準備好明天再出發！');
+          showToast('今天的念力已經存入戒尼金庫與經驗值囉！準備好明天再出發！');
         } else {
-          const gained = Math.max(0, delta);
-          state.walletPoints += gained;
+          const gainedXp = Math.max(0, delta);
+          const bonusPct = getLevelCoinBonusPct(state.progression.level);
+          const gainedCoins = Math.round(gainedXp * (1 + bonusPct / 100));
+          state.walletPoints += gainedCoins;
+          state.progression.totalXp += gainedXp;
           state.settledDays[dayKey] = stats.earnedScore;
           if (stats.weightedPct >= 75) state.streakDays = (state.streakDays || 1) + 1;
           playTone('evolve');
-          showToast(`💰 結算完成！+${gained} 戒尼入帳（目前 ${state.walletPoints} 戒尼）`);
+          showToast(`💰 結算完成！+${gainedCoins} 戒尼${bonusPct > 0 ? ` (含 Lv.${state.progression.level} +${bonusPct}% 加成)` : ''} ＋ +${gainedXp} 升級 XP！`);
         }
 
-        // Advance to next weekday and reset daily progress for tomorrow
+        // Advance to next weekday: ONLY reset daily tasks (weekly courses stay lit all week!)
         const nextMap = { '1': '2', '2': '3', '3': '4', '4': '5', '5': '6', '6': '0', '0': '1' };
         state.selectedDay = nextMap[dayKey] || '1';
-        state.nodes.forEach(n => { if (n.kind === 'task') n.progress = 0; });
+        state.nodes.forEach(n => {
+          if (n.kind === 'task' && !isWeeklyCourseNode(n)) n.progress = 0;
+        });
         (state.milestones.dailyChores || []).forEach(c => { c.done = false; });
         (state.milestones.dailyNutrition || []).forEach(n => { n.done = false; });
         syncContactBookToSchoolNodes();
-        lastEvoStage = 0;
         saveState();
-        updateHUD(false);
+        updateHUD(true);
         updateHintBanner();
         if (state.viewMode === 'planner') renderPlannerView();
         if (state.viewMode === 'rewards') renderRewardsView();
@@ -4254,6 +5381,10 @@
           if (item) {
             item[field] = !item[field];
             syncContactBookToSchoolNodes();
+            const allPacked = dayData.items.length > 0 && dayData.items.every(i => i.packed);
+            if (allPacked && !state.defense.invasions.some(i => i.category === 'homework')) {
+              markPracticeToday('homework', true);
+            }
             saveState();
             updateHUD(true);
             renderPlannerView();
@@ -4275,6 +5406,17 @@
             playTone(u.level === 2 ? 'capture' : 'step');
             if (u.level === 2) showToast(`⭐ 期末考單元「${u.name.slice(0, 12)}…」自修評量滿分把握！`);
           }
+          return;
+        }
+
+        if (e.target.id === 'btnSummonHwEnemy') {
+          const dayData = state.contactBook[state.selectedDay];
+          const missingItems = (dayData?.items || []).filter(i => !i.packed).map(i => i.title);
+          const reason = missingItems.length > 0
+            ? `今日作業／自修評量缺交（${missingItems.slice(0, 2).join('、')}${missingItems.length > 2 ? ' 等' : ''}），幻影旅團襲擊學業主線！`
+            : '今日學校作業／自修評量尚未繳交，幻影旅團襲擊強化系學業主線！';
+          spawnManualInvasion('homework', reason);
+          setViewMode('mindmap');
           return;
         }
 
@@ -4527,15 +5669,20 @@
       document.getElementById('btnSettleDay').addEventListener('click', settleToday);
 
       document.getElementById('btnResetWeek').addEventListener('click', () => {
+        if (!requireEdit()) return;
         state.weeklyScores = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 };
         state.settledDays = {};
         state.milestones.trackRunsThisWeek = 0;
         state.milestones.pomodorosThisWeek = 0;
+        state.nodes.forEach(n => {
+          if (n.kind === 'task' && isWeeklyCourseNode(n)) n.progress = 0;
+        });
         saveState();
         updateHUD(false);
         if (state.viewMode === 'rewards') renderRewardsView();
+        if (state.viewMode === 'list') renderListView();
         closeModal('settingsModal');
-        showToast('🗓️ 全新一週戰績表已啟動！（戒尼餘額完整保留）');
+        showToast('🗓️ 全新一週戰績表與每週課程已重置！（獵人等級、經驗值與戒尼餘額完整保留）');
       });
 
       document.getElementById('btnExportJson').addEventListener('click', async () => {
@@ -4555,7 +5702,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `zichen-poke-cosmos-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `ziting-hunter-cosmos-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         showToast('💾 已下載 JSON 備份檔');
@@ -4604,11 +5751,116 @@
         showToast('♻️ 已還原為梓庭專屬初始獵人星圖並同步至雲端！');
       });
 
+      // Hunter x Hunter Defense System Event Listeners
+      document.getElementById('btnDefenseRadar').addEventListener('click', openDefenseRadarModal);
+      hintBanner.addEventListener('click', () => {
+        ensureDefenseShape(state);
+        if (!linkMode && state.defense.invasions.length > 0) {
+          openDefenseBattleModal(state.defense.invasions[0].id);
+        }
+      });
+      document.getElementById('inspDefenseAlert').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-insp-defend]');
+        if (btn) openDefenseBattleModal(btn.dataset.inspDefend);
+      });
+      document.getElementById('defenseRadarModal').addEventListener('click', (e) => {
+        const battleBtn = e.target.closest('[data-open-battle]');
+        if (battleBtn) {
+          closeModal('defenseRadarModal');
+          openDefenseBattleModal(battleBtn.dataset.openBattle);
+          return;
+        }
+        const markBtn = e.target.closest('[data-mark-practice]');
+        if (markBtn) {
+          if (!requireEdit()) return;
+          markPracticeToday(markBtn.dataset.markPractice, false);
+          return;
+        }
+        const summonBtn = e.target.closest('[data-summon-enemy]');
+        if (summonBtn) {
+          spawnManualInvasion(summonBtn.dataset.summonEnemy);
+          closeModal('defenseRadarModal');
+          if (state.viewMode !== 'mindmap' && state.viewMode !== 'neural') setViewMode('mindmap');
+        }
+      });
+
+      document.getElementById('btnRerollDefenseChallenge').addEventListener('click', rerollDefenseChallenge);
+      document.getElementById('btnRerollDefenseQuiz').addEventListener('click', rerollDefenseQuiz);
+      document.getElementById('btnDefeatEnemy').addEventListener('click', defeatActiveEnemy);
+
+      document.getElementById('defenseQuizOptions').addEventListener('click', (e) => {
+        const optBtn = e.target.closest('[data-quiz-opt]');
+        if (!optBtn) return;
+        const inv = state.defense.invasions.find(i => i.id === activeBattleInvasionId);
+        if (!inv) return;
+        const quiz = HOMEWORK_QUIZ_POOL.find(q => q.id === inv.quizId);
+        if (!quiz) return;
+        const picked = Number(optBtn.dataset.quizOpt);
+        const fb = document.getElementById('defenseQuizFeedback');
+
+        document.querySelectorAll('#defenseQuizOptions .defense-quiz-opt').forEach(b => {
+          b.classList.remove('correct', 'wrong');
+        });
+        if (picked === quiz.answerIdx) {
+          battleQuizSolved = true;
+          optBtn.classList.add('correct');
+          fb.style.display = 'block';
+          fb.style.background = 'rgba(34,197,94,0.16)';
+          fb.style.color = '#86efac';
+          fb.textContent = `🎉 答對了！${quiz.explain}（現在勾選下方確認補繳作業＆評量，即可發動必殺技擊退強敵！）`;
+          playTone('capture');
+        } else {
+          optBtn.classList.add('wrong');
+          fb.style.display = 'block';
+          fb.style.background = 'rgba(239,68,68,0.18)';
+          fb.style.color = '#fca5a5';
+          fb.textContent = '❌ 還差一點點！再仔細想一下或點下方複習連結，重新選一個答案！';
+          playTone('alarm');
+        }
+      });
+
+      document.getElementById('btnDefenseTimerToggle').addEventListener('click', () => {
+        const btn = document.getElementById('btnDefenseTimerToggle');
+        if (defenseTimerHandle) {
+          stopDefenseTimer();
+          return;
+        }
+        if (defenseTimerSec <= 0) defenseTimerSec = 600;
+        btn.textContent = '⏸️ 暫停計時';
+        playTone('step');
+        defenseTimerHandle = setInterval(() => {
+          defenseTimerSec = Math.max(0, defenseTimerSec - 1);
+          updateDefenseTimerDisplay();
+          if (defenseTimerSec <= 0) {
+            stopDefenseTimer();
+            const chk = document.getElementById('defenseConfirmCheck');
+            if (chk) chk.checked = true;
+            playTone('victory');
+            showToast('🎉 10 分鐘念力特訓計時完成！快按「發動念能力必殺技・擊退強敵」！');
+          }
+        }, 1000);
+      });
+
+      document.getElementById('btnDefenseTimerReset').addEventListener('click', () => {
+        stopDefenseTimer();
+        defenseTimerSec = 600;
+        updateDefenseTimerDisplay();
+        playTone('click');
+      });
+
       document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        btn.addEventListener('click', () => {
+          if (btn.dataset.close === 'defenseBattleModal') stopDefenseTimer();
+          closeModal(btn.dataset.close);
+        });
       });
       document.querySelectorAll('.modal-backdrop').forEach(bg => {
-        bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+        bg.addEventListener('click', (e) => {
+          if (e.target === bg) {
+            if (bg.id === 'defenseBattleModal') stopDefenseTimer();
+            bg.classList.remove('open');
+          }
+        });
       });
 
       window.addEventListener('resize', resizeCanvas);
