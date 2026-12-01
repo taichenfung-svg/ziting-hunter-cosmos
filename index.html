@@ -1183,23 +1183,25 @@
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h2 style="margin:0; font-size:18px; font-weight:800;">⚙️ 每日結算、每週重整與 iPad 同步</h2>
+        <h2 style="margin:0; font-size:18px; font-weight:800;">⚙️ 整週結算、每週重整與雲端即時存檔</h2>
         <button class="secondary-btn" data-close="settingsModal" style="min-height:32px; padding:4px 10px;">✕</button>
       </div>
 
       <div style="padding:12px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); display:flex; flex-direction:column; gap:8px;">
-        <div style="font-size:14px; font-weight:800; color:#4ade80;">🌙 睡前結算今天的念力 → 存入戒尼換零用錢＆願望！</div>
+        <div style="font-size:14px; font-weight:800; color:#4ade80;">🏆 整星期總結算（每日任務 週一～日 ＋ 週任務 → 戒尼＆XP）</div>
         <div id="settlePreviewText" style="font-size:12.5px; color:var(--foreground, #e2e8f0); line-height:1.5;"></div>
-        <button id="btnSettleDay" class="primary-btn">💰 結算今日戒尼入帳（保留今日紀錄）</button>
+        <button id="btnSettleDay" class="primary-btn">🏆 整週結算入帳（保留所有紀錄）</button>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <span class="field-label" style="margin:0;">📅 每週結算（週日晚上兌換完零用錢或獎勵後按）</span>
-        <button id="btnResetWeek" class="secondary-btn">🗓️ 開啟全新一週戰績表（保留戒尼餘額）</button>
+        <span class="field-label" style="margin:0;">📅 開啟全新一週（週日整週結算完成後按，自動封存上週紀錄）</span>
+        <button id="btnResetWeek" class="secondary-btn">🗓️ 開啟全新一週（重置每日＆週任務，保留等級與戒尼）</button>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <span class="field-label" style="margin:0;">📱 備份 / 電腦與 iPad 同步</span>
+        <span class="field-label" style="margin:0;">☁️ 即時雲端資料庫存檔 / 本機備份</span>
+        <div id="cloudLastSavedText" style="font-size:12px; color:#86efac; line-height:1.45;">☁️ 每次勾選任務皆會自動即時存檔同步到雲端資料庫！</div>
+        <button id="btnCloudBackupNow" class="primary-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb); color:#ffffff;">☁️ 立即存檔並同步到資料庫</button>
         <div style="display:flex; gap:8px;">
           <button id="btnExportJson" class="secondary-btn" style="flex:1;">📤 複製備份碼</button>
           <button id="btnDownloadJson" class="secondary-btn" style="flex:1;">💾 下載 JSON</button>
@@ -1223,6 +1225,13 @@
       <div>
         <label class="field-label" for="newTaskTitle">任務名稱</label>
         <input id="newTaskTitle" class="text-input" type="text" maxlength="30" placeholder="例如：寫完數學U6評量、練小提琴首席獨奏" />
+      </div>
+      <div>
+        <label class="field-label" for="newTaskCadence">任務類型（每日任務 vs 週任務）</label>
+        <select id="newTaskCadence" class="select-input">
+          <option value="daily" selected>📅 每日任務（週一～週日每天各自獨立計次並保留紀錄）</option>
+          <option value="weekly">🗓️ 週任務（每週課程／補習，整週累計計一次）</option>
+        </select>
       </div>
       <div>
         <label class="field-label" for="newTaskParent">掛在哪一個星系？</label>
@@ -2128,7 +2137,105 @@
       }
 
       function isWeeklyCourseNode(node) {
-        return Boolean(node && node.kind === 'task' && Array.isArray(node.scheduleDays) && node.scheduleDays.length > 0);
+        if (!node || node.kind !== 'task') return false;
+        if (node.cadence === 'weekly') return true;
+        if (node.cadence === 'daily') return false;
+        return Array.isArray(node.scheduleDays) && node.scheduleDays.length > 0;
+      }
+
+      // === Per-Day Daily Task Records (Mon-Sun independent!) vs Weekly Course Tasks ===
+      function createEmptyDailyRecords() {
+        const out = {};
+        ['0', '1', '2', '3', '4', '5', '6'].forEach(k => {
+          out[k] = { nodes: {}, chores: {}, nutrition: {} };
+        });
+        return out;
+      }
+
+      function ensureDailyRecordsShape(targetState) {
+        if (!targetState) return;
+        const needInitialSeed = !targetState.dailyRecords || typeof targetState.dailyRecords !== 'object';
+        if (needInitialSeed) {
+          targetState.dailyRecords = createEmptyDailyRecords();
+        }
+        ['0', '1', '2', '3', '4', '5', '6'].forEach(k => {
+          if (!targetState.dailyRecords[k] || typeof targetState.dailyRecords[k] !== 'object') {
+            targetState.dailyRecords[k] = { nodes: {}, chores: {}, nutrition: {} };
+          }
+          if (!targetState.dailyRecords[k].nodes || typeof targetState.dailyRecords[k].nodes !== 'object') targetState.dailyRecords[k].nodes = {};
+          if (!targetState.dailyRecords[k].chores || typeof targetState.dailyRecords[k].chores !== 'object') targetState.dailyRecords[k].chores = {};
+          if (!targetState.dailyRecords[k].nutrition || typeof targetState.dailyRecords[k].nutrition !== 'object') targetState.dailyRecords[k].nutrition = {};
+        });
+        if (needInitialSeed && Array.isArray(targetState.nodes)) {
+          const dk = targetState.selectedDay || String(new Date().getDay());
+          const rec = targetState.dailyRecords[dk];
+          targetState.nodes.forEach(n => {
+            if (n.kind === 'task' && !isWeeklyCourseNode(n)) rec.nodes[n.id] = n.progress || 0;
+          });
+          (targetState.milestones?.dailyChores || []).forEach(c => { rec.chores[c.id] = Boolean(c.done); });
+          (targetState.milestones?.dailyNutrition || []).forEach(nu => { rec.nutrition[nu.id] = Boolean(nu.done); });
+        }
+        if (typeof targetState.weeklySettledScore !== 'number' || isNaN(targetState.weeklySettledScore)) {
+          const legacySum = Object.values(targetState.settledDays || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+          targetState.weeklySettledScore = legacySum;
+        }
+        if (!Array.isArray(targetState.weeklyHistory)) targetState.weeklyHistory = [];
+      }
+
+      function snapshotCurrentDayToRecord(dayKey = state.selectedDay) {
+        if (!state || !Array.isArray(state.nodes)) return;
+        ensureDailyRecordsShape(state);
+        const dk = dayKey || String(new Date().getDay());
+        const rec = state.dailyRecords[dk];
+        if (!rec) return;
+        state.nodes.forEach(n => {
+          if (n.kind === 'task' && !isWeeklyCourseNode(n)) {
+            rec.nodes[n.id] = n.progress || 0;
+          }
+        });
+        (state.milestones?.dailyChores || []).forEach(c => { rec.chores[c.id] = Boolean(c.done); });
+        (state.milestones?.dailyNutrition || []).forEach(nu => { rec.nutrition[nu.id] = Boolean(nu.done); });
+      }
+
+      function loadDayRecordIntoActiveView(dayKey) {
+        ensureDailyRecordsShape(state);
+        const dk = dayKey || String(new Date().getDay());
+        state.selectedDay = dk;
+        const rec = state.dailyRecords[dk];
+        state.nodes.forEach(n => {
+          if (n.kind === 'task' && !isWeeklyCourseNode(n)) {
+            n.progress = Number(rec.nodes[n.id] || 0);
+          }
+        });
+        (state.milestones?.dailyChores || []).forEach(c => { c.done = Boolean(rec.chores[c.id]); });
+        (state.milestones?.dailyNutrition || []).forEach(nu => { nu.done = Boolean(rec.nutrition[nu.id]); });
+
+        const cb = state.contactBook && state.contactBook[dk];
+        if (cb && Array.isArray(cb.items) && cb.items.length > 0) {
+          const total = cb.items.length;
+          const bPct = Math.round((cb.items.filter(i => i.brought).length / total) * 100);
+          const dPct = Math.round((cb.items.filter(i => i.done).length / total) * 100);
+          const pPct = Math.round((cb.items.filter(i => i.packed).length / total) * 100);
+          const nBring = state.nodes.find(n => n.id === 't-bring');
+          const nDo    = state.nodes.find(n => n.id === 't-do');
+          const nHand  = state.nodes.find(n => n.id === 't-hand');
+          if (nBring && bPct > 0) nBring.progress = Math.max(nBring.progress || 0, bPct);
+          if (nDo    && dPct > 0) nDo.progress    = Math.max(nDo.progress || 0, dPct);
+          if (nHand  && pPct > 0) nHand.progress  = Math.max(nHand.progress || 0, pPct);
+        }
+      }
+
+      function switchToDay(newDayKey) {
+        if (!newDayKey) return;
+        snapshotCurrentDayToRecord(state.selectedDay);
+        loadDayRecordIntoActiveView(newDayKey);
+        saveState(false);
+        updateHUD(false);
+        updateHintBanner();
+        if (selectedNodeId) renderInspector();
+        if (state.viewMode === 'planner') renderPlannerView();
+        if (state.viewMode === 'rewards') renderRewardsView();
+        if (state.viewMode === 'list') renderListView();
       }
 
       function getRankTitleForLevel(level) {
@@ -2152,6 +2259,9 @@
           activeDate: getTodayISO(),
           settledDate: '',
           walletPoints: 150,
+          dailyRecords: createEmptyDailyRecords(),
+          weeklySettledScore: 0,
+          weeklyHistory: [],
           weeklyScores: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 },
           settledDays: {},
           nodes: createDefaultNodes(),
@@ -2192,6 +2302,7 @@
             pomodorosThisWeek: 0,
             dailyChores: [
               { id: 'zch-coat',   label: '🧥 回家掛好外套', coins: 10, done: false },
+              { id: 'zch-brush',  label: '🦷 睡前認真刷牙', coins: 10, done: false },
               { id: 'zch-books',  label: '📚 看完的書＆桌面收拾歸位', coins: 15, done: false },
               { id: 'zch-dirty',  label: '👕 髒衣服拿去洗衣機', coins: 10, done: false },
               { id: 'zch-bath',   label: '🛁 準時洗澡不拖延', coins: 15, done: false },
@@ -2225,7 +2336,11 @@
       function migrateLegacyDefaults(targetState, baseState) {
         if (!targetState || !Array.isArray(targetState.nodes)) return;
         if (targetState.milestones) {
-          if (!Array.isArray(targetState.milestones.dailyChores)) targetState.milestones.dailyChores = baseState.milestones.dailyChores;
+          if (!Array.isArray(targetState.milestones.dailyChores)) {
+            targetState.milestones.dailyChores = baseState.milestones.dailyChores;
+          } else if (!targetState.milestones.dailyChores.some(c => c.id === 'zch-brush')) {
+            targetState.milestones.dailyChores.splice(1, 0, { id: 'zch-brush', label: '🦷 睡前認真刷牙', coins: 10, done: false });
+          }
           if (!Array.isArray(targetState.milestones.dailyNutrition)) targetState.milestones.dailyNutrition = baseState.milestones.dailyNutrition;
           if (!Array.isArray(targetState.milestones.giftedChecks)) targetState.milestones.giftedChecks = baseState.milestones.giftedChecks;
           if (!Array.isArray(targetState.milestones.trackMedals)) targetState.milestones.trackMedals = baseState.milestones.trackMedals;
@@ -2243,6 +2358,7 @@
         }
         ensureDefenseShape(targetState);
         ensureProgressionShape(targetState);
+        ensureDailyRecordsShape(targetState);
       }
 
       function loadState() {
@@ -2382,11 +2498,13 @@
 
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
-        'activeDate', 'settledDate', 'weeklyScores', 'settledDays', 'nodes', 'synapses',
+        'activeDate', 'settledDate', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
+        'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
       ];
 
       function buildCloudPayload() {
+        snapshotCurrentDayToRecord(state.selectedDay);
         const payload = { _lastWriter: deviceClientId, _clientTs: Date.now() };
         SHARED_STATE_KEYS.forEach(k => { payload[k] = state[k]; });
         return payload;
@@ -2395,11 +2513,14 @@
       function updateSyncUI() {
         const btn = document.getElementById('btnSyncStatus');
         if (!btn) return;
+        const shortTime = lastCloudUpdatedAt
+          ? new Date(lastCloudUpdatedAt).toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' })
+          : '';
         const map = {
           connecting:       { text: '☁️ 連線中...',     border: 'rgba(148,163,184,0.35)', bg: 'rgba(30,41,59,0.55)',   color: '#cbd5e1' },
-          syncing:          { text: '☁️ 同步中...',     border: '#f59e0b',                bg: 'rgba(245,158,11,0.18)', color: '#fde047' },
+          syncing:          { text: '☁️ 存檔同步中...', border: '#f59e0b',                bg: 'rgba(245,158,11,0.18)', color: '#fde047' },
           synced:           canEdit()
-            ? { text: '☁️ 雲端即時同步', border: '#22c55e', bg: 'rgba(34,197,94,0.18)',  color: '#4ade80' }
+            ? { text: shortTime ? `☁️ 已存檔 ${shortTime}` : '☁️ 雲端即時同步', border: '#22c55e', bg: 'rgba(34,197,94,0.18)',  color: '#4ade80' }
             : { text: '☁️ 雲端同步(唯讀)', border: '#38bdf8', bg: 'rgba(56,189,248,0.16)', color: '#7dd3fc' },
           permission_error: { text: '⚠️ 雲端權限待開通', border: '#ef4444',                bg: 'rgba(239,68,68,0.2)',   color: '#fca5a5' },
           offline:          { text: '☁️ 離線(本機暫存)', border: '#f59e0b',                bg: 'rgba(245,158,11,0.16)', color: '#fdba74' },
@@ -2410,6 +2531,10 @@
         btn.style.borderColor = cfg.border;
         btn.style.backgroundColor = cfg.bg;
         btn.style.color = cfg.color;
+        const savedTxt = document.getElementById('cloudLastSavedText');
+        if (savedTxt && lastCloudUpdatedAt) {
+          savedTxt.textContent = `☁️ 最後同步至資料庫時間：${new Date(lastCloudUpdatedAt).toLocaleString('zh-TW', { hour12: false })}（每次勾選皆自動即時存檔）`;
+        }
       }
 
       function applyRemoteState(remoteData, updatedBy = '', updatedAt = null, showNotice = false) {
@@ -2424,10 +2549,11 @@
           });
           state.milestones = Object.assign(base.milestones, state.milestones || {});
           migrateLegacyDefaults(state, base);
-          syncContactBookToSchoolNodes();
+          loadDayRecordIntoActiveView(state.selectedDay);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           if (updatedAt) lastCloudUpdatedAt = updatedAt;
 
+          updateSyncUI();
           updateHUD(false);
           updateHintBanner();
           if (selectedNodeId) renderInspector();
@@ -2457,8 +2583,11 @@
         }
       }
 
-      async function pushCloudStateNow() {
-        if (!sbClient || !canEdit() || isApplyingRemote) return;
+      async function pushCloudStateNow(userTriggered = false) {
+        if (!sbClient || !canEdit() || isApplyingRemote) {
+          if (userTriggered && !canEdit()) showToast('🔒 請先登入家族帳號才能即時存檔到雲端資料庫！');
+          return;
+        }
         cloudSyncState = 'syncing';
         updateSyncUI();
         try {
@@ -2481,15 +2610,21 @@
             } else {
               cloudSyncState = 'offline';
               updateSyncUI();
+              if (userTriggered) showToast('⚠️ 雲端存檔失敗，請稍後再試（已暫存於本機）');
             }
             return;
           }
           lastCloudUpdatedAt = data?.updated_at || new Date().toISOString();
           cloudSyncState = 'synced';
           updateSyncUI();
+          if (userTriggered) {
+            playTone('capture');
+            showToast('☁️ 已即時備份存檔並同步到雲端資料庫！');
+          }
         } catch (e) {
           cloudSyncState = 'offline';
           updateSyncUI();
+          if (userTriggered) showToast('⚠️ 網路連線異常，已暫存於本機');
         }
       }
 
@@ -2498,14 +2633,14 @@
         clearTimeout(cloudPushTimer);
         if (immediate) {
           cloudPushTimer = null;
-          pushCloudStateNow();
+          pushCloudStateNow(false);
         } else {
           cloudSyncState = 'syncing';
           updateSyncUI();
           cloudPushTimer = setTimeout(() => {
             cloudPushTimer = null;
-            pushCloudStateNow();
-          }, 450);
+            pushCloudStateNow(false);
+          }, 250);
         }
       }
 
@@ -2640,6 +2775,7 @@
       }
 
       function saveState(syncToCloud = true) {
+        snapshotCurrentDayToRecord(state.selectedDay);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
@@ -2662,56 +2798,97 @@
         return wTotal === 0 ? 0 : Math.round(wSum / wTotal);
       }
 
-      // Weighted overall stats + Schoolwork Gate check + Weekly Cumulative XP Hunter Level System
+      // Compute DAILY tasks score independently for a specific weekday ('0'..'6')
+      function computeDayDailyScore(dayKey) {
+        ensureDailyRecordsShape(state);
+        const dailyTasks = getTaskNodes().filter(t => !isWeeklyCourseNode(t));
+        const isCurrent = dayKey === state.selectedDay;
+        const recNodes = (state.dailyRecords[dayKey] && state.dailyRecords[dayKey].nodes) || {};
+
+        let earned = 0;
+        let maxScore = 0;
+        let doneCount = 0;
+        let schoolSum = 0;
+        let schoolCount = 0;
+
+        dailyTasks.forEach(t => {
+          const p = isCurrent ? (t.progress || 0) : Number(recNodes[t.id] || 0);
+          const xp = Number(t.xp) || 25;
+          maxScore += xp;
+          earned += Math.round(xp * (p / 100));
+          if (p >= 100) doneCount++;
+          if (t.isSchoolCore || t.parentId === 'hub-school') {
+            schoolSum += p;
+            schoolCount++;
+          }
+        });
+
+        const schoolAvg = schoolCount === 0 ? 100 : Math.round(schoolSum / schoolCount);
+        const switchUnlocked = schoolAvg >= 80;
+        const bonus = switchUnlocked ? 50 : 0;
+        return {
+          dailyScore: earned + bonus,
+          baseEarned: earned,
+          maxScore: maxScore + 50,
+          schoolAvg,
+          switchUnlocked,
+          bonus,
+          doneCount,
+          totalCount: dailyTasks.length
+        };
+      }
+
+      // Compute WEEKLY tasks score once across the whole week (Piano, English, Violin, Swim, Track, Saturday Cram School)
+      function computeWeeklyTasksScore() {
+        const weeklyTasks = getTaskNodes().filter(t => isWeeklyCourseNode(t));
+        let earned = 0;
+        let maxScore = 0;
+        let doneCount = 0;
+        weeklyTasks.forEach(t => {
+          const p = t.progress || 0;
+          const xp = Number(t.xp) || 30;
+          maxScore += xp;
+          earned += Math.round(xp * (p / 100));
+          if (p >= 100) doneCount++;
+        });
+        return { earned, maxScore, doneCount, totalCount: weeklyTasks.length };
+      }
+
+      // Weighted overall stats + Daily(Mon-Sun) + Weekly Courses Whole-Week Cumulative XP Hunter Level System
       function getOverallStats() {
         ensureProgressionShape(state);
+        ensureDailyRecordsShape(state);
         const tasks = getTaskNodes();
         const dayKey = state.selectedDay;
-        let earnedScore = 0;
-        let maxScore = 0;
         let weightedProgSum = 0;
         let weightTotal = 0;
         let doneCount = 0;
-        let weeklyCourseDone = 0;
-        let weeklyCourseTotal = 0;
 
-        // School core 3-step anti-forget chain check
-        const schoolCore = tasks.filter(t => t.isSchoolCore || t.parentId === 'hub-school');
-        const schoolAvg = schoolCore.length === 0
-          ? 100
-          : Math.round(schoolCore.reduce((a, t) => a + (t.progress || 0), 0) / schoolCore.length);
-        const switchUnlocked = schoolAvg >= 80;
+        const todayDaily = computeDayDailyScore(dayKey);
+        const weeklyStats = computeWeeklyTasksScore();
 
         tasks.forEach(t => {
-          const xp = Number(t.xp) || 25;
           const w = Number(t.weight) || 1;
           const p = t.progress || 0;
           const isWeekly = isWeeklyCourseNode(t);
-          const isScheduledToday = isWeekly && t.scheduleDays.includes(dayKey);
-
-          if (isWeekly) {
-            weeklyCourseTotal++;
-            if (p >= 100) weeklyCourseDone++;
-          }
+          const isScheduledToday = isWeekly && Array.isArray(t.scheduleDays) && t.scheduleDays.includes(dayKey);
 
           if (!isWeekly || isScheduledToday) {
-            maxScore += xp;
-            earnedScore += Math.round(xp * (p / 100));
             weightedProgSum += p * w;
             weightTotal += w;
           }
           if (p >= 100) doneCount++;
         });
 
-        // Bonus +50 when school gate unlocked!
-        const bonus = switchUnlocked ? 50 : 0;
-        const totalEarned = earnedScore + bonus;
         const weightedPct = weightTotal === 0 ? 0 : Math.round(weightedProgSum / weightTotal);
+        const allDays = ['1', '2', '3', '4', '5', '6', '0'];
+        const dailyWeekTotal = allDays.reduce((sum, dk) => sum + computeDayDailyScore(dk).dailyScore, 0);
+        const weekGrandTotal = dailyWeekTotal + weeklyStats.earned;
+        const settledWeek = state.weeklySettledScore || 0;
+        const unsettledWeekDelta = Math.max(0, weekGrandTotal - settledWeek);
 
         // Weekly + Permanent Cumulative XP Level Calculation (100% = 1500 XP -> Lv.1 -> Lv.2 -> ...)
-        const settledToday = state.settledDays[dayKey] || 0;
-        const liveTodayDelta = Math.max(0, totalEarned - settledToday);
-        const effectiveTotalXp = (state.progression.totalXp || 0) + liveTodayDelta;
+        const effectiveTotalXp = (state.progression.totalXp || 0) + unsettledWeekDelta;
         const level = Math.floor(effectiveTotalXp / XP_PER_LEVEL) + 1;
         const xpInLevel = effectiveTotalXp % XP_PER_LEVEL;
         const coreLevelPct = Math.round((xpInLevel / XP_PER_LEVEL) * 100);
@@ -2728,12 +2905,12 @@
           total: tasks.length,
           done: doneCount,
           weightedPct,
-          earnedScore: totalEarned,
-          baseEarned: earnedScore,
-          maxScore: maxScore + 50,
-          schoolAvg,
-          switchUnlocked,
-          bonus,
+          earnedScore: todayDaily.dailyScore,
+          baseEarned: todayDaily.baseEarned,
+          maxScore: todayDaily.maxScore,
+          schoolAvg: todayDaily.schoolAvg,
+          switchUnlocked: todayDaily.switchUnlocked,
+          bonus: todayDaily.bonus,
           stageIdx,
           level,
           effectiveTotalXp,
@@ -2741,8 +2918,13 @@
           coreLevelPct,
           rankTitle,
           coinBonusPct,
-          weeklyCourseDone,
-          weeklyCourseTotal
+          dailyWeekTotal,
+          weeklyTasksEarned: weeklyStats.earned,
+          weeklyTasksMax: weeklyStats.maxScore,
+          weekGrandTotal,
+          unsettledWeekDelta,
+          weeklyCourseDone: weeklyStats.doneCount,
+          weeklyCourseTotal: weeklyStats.totalCount
         };
       }
 
@@ -2765,17 +2947,14 @@
 
       function updateHUD(checkEvolution = false) {
         ensureProgressionShape(state);
+        ensureDailyRecordsShape(state);
         const stats = getOverallStats();
         const partner = PARTNERS[state.partnerId] || PARTNERS.enhancer;
 
-        // Live sync today's score into weeklyScores preview (without overwriting already-settled past days)
-        const settledForSelected = state.settledDays[state.selectedDay] || 0;
-        const todayWeekday = String(new Date().getDay());
-        if (state.selectedDay === todayWeekday || !settledForSelected) {
-          state.weeklyScores[state.selectedDay] = settledForSelected
-            ? Math.max(settledForSelected, stats.earnedScore)
-            : stats.earnedScore;
-        }
+        // Live sync all 7 days' daily scores cleanly from independent dailyRecords
+        ['1', '2', '3', '4', '5', '6', '0'].forEach(dk => {
+          state.weeklyScores[dk] = computeDayDailyScore(dk).dailyScore;
+        });
 
         // Check permanent Hunter License Level-Up (100% Core XP -> Lv.1 -> Lv.2 -> ...)!
         if (checkEvolution && stats.level > state.progression.level && (!sbClient || canEdit())) {
@@ -4827,15 +5006,33 @@
           { k: '1', label: '週一' }, { k: '2', label: '週二' }, { k: '3', label: '週三' },
           { k: '4', label: '週四' }, { k: '5', label: '週五' }, { k: '6', label: '週六' }, { k: '0', label: '週日' }
         ];
-        const weekTotal = dayOrder.reduce((a, d) => a + (state.weeklyScores[d.k] || 0), 0);
+        const activeDayLabel = (dayOrder.find(d => d.k === state.selectedDay) || { label: '今日' }).label;
 
-        const weekBoxes = dayOrder.map(d => `
-          <div class="week-day-box ${state.selectedDay === d.k ? 'today' : ''}">
-            <span style="font-size:12px; font-weight:800; color:var(--muted-foreground, #94a3b8);">${d.label}</span>
-            <span style="font-size:16px; font-weight:900; color:${(state.weeklyScores[d.k] || 0) >= 250 ? '#4ade80' : '#facc15'};">${state.weeklyScores[d.k] || 0}</span>
-            <span style="font-size:11px; color:var(--muted-foreground, #94a3b8);">${state.settledDays[d.k] ? '已入帳' : '即時'}</span>
-          </div>
-        `).join('');
+        const weekBoxes = dayOrder.map(d => {
+          const ds = computeDayDailyScore(d.k);
+          const isCur = state.selectedDay === d.k;
+          return `
+            <button type="button" data-switch-day="${d.k}" class="week-day-box ${isCur ? 'today' : ''}" style="cursor:pointer; text-align:center; color:inherit; font-family:inherit;">
+              <span style="font-size:12px; font-weight:800; color:${isCur ? '#fde047' : 'var(--muted-foreground, #94a3b8)'};">${d.label}${isCur ? ' ★' : ''}</span>
+              <span style="font-size:16px; font-weight:900; color:${ds.dailyScore >= 200 ? '#4ade80' : (ds.dailyScore > 0 ? '#facc15' : '#64748b')};">${ds.dailyScore}</span>
+              <span style="font-size:10.5px; color:${ds.doneCount > 0 ? '#86efac' : 'var(--muted-foreground, #94a3b8)'};">✓ ${ds.doneCount}/${ds.totalCount}項</span>
+            </button>
+          `;
+        }).join('');
+
+        const weeklyTaskNodes = getTaskNodes().filter(n => isWeeklyCourseNode(n));
+        const weeklyTaskPills = weeklyTaskNodes.map(wt => {
+          const done = (wt.progress || 0) >= 100;
+          return `
+            <button type="button" data-toggle-weekly-task="${wt.id}" style="
+              display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border-radius:999px;
+              font-size:12px; font-weight:800; cursor:pointer;
+              border:1px solid ${done ? '#a855f7' : 'rgba(148,163,184,0.32)'};
+              background:${done ? 'rgba(168,85,247,0.24)' : 'rgba(15,23,42,0.55)'};
+              color:${done ? '#e9d5ff' : '#cbd5e1'};
+            ">${done ? '✓' : '○'} ${wt.title} <span style="color:#facc15;">+${wt.xp || 30}</span></button>
+          `;
+        }).join('');
 
         const skinButtons = Object.values(COSMOS_SKINS).map(sk => {
           const unlocked = stats.level >= sk.minLevel;
@@ -4906,27 +5103,38 @@
             `).join('');
 
         const best100 = Number(m.trackBestSec) || 13.8;
-        const todayIso = getTodayISO();
-        const dayAlready = state.settledDays[state.selectedDay] || 0;
-        const settleDelta = Math.max(0, stats.earnedScore - dayAlready);
-        const isTodaySettledDone = state.settledDate === todayIso && dayAlready > 0 && settleDelta === 0;
-        const isTodayPartialDelta = state.settledDate === todayIso && dayAlready > 0 && settleDelta > 0;
-        const settleBtnClass = isTodaySettledDone ? 'secondary-btn' : 'primary-btn';
-        const settleBtnText = isTodaySettledDone
-          ? '✅ 今日已結算（明日全新開始）'
-          : (isTodayPartialDelta ? `💰 補結算新增念力 (+${settleDelta}分)` : `💰 結算今日戒尼入帳${isDoubleToday ? ' (×2!)' : ''}`);
+        const weekSettledAlready = state.weeklySettledScore || 0;
+        const unsettledDelta = stats.unsettledWeekDelta;
+        const isWeekAllSettled = unsettledDelta === 0 && weekSettledAlready > 0;
+        const settleBtnClass = isWeekAllSettled ? 'secondary-btn' : 'primary-btn';
+        const settleBtnText = isWeekAllSettled
+          ? '✅ 本週目前全數已入帳'
+          : (unsettledDelta > 0
+              ? `🏆 整週結算入帳 (+${unsettledDelta}分${isDoubleToday ? ' ×2!' : ''})`
+              : `🏆 整週結算入帳${isDoubleToday ? ' (×2!)' : ''}`);
 
         container.innerHTML = `
           <!-- Weekly Scoreboard & Jenny Wallet -->
           <div class="section-card" style="background:linear-gradient(135deg, rgba(34,197,94,0.14), rgba(14,27,52,0.96)); border-color:rgba(34,197,94,0.36);">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
-                <h2 style="margin:0; font-size:18px; font-weight:800;">🏆 梓庭的獵人每週戰績＆戒尼金庫</h2>
-                <div style="font-size:13px; color:#cbd5e1; margin-top:3px;">本週累積念力：<strong style="color:#4ade80;">${weekTotal}</strong> ｜ 目前可用：<strong style="color:#facc15;">💰 ${state.walletPoints} 戒尼</strong>${isDoubleToday ? ' ｜ <strong style="color:#4ade80;">⚡ 今日結算 ×2 生效中！</strong>' : ''}${isTodaySettledDone ? ' ｜ <strong style="color:#86efac;">✅ 今日已結算（保留今日完成紀錄）</strong>' : ''}</div>
+                <h2 style="margin:0; font-size:18px; font-weight:800;">🏆 梓庭的獵人本週戰績（每日獨立紀錄 ＋ 週任務整週結算）</h2>
+                <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">
+                  📅 每日任務合計：<strong style="color:#86efac;">${stats.dailyWeekTotal} 分</strong> ＋ 🗓️ 週任務：<strong style="color:#d8b4fe;">${stats.weeklyTasksEarned} 分</strong> ＝ 🏆 本週總計：<strong style="color:#fde047;">${stats.weekGrandTotal} 分</strong> ｜ 可用：<strong style="color:#facc15;">💰 ${state.walletPoints} 戒尼</strong>
+                  ${isDoubleToday ? ' ｜ <strong style="color:#4ade80;">⚡ 雙倍卡 ×2 生效中！</strong>' : ''}
+                </div>
               </div>
-              <button id="btnQuickSettleFromRewards" class="${settleBtnClass}" style="${isTodaySettledDone ? 'border-color:rgba(74,222,128,0.45); color:#86efac;' : ''}">${settleBtnText}</button>
+              <button id="btnQuickSettleFromRewards" class="${settleBtnClass}" style="${isWeekAllSettled ? 'border-color:rgba(74,222,128,0.45); color:#86efac;' : ''}">${settleBtnText}</button>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(7, minmax(60px, 1fr)); gap:8px; overflow-x:auto;">${weekBoxes}</div>
+            <div style="font-size:11.5px; color:#94a3b8;">👆 點選任一星期可檢視或補記當天的每日任務（前一天收服紀錄完整保留，即時自動同步雲端資料庫）</div>
+            <div style="display:grid; grid-template-columns:repeat(7, minmax(64px, 1fr)); gap:8px; overflow-x:auto;">${weekBoxes}</div>
+            <div style="padding:10px 12px; border-radius:12px; background:rgba(168,85,247,0.1); border:1px solid rgba(192,132,252,0.3); display:flex; flex-direction:column; gap:7px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span style="font-size:13px; font-weight:800; color:#e9d5ff;">🗓️ 本週課程＆補習任務（整週計一次・已完成 ${stats.weeklyCourseDone}/${stats.weeklyCourseTotal} 項）</span>
+                <span style="font-size:12px; font-weight:900; color:#fde047;">週任務小計：+${stats.weeklyTasksEarned} 分</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">${weeklyTaskPills}</div>
+            </div>
           </div>
 
           <!-- RPG Level Perks, Active Items, Cosmos Skins & Lucky Wheel -->
@@ -5081,8 +5289,8 @@
           <div class="grid-2">
             <div class="section-card" style="border-color:rgba(74,222,128,0.34);">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <h3 style="margin:0; font-size:16px; font-weight:800; color:#4ade80;">🏠 每日生活習慣＆幫忙家事加分站</h3>
-                <span style="font-size:12px; font-weight:800; color:#facc15;">每完成一項立刻領戒尼換零用錢！</span>
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#4ade80;">🏠 每日生活習慣＆家事（${activeDayLabel}紀錄）</h3>
+                <span style="font-size:12px; font-weight:800; color:#facc15;">每天各自計次・切星期保留紀錄！</span>
               </div>
               <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;">
                 ${(m.dailyChores || []).map(ch => `
@@ -5096,10 +5304,10 @@
 
             <div class="section-card" style="border-color:rgba(250,204,21,0.36); background:linear-gradient(135deg, rgba(34,197,94,0.1), rgba(14,27,52,0.96));">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <h3 style="margin:0; font-size:16px; font-weight:800; color:#fde047;">🐟 每日健康營養念力站（吃魚・喝牛奶・吃蛋）</h3>
-                <span style="font-size:12px; font-weight:800; color:#86efac;">爆發力＋專注力超級燃料！</span>
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#fde047;">🐟 每日健康營養念力站（${activeDayLabel}紀錄）</h3>
+                <span style="font-size:12px; font-weight:800; color:#86efac;">每天吃魚・喝牛奶・吃蛋各自加分！</span>
               </div>
-              <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1);">每天有吃魚、喝牛奶、吃蛋就立刻勾選領戒尼，並自動充能星圖裡的「健康營養念力」星球！</div>
+              <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1);">每天有吃魚、喝牛奶、吃蛋就立刻勾選領戒尼，自動充能「${activeDayLabel}」星圖健康營養！</div>
               <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
                 ${(m.dailyNutrition || []).map(nu => `
                   <button class="tri-btn ${nu.done ? 'done' : ''}" data-nutri-toggle="${nu.id}" style="flex-direction:column; padding:10px 8px; min-height:56px; font-size:12.5px; gap:4px;">
@@ -5116,6 +5324,8 @@
       // 5. Render Fast Checklist View
       function renderListView() {
         const hubs = getHubNodes();
+        const dayShortMap = { '1': '週一', '2': '週二', '3': '週三', '4': '週四', '5': '週五', '6': '週六', '0': '週日' };
+        const dayShort = dayShortMap[state.selectedDay] || '今日';
         document.getElementById('listGrid').innerHTML = hubs.map(hub => {
           const meta = TYPE_META[hub.type] || TYPE_META.electric;
           const tasks = state.nodes.filter(n => n.parentId === hub.id);
@@ -5124,14 +5334,18 @@
             const cls = t.progress >= 100 ? 'done' : (t.progress > 0 ? 'half' : '');
             const sym = t.progress >= 100 ? '✓' : (t.progress > 0 ? '⚡' : '');
             const isHigh = Number(t.weight) >= 2;
-            const todayTag = Array.isArray(t.scheduleDays) && t.scheduleDays.includes(state.selectedDay) ? `<span style="color:#38bdf8; font-size:11.5px; font-weight:800;">★今日課程 </span>` : '';
+            const isWeekly = isWeeklyCourseNode(t);
+            const cadenceBadge = isWeekly
+              ? `<span style="padding:1px 6px; border-radius:999px; font-size:10.5px; font-weight:900; background:rgba(168,85,247,0.22); color:#d8b4fe; margin-right:5px;">🗓️ 週任務</span>`
+              : `<span style="padding:1px 6px; border-radius:999px; font-size:10.5px; font-weight:900; background:rgba(34,197,94,0.18); color:#86efac; margin-right:5px;">📅 每日(${dayShort})</span>`;
+            const todayTag = isWeekly && Array.isArray(t.scheduleDays) && t.scheduleDays.includes(state.selectedDay) ? `<span style="color:#38bdf8; font-size:11.5px; font-weight:800;">★今日上課 </span>` : '';
             const giftedSummaryHtml = t.id === 't-gifted' && state.selectedDay === '6'
               ? `<div style="margin-top:3px; font-size:11.5px; font-weight:800; color:#d8b4fe;">🏫 今日下午：國文＆數學資優班衝刺課程！</div>`
               : '';
             return `<div class="task-row">
               <button class="check-circle ${cls}" data-list-toggle="${t.id}">${sym}</button>
               <div style="flex:1; min-width:0; cursor:pointer;" data-list-edit="${t.id}">
-                <div style="font-size:14px; font-weight:800; ${t.progress >= 100 ? 'text-decoration:line-through; opacity:0.62;' : ''}">${todayTag}${t.title}</div>
+                <div style="font-size:14px; font-weight:800; ${t.progress >= 100 ? 'text-decoration:line-through; opacity:0.62;' : ''}">${cadenceBadge}${todayTag}${t.title}</div>
                 ${giftedSummaryHtml}
                 <div style="font-size:12px; color:var(--muted-foreground, #94a3b8); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.note || '點擊開啟控制台'}</div>
               </div>
@@ -5213,8 +5427,9 @@
         updateHintBanner();
       }
 
-      // Daily Rollover Logic: ONLY reset daily tasks when the calendar actually advances to a new day!
+      // Daily Rollover Logic: Snapshot previous day into dailyRecords (preserving all completed tasks!) & load fresh new day
       function checkDailyRollover(allowCloudSync = true) {
+        ensureDailyRecordsShape(state);
         const today = getTodayISO();
         if (!state.activeDate) {
           state.activeDate = today;
@@ -5222,27 +5437,16 @@
         }
         if (today <= state.activeDate) return false;
 
+        // Preserve yesterday's completed daily tasks, chores & nutrition before advancing to today!
+        snapshotCurrentDayToRecord(state.selectedDay);
         const newDayKey = String(new Date().getDay());
         state.activeDate = today;
-        state.selectedDay = newDayKey;
-        state.nodes.forEach(n => {
-          if (n.kind === 'task' && !isWeeklyCourseNode(n)) n.progress = 0;
-        });
-        (state.milestones.dailyChores || []).forEach(c => { c.done = false; });
-        (state.milestones.dailyNutrition || []).forEach(n => { n.done = false; });
-        const newCb = state.contactBook && state.contactBook[newDayKey];
-        if (newCb && Array.isArray(newCb.items)) {
-          newCb.items.forEach(item => { item.brought = false; item.done = false; item.packed = false; });
-        }
-        if (state.settledDate !== today) {
-          delete state.settledDays[newDayKey];
-          state.weeklyScores[newDayKey] = 0;
-        }
+        loadDayRecordIntoActiveView(newDayKey);
+
         ensureProgressionShape(state);
         if (state.progression.doubleActiveDay && state.progression.doubleActiveDay < today) {
           state.progression.doubleActiveDay = '';
         }
-        syncContactBookToSchoolNodes();
         saveState(allowCloudSync && canEdit());
         return true;
       }
@@ -5256,44 +5460,45 @@
         if (state.viewMode === 'planner') renderPlannerView();
         if (state.viewMode === 'rewards') renderRewardsView();
         if (state.viewMode === 'list') renderListView();
-        showToast('🌅 新的一天開始囉！每日任務已全新重置（每週課程與獵人等級進度完整保留）！');
+        showToast('🌅 新的一天開始囉！前一天收服紀錄已完整保留，今天可以重新挑戰每日任務！');
       }
 
-      // Settlement Logic (Keep today's completed tasks visible all day; next calendar day starts fresh automatically!)
-      function settleToday() {
+      // Whole-Week Settlement Logic (Daily Mon-Sun records + Weekly Courses settled together; preserves all records & syncs to DB!)
+      function settleWeek() {
         if (!requireEdit()) return;
         ensureProgressionShape(state);
+        ensureDailyRecordsShape(state);
+        snapshotCurrentDayToRecord(state.selectedDay);
         const today = getTodayISO();
         const stats = getOverallStats();
-        const dayKey = state.selectedDay;
-        const already = state.settledDays[dayKey] || 0;
-        const delta = stats.earnedScore - already;
+        const already = state.weeklySettledScore || 0;
+        const delta = Math.max(0, stats.weekGrandTotal - already);
 
         if (delta <= 0 && already > 0) {
-          showToast('✅ 今日任務已結算入帳！當日完成紀錄將保留至今天結束，明天自動開啟全新一天！');
+          showToast('✅ 本週累計念力已全數結算入帳！（每日與週任務紀錄完整保留，可即時同步雲端）');
         } else if (delta <= 0) {
-          showToast('目前還沒有可結算的新念力，先完成任務再結算吧！');
+          showToast('目前本週還沒有可結算的新念力，先完成每日任務或週任務再結算吧！');
         } else {
           const isDouble = state.progression.doubleActiveDay === today;
           const mult = isDouble ? 2 : 1;
-          const baseDelta = Math.max(0, delta);
-          const gainedXp = baseDelta * mult;
+          const gainedXp = delta * mult;
           const bonusPct = getLevelCoinBonusPct(state.progression.level);
-          const gainedCoins = Math.round(baseDelta * (1 + bonusPct / 100) * mult);
+          const gainedCoins = Math.round(delta * (1 + bonusPct / 100) * mult);
           const firstSettleToday = state.settledDate !== today;
           state.walletPoints += gainedCoins;
           state.progression.totalXp += gainedXp;
           if (isDouble) state.progression.doubleActiveDay = '';
-          state.settledDays[dayKey] = stats.earnedScore;
-          state.weeklyScores[dayKey] = stats.earnedScore;
+          state.weeklySettledScore = stats.weekGrandTotal;
+          state.settledDays[state.selectedDay] = stats.earnedScore;
           state.settledDate = today;
           state.activeDate = today;
           if (firstSettleToday && stats.weightedPct >= 75) state.streakDays = (state.streakDays || 1) + 1;
           playTone('evolve');
-          showToast(`💰 今日結算完成！${isDouble ? '⚡ 雙倍加倍卡 ×2 發動！' : ''}+${gainedCoins} 戒尼${bonusPct > 0 ? ` (含 Lv.${state.progression.level} +${bonusPct}% 加成)` : ''} ＋ +${gainedXp} XP！（今日完成紀錄保留，明天全新開始）`);
+          showToast(`🏆 整週結算入帳成功！${isDouble ? '⚡ 雙倍念力卡 ×2 發動！' : ''}+${gainedCoins} 戒尼${bonusPct > 0 ? ` (含 Lv.${state.progression.level} +${bonusPct}%)` : ''} ＋ +${gainedXp} XP！（紀錄保留並已同步資料庫）`);
         }
 
-        saveState();
+        saveState(true);
+        pushCloudStateNow(false);
         updateHUD(true);
         updateHintBanner();
         if (state.viewMode === 'planner') renderPlannerView();
@@ -5301,6 +5506,7 @@
         if (state.viewMode === 'list') renderListView();
         closeModal('settingsModal');
       }
+      function settleToday() { return settleWeek(); }
 
       // Modals
       function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -5312,19 +5518,23 @@
         document.getElementById('newTaskParent').innerHTML = hubs.map(h => `<option value="${h.id}" ${h.id === defaultParentId ? 'selected' : ''}>${h.title}</option>`).join('');
         document.getElementById('newTaskTitle').value = '';
         document.getElementById('newTaskNote').value = '';
+        const cadEl = document.getElementById('newTaskCadence');
+        if (cadEl) cadEl.value = 'daily';
         openModal('addTaskModal');
       }
 
-      function addTaskNode(title, parentId, xp, weight, note) {
+      function addTaskNode(title, parentId, xp, weight, note, cadence = 'daily') {
         if (!requireEdit()) return;
         const parent = state.nodes.find(n => n.id === parentId) || getHubNodes()[0];
         if (!parent) return;
         const siblings = state.nodes.filter(n => n.parentId === parent.id);
         const angle = Math.atan2(parent.y, parent.x) + (siblings.length - 1) * 0.44;
+        const isWeekly = cadence === 'weekly';
         const newNode = {
           id: 't-' + Date.now(),
           parentId: parent.id,
           kind: 'task',
+          cadence: isWeekly ? 'weekly' : 'daily',
           title: title.trim() || '新任務',
           type: parent.type || 'electric',
           progress: 0,
@@ -5334,12 +5544,14 @@
           x: Math.round(parent.x + Math.cos(angle) * 215),
           y: Math.round(parent.y + Math.sin(angle) * 195)
         };
+        if (isWeekly) newNode.scheduleDays = [state.selectedDay || '1'];
         state.nodes.push(newNode);
         saveState();
         updateHUD(false);
         if (state.viewMode === 'list') renderListView();
+        if (state.viewMode === 'rewards') renderRewardsView();
         playTone('step');
-        showToast(`✨ 新任務「${newNode.title}」已發射到宇宙！`);
+        showToast(`✨ 新${isWeekly ? '週任務' : '每日任務'}「${newNode.title}」已發射並即時同步！`);
         if (state.viewMode === 'mindmap' || state.viewMode === 'neural') openInspector(newNode.id);
       }
 
@@ -5380,14 +5592,7 @@
       document.getElementById('dayPills').addEventListener('click', (e) => {
         const btn = e.target.closest('.day-pill');
         if (!btn) return;
-        state.selectedDay = btn.dataset.day;
-        syncContactBookToSchoolNodes();
-        saveState(false);
-        updateHUD(false);
-        updateHintBanner();
-        if (state.viewMode === 'planner') renderPlannerView();
-        if (state.viewMode === 'rewards') renderRewardsView();
-        if (state.viewMode === 'list') renderListView();
+        switchToDay(btn.dataset.day);
         playTone('click');
       });
 
@@ -5675,8 +5880,13 @@
         }
       }
 
-      document.getElementById('btnSyncStatus').addEventListener('click', () => {
-        pullCloudState(true);
+      document.getElementById('btnSyncStatus').addEventListener('click', async () => {
+        if (canEdit() && sbClient) {
+          saveState(false);
+          await pushCloudStateNow(true);
+        } else {
+          pullCloudState(true);
+        }
       });
       document.getElementById('btnForcePullCloud').addEventListener('click', () => {
         pullCloudState(true);
@@ -5732,22 +5942,24 @@
       document.getElementById('btnLinkMode').addEventListener('click', () => toggleLinkMode());
       document.getElementById('btnMenu').addEventListener('click', () => {
         const stats = getOverallStats();
-        const cb = state.contactBook[state.selectedDay];
-        const already = state.settledDays[state.selectedDay] || 0;
-        const delta = Math.max(0, stats.earnedScore - already);
-        const settledToday = state.settledDate === getTodayISO() && already > 0;
+        const settled = state.weeklySettledScore || 0;
+        const delta = stats.unsettledWeekDelta;
         document.getElementById('settlePreviewText').innerHTML =
-          `目前檢視：<strong>${cb ? cb.dateLabel : '今日'}</strong><br />今日實得：<strong>${stats.earnedScore} 分</strong>（學業主線 ${stats.schoolAvg}%${stats.switchUnlocked ? '・含 +50 解鎖加成' : ''}）<br />` +
-          (settledToday
-            ? (delta > 0
-                ? `✅ 今日已結算 ${already} 分，尚有 <strong>+${delta} 分</strong> 新增念力可補結算！`
-                : `✅ 今日已結算入帳（保留今日已完成紀錄，<strong>明天自動全新開始</strong>！）`)
-            : `📌 結算後今日已完成紀錄會完整保留，<strong>第二天自動重置為全新一天</strong>！`);
+          `📅 <strong>每日任務（週一～週日合計）</strong>：<strong>${stats.dailyWeekTotal} 分</strong><br />` +
+          `🗓️ <strong>週任務（鋼琴／英文／小提／泳田／國數補習）</strong>：<strong>${stats.weeklyTasksEarned} 分</strong>（已完成 ${stats.weeklyCourseDone}/${stats.weeklyCourseTotal} 項）<br />` +
+          `🏆 <strong>本週總念力</strong>：<strong style="color:#fde047;">${stats.weekGrandTotal} 分</strong>（已入帳 ${settled} 分｜待結算 <strong style="color:#4ade80;">+${delta} 分</strong>）<br />` +
+          `📌 結算後本週每日與週任務紀錄皆會完整保留，週日結束後再按下方「開啟全新一週」！`;
         const btnSettle = document.getElementById('btnSettleDay');
         if (btnSettle) {
-          btnSettle.textContent = settledToday && delta === 0
-            ? '✅ 今日已結算（明日自動全新開始）'
-            : (settledToday && delta > 0 ? `💰 補結算新增念力 (+${delta}分)` : '💰 結算今日戒尼入帳（保留今日紀錄）');
+          btnSettle.textContent = delta > 0
+            ? `🏆 整週結算入帳 (+${delta}分 → 戒尼＆XP)`
+            : '✅ 本週目前全數已入帳（保留所有紀錄）';
+        }
+        const savedTxt = document.getElementById('cloudLastSavedText');
+        if (savedTxt) {
+          savedTxt.textContent = lastCloudUpdatedAt
+            ? `☁️ 最後同步至資料庫時間：${new Date(lastCloudUpdatedAt).toLocaleString('zh-TW', { hour12: false })}（每次勾選皆自動即時存檔）`
+            : '☁️ 登入家族帳號後，每次勾選任務皆會自動即時存檔同步到雲端資料庫！';
         }
         document.getElementById('backupTextarea').value = '';
         openModal('settingsModal');
@@ -5899,12 +6111,7 @@
 
         const schoolDayTh = e.target.closest('[data-school-day]');
         if (schoolDayTh) {
-          state.selectedDay = schoolDayTh.dataset.schoolDay;
-          syncContactBookToSchoolNodes();
-          saveState(false);
-          updateHUD(false);
-          updateHintBanner();
-          renderPlannerView();
+          switchToDay(schoolDayTh.dataset.schoolDay);
           playTone('click');
           return;
         }
@@ -5986,15 +6193,31 @@
 
       // Rewards & Milestones View Delegated Events
       document.getElementById('rewardsContainer').addEventListener('click', (e) => {
+        const switchDayBtn = e.target.closest('[data-switch-day]');
+        if (switchDayBtn) {
+          switchToDay(switchDayBtn.dataset.switchDay);
+          playTone('click');
+          return;
+        }
         if (e.target.closest('[data-open-wheel]')) {
           openLuckyWheelModal();
           return;
         }
-        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-activate-double], [data-gift-spin], [data-select-skin], [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-skill], [data-gifted-check], #btnLogTrackSec, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
+        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-toggle-weekly-task], [data-activate-double], [data-gift-spin], [data-select-skin], [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-skill], [data-gifted-check], #btnLogTrackSec, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
         if (actionable && !requireEdit()) return;
 
         if (e.target.id === 'btnQuickSettleFromRewards') {
-          settleToday();
+          settleWeek();
+          return;
+        }
+        const wTaskBtn = e.target.closest('[data-toggle-weekly-task]');
+        if (wTaskBtn) {
+          const nid = wTaskBtn.dataset.toggleWeeklyTask;
+          const node = state.nodes.find(n => n.id === nid);
+          if (node) {
+            setNodeProgress(nid, (node.progress || 0) >= 100 ? 0 : 100);
+            renderRewardsView();
+          }
           return;
         }
         if (e.target.closest('[data-activate-double]')) {
@@ -6230,30 +6453,60 @@
         const xp = document.getElementById('newTaskXp').value;
         const weight = document.getElementById('newTaskWeight').value;
         const note = document.getElementById('newTaskNote').value;
+        const cadence = document.getElementById('newTaskCadence')?.value || 'daily';
         closeModal('addTaskModal');
-        addTaskNode(title, parentId, xp, weight, note);
+        addTaskNode(title, parentId, xp, weight, note, cadence);
       });
 
       // Settings Modal Actions
-      document.getElementById('btnSettleDay').addEventListener('click', settleToday);
+      document.getElementById('btnSettleDay').addEventListener('click', settleWeek);
 
       document.getElementById('btnResetWeek').addEventListener('click', () => {
         if (!requireEdit()) return;
+        const stats = getOverallStats();
+        if (stats.weekGrandTotal > 0) {
+          state.weeklyHistory = Array.isArray(state.weeklyHistory) ? state.weeklyHistory : [];
+          state.weeklyHistory.unshift({
+            date: getTodayISO(),
+            dailyTotal: stats.dailyWeekTotal,
+            weeklyTotal: stats.weeklyTasksEarned,
+            grandTotal: stats.weekGrandTotal
+          });
+          state.weeklyHistory = state.weeklyHistory.slice(0, 12);
+        }
+        const todayKey = String(new Date().getDay());
+        state.selectedDay = todayKey;
+        state.dailyRecords = createEmptyDailyRecords();
         state.weeklyScores = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 };
         state.settledDays = {};
+        state.weeklySettledScore = 0;
         state.settledDate = '';
         state.activeDate = getTodayISO();
         state.milestones.trackRunsThisWeek = 0;
         state.milestones.pomodorosThisWeek = 0;
         state.nodes.forEach(n => {
-          if (n.kind === 'task' && isWeeklyCourseNode(n)) n.progress = 0;
+          if (n.kind === 'task') n.progress = 0;
         });
-        saveState();
+        (state.milestones.dailyChores || []).forEach(c => { c.done = false; });
+        (state.milestones.dailyNutrition || []).forEach(n => { n.done = false; });
+        Object.values(state.contactBook || {}).forEach(cb => {
+          (cb?.items || []).forEach(it => { it.brought = false; it.done = false; it.packed = false; });
+        });
+        saveState(true);
+        pushCloudStateNow(false);
         updateHUD(false);
+        updateHintBanner();
+        if (state.viewMode === 'planner') renderPlannerView();
         if (state.viewMode === 'rewards') renderRewardsView();
         if (state.viewMode === 'list') renderListView();
         closeModal('settingsModal');
-        showToast('🗓️ 全新一週戰績表與每週課程已重置！（獵人等級、經驗值與戒尼餘額完整保留）');
+        showToast('🗓️ 全新一週每日＆週任務已重置並同步雲端！（獵人等級、XP、戒尼與歷史紀錄完整保留）');
+      });
+
+      document.getElementById('btnCloudBackupNow')?.addEventListener('click', async () => {
+        if (!requireEdit()) return;
+        saveState(false);
+        await pushCloudStateNow(true);
       });
 
       document.getElementById('btnExportJson').addEventListener('click', async () => {
