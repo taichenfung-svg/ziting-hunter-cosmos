@@ -1003,6 +1003,7 @@
     <!-- Weekday & Goal Countdown Strip -->
     <div class="day-strip">
       <div class="day-pills" id="dayPills">
+        <button id="btnJumpToday" type="button" data-jump-today="1" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:900; cursor:pointer; border:1.5px solid rgba(52,211,153,0.45); background:rgba(16,185,129,0.16); color:#6ee7b7;" title="立刻回到今天的星圖">📍 今天</button>
         <span style="font-size:12px; font-weight:800; color:#facc15; margin-right:2px;">週次：</span>
         <button class="week-pill" data-switch-week="w14" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第14週</button>
         <button class="week-pill" data-switch-week="w15" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第15週</button>
@@ -2613,7 +2614,7 @@
         snapshotCurrentDayToRecord(state.selectedDay);
         snapshotActiveWeekToStore(state.activeWeekId, state);
         loadWeekFromStoreIntoActiveView(weekId, state);
-        saveState(canEdit());
+        saveState(false);
         updateHUD(false);
         updateHintBanner();
         if (selectedNodeId) renderInspector();
@@ -2622,6 +2623,26 @@
         if (state.viewMode === 'list') renderListView();
         const futureTag = isFutureWeek(weekId) ? '（尚未開始，進度為 0%）' : '';
         showToast(`📆 已切換至【${WEEK_META[weekId].shortLabel}】${futureTag}`);
+      }
+
+      function snapToTodayCosmos(showFeedback = false) {
+        const todayWeekId = getDefaultWeekIdForToday();
+        const todayDayKey = String(new Date().getDay());
+        snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
+        state.selectedDay = todayDayKey;
+        state.viewMode = 'mindmap';
+        loadWeekFromStoreIntoActiveView(todayWeekId, state);
+        loadDayRecordIntoActiveView(todayDayKey);
+        if (showFeedback) {
+          saveState(false);
+          setViewMode('mindmap');
+          updateHUD(false);
+          updateHintBanner();
+          if (selectedNodeId) renderInspector();
+          const dayLabel = (WEEK_META[todayWeekId]?.dayPills?.[todayDayKey]) || '';
+          showToast(`📍 已回到今天（${dayLabel}）的星圖！`);
+        }
       }
 
       function createDefaultState() {
@@ -2890,7 +2911,7 @@
 
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
-        'activeDate', 'settledDate', 'activeWeekId', 'w1516ResetDone_20261204', 'weekProgressByWeek',
+        'activeDate', 'settledDate', 'w1516ResetDone_20261204', 'weekProgressByWeek',
         'contactBookWeeks', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
@@ -2936,6 +2957,8 @@
         if (remoteData._lastWriter === deviceClientId && updatedAt && updatedAt === lastCloudUpdatedAt) return;
 
         let needsCloudMigrationPush = false;
+        const localWeekId = WEEK_META[state.activeWeekId] ? state.activeWeekId : getDefaultWeekIdForToday();
+        const localDayKey = state.selectedDay || String(new Date().getDay());
         isApplyingRemote = true;
         try {
           const base = createDefaultState();
@@ -2949,7 +2972,9 @@
           }
           state.milestones = Object.assign(base.milestones, state.milestones || {});
           migrateLegacyDefaults(state, base);
-          loadDayRecordIntoActiveView(state.selectedDay);
+          state.selectedDay = localDayKey;
+          loadWeekFromStoreIntoActiveView(localWeekId, state);
+          loadDayRecordIntoActiveView(localDayKey);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           if (updatedAt) lastCloudUpdatedAt = updatedAt;
 
@@ -3417,6 +3442,16 @@
 
         // Highlight active week pill & day pill & sync dates for selected week (w14 / w15 / w16)
         const curWid = state.activeWeekId || getDefaultWeekIdForToday();
+        const todayWid = getDefaultWeekIdForToday();
+        const todayDk = String(new Date().getDay());
+        const isViewingToday = (curWid === todayWid && state.selectedDay === todayDk);
+        const jumpBtn = document.getElementById('btnJumpToday');
+        if (jumpBtn) {
+          jumpBtn.textContent = isViewingToday ? '📍 今天' : '📍 回到今天';
+          jumpBtn.style.borderColor = isViewingToday ? 'rgba(52,211,153,0.38)' : '#34d399';
+          jumpBtn.style.background = isViewingToday ? 'rgba(16,185,129,0.14)' : 'rgba(16,185,129,0.32)';
+          jumpBtn.style.color = isViewingToday ? '#6ee7b7' : '#ecfdf5';
+        }
         const weekMeta = WEEK_META[curWid] || WEEK_META.w14;
         document.querySelectorAll('.week-pill').forEach(btn => {
           const wid = btn.dataset.switchWeek;
@@ -3430,7 +3465,8 @@
         document.querySelectorAll('.day-pill').forEach(btn => {
           const dk = btn.dataset.day;
           if (weekMeta.dayPills && weekMeta.dayPills[dk]) {
-            btn.textContent = weekMeta.dayPills[dk];
+            const isTodayPill = (curWid === todayWid && dk === todayDk);
+            btn.textContent = isTodayPill ? `${weekMeta.dayPills[dk]} (今)` : weekMeta.dayPills[dk];
           }
           btn.classList.toggle('active', dk === state.selectedDay);
         });
@@ -6038,6 +6074,11 @@
       });
 
       document.getElementById('dayPills').addEventListener('click', (e) => {
+        if (e.target.closest('[data-jump-today]')) {
+          snapToTodayCosmos(true);
+          playTone('click');
+          return;
+        }
         const weekBtn = e.target.closest('[data-switch-week]');
         if (weekBtn) {
           switchActiveWeek(weekBtn.dataset.switchWeek);
@@ -7155,12 +7196,13 @@
       window.addEventListener('resize', resizeCanvas);
       window.addEventListener('themechange', () => {});
 
-      // Init
+      // Init — always open directly on today's week, today's weekday, and the Mind Map star chart
       checkDailyRollover(false);
+      snapToTodayCosmos(false);
       lastEvoStage = getOverallStats().stageIdx;
       updateHUD(false);
       resizeCanvas();
-      setViewMode(state.viewMode || 'mindmap');
+      setViewMode('mindmap');
       fitView();
       requestAnimationFrame(renderCanvas);
       initSupabaseCloud();
