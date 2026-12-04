@@ -1003,14 +1003,18 @@
     <!-- Weekday & Goal Countdown Strip -->
     <div class="day-strip">
       <div class="day-pills" id="dayPills">
-        <span style="font-size:12px; font-weight:800; color:var(--muted-foreground, #94a3b8); margin-right:2px;">切換日課表：</span>
-        <button class="day-pill" data-day="1">週一 🏃田・🎹琴</button>
-        <button class="day-pill" data-day="2">週二 🏃田・🎻團</button>
-        <button class="day-pill" data-day="3">週三 🌍英・🏊9級</button>
-        <button class="day-pill" data-day="4">週四 🏃田・📖自修</button>
-        <button class="day-pill" data-day="5">週五 🏃田・🌍英</button>
-        <button class="day-pill" data-day="6">週六 🎻個・🏫國數</button>
-        <button class="day-pill" data-day="0">週日 💰領獎</button>
+        <span style="font-size:12px; font-weight:800; color:#facc15; margin-right:2px;">週次：</span>
+        <button class="week-pill" data-switch-week="w14" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第14週</button>
+        <button class="week-pill" data-switch-week="w15" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第15週</button>
+        <button class="week-pill" data-switch-week="w16" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第16週</button>
+        <span style="color:rgba(148,163,184,0.35); margin:0 2px;">|</span>
+        <button class="day-pill" data-day="1">一 11/30</button>
+        <button class="day-pill" data-day="2">二 12/01</button>
+        <button class="day-pill" data-day="3">三 12/02</button>
+        <button class="day-pill" data-day="4">四 12/03</button>
+        <button class="day-pill" data-day="5">五 12/04</button>
+        <button class="day-pill" data-day="6">六 12/05</button>
+        <button class="day-pill" data-day="0">日 12/06</button>
       </div>
       <div class="countdown-strip">
         <span id="examCountdownText" style="color:#fca5a5;">🎯 1/8–1/9 期末考前五名倒數 42 天</span>
@@ -1604,72 +1608,241 @@
         </svg>`;
       }
 
-      // Daily Self-Study & Workbook Anti-Miss Contact Book (Mon-Sun)
-      function createContactBook() {
+      // Multi-Week Metadata (Weeks 14, 15, 16) with Exact Dates for Ziting (Danfeng Grade 6)
+      const WEEK_META = {
+        w14: {
+          id: 'w14',
+          startISO: '2026-11-30',
+          shortLabel: '第14週 11/30–12/06（國L7–8＋數U6圓周長）',
+          dayPills: { '1': '一 11/30', '2': '二 12/01', '3': '三 12/02', '4': '四 12/03', '5': '五 12/04', '6': '六 12/05', '0': '日 12/06' }
+        },
+        w15: {
+          id: 'w15',
+          startISO: '2026-12-07',
+          shortLabel: '第15週 12/07–12/13（國L9空城計＋數U6–7）',
+          dayPills: { '1': '一 12/07', '2': '二 12/08', '3': '三 12/09', '4': '四 12/10', '5': '五 12/11', '6': '六 12/12', '0': '日 12/13' }
+        },
+        w16: {
+          id: 'w16',
+          startISO: '2026-12-14',
+          shortLabel: '第16週 12/14–12/20（國L10–11＋數U7比例尺）',
+          dayPills: { '1': '一 12/14', '2': '二 12/15', '3': '三 12/16', '4': '四 12/17', '5': '五 12/18', '6': '六 12/19', '0': '日 12/20' }
+        }
+      };
+
+      function getDefaultWeekIdForToday() {
+        const today = getTodayISO();
+        if (today >= '2026-12-14') return 'w16';
+        if (today >= '2026-12-07') return 'w15';
+        return 'w14';
+      }
+
+      function isFutureWeek(weekId) {
+        const meta = WEEK_META[weekId];
+        if (!meta || !meta.startISO) return false;
+        return getTodayISO() < meta.startISO;
+      }
+
+      // Daily Self-Study & Workbook Anti-Miss Contact Book across Weeks 14, 15, 16 (Mon-Sun)
+      function createContactBookWeeks() {
         return {
-          '1': {
-            dateLabel: '星期一（🏃 田徑隊・🎹 鋼琴課）',
-            focus: '先開 20 分鐘專注計時器：把今日學校作業＋對應單元的「自修精讀」與「評量」一次清空！',
-            items: [
-              { id: 'cb-1-1', title: '國語（康軒六上）今日作業＋自修生字詞精讀＋評量 1 頁', brought: false, done: false, packed: false },
-              { id: 'cb-1-2', title: '數學（翰林六上）今日習作＋自修例題看懂＋評量練習', brought: false, done: false, packed: false },
-              { id: 'cb-1-3', title: '自然／社會（翰林六上）畫自修重點＋補寫評量題', brought: false, done: false, packed: false }
-            ]
+          w14: {
+            '1': {
+              dateLabel: '11/30 星期一（🏃 田徑隊・🎹 鋼琴課）',
+              focus: '先開 20 分鐘專注計時器：把今日學校作業＋對應單元的「自修精讀」與「評量」一次清空！',
+              items: [
+                { id: 'cb-1-1', title: '國語（康軒六上 L7–L8）今日作業＋自修生字詞精讀＋評量 1 頁', brought: false, done: false, packed: false },
+                { id: 'cb-1-2', title: '數學（翰林六上 U6 圓周長）今日習作＋自修例題看懂＋評量練習', brought: false, done: false, packed: false },
+                { id: 'cb-1-3', title: '自然／社會（翰林六上）畫自修重點＋補寫評量題', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '12/01 星期二（🏃 田徑隊・🎻 弦樂團練）',
+              focus: '弦樂第一部首席團練日！出發前先收好琴譜，回家專注 20 分鐘搞定數學習作＆評量！',
+              items: [
+                { id: 'cb-2-1', title: '國語（康軒六上）課文大意整理＋評量寫完紅筆訂正', brought: false, done: false, packed: false },
+                { id: 'cb-2-2', title: '數學（翰林六上）U6 圓周長 / 扇形周長評量訂正', brought: false, done: false, packed: false },
+                { id: 'cb-2-3', title: '英語（康軒 Wonder World 7 U3）單字句型念讀 10 分鐘', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '12/02 星期三（🌍 思奇英文・🏊 晚上 YMCA 9 級）',
+              focus: '滿檔日！善用空檔先把學校作業＆評量寫完，晚上去 YMCA 9 級衝刺晉級 10 級！',
+              items: [
+                { id: 'cb-3-1', title: '學校今日聯絡簿作業全部完成並裝包', brought: false, done: false, packed: false },
+                { id: 'cb-3-2', title: '思奇英文課前預習＆作業檢查', brought: false, done: false, packed: false },
+                { id: 'cb-3-3', title: '數學／自然自修複習 1 個小節（20 分鐘計時）', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '12/03 星期四（🏃 田徑隊・📖 自修評量黃金衝刺夜）',
+              focus: '沒有晚上才藝課！今晚專攻「還沒寫完的各科評量」與「自修重點整理」，把期中考的缺口全部補滿！',
+              items: [
+                { id: 'cb-4-1', title: '自然（翰林六上 U3 發現大地的奧祕）自修精讀＋評量完成', brought: false, done: false, packed: false },
+                { id: 'cb-4-2', title: '社會（翰林六上 U3 投資理財與經濟）自修畫重點＋評量完成', brought: false, done: false, packed: false },
+                { id: 'cb-4-3', title: '數學（翰林六上）錯題重新算一遍（不看解答）', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '12/04 星期五（🏃 田徑隊・🌍 思奇英文）',
+              focus: '清完本週學校作業與評量＋準備明天上午小提琴＆下午國數資優補習班！',
+              items: [
+                { id: 'cb-5-1', title: '國語／數學本週評量檢核（確認沒有空白頁！）', brought: false, done: false, packed: false },
+                { id: 'cb-5-2', title: '思奇英文作業＆每週 1 次線上英文對話準備', brought: false, done: false, packed: false },
+                { id: 'cb-5-3', title: '整理週六小提琴譜＋國數補習班講義裝包', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '12/05 星期六（🎻 早小提琴個練・🏫 下午國數資優補習班）',
+              focus: '上午小提琴個練衝刺全國賽，下午專心吸收國文數學補習班課程，目標新莊國中資優班！',
+              items: [
+                { id: 'cb-6-1', title: '週六下午國文補習班：筆記整理＋閱讀理解練習', brought: false, done: false, packed: false },
+                { id: 'cb-6-2', title: '週六下午數學補習班：資優進階題訂正與重算', brought: false, done: false, packed: false },
+                { id: 'cb-6-3', title: '校內五科自修＆評量補進度 1 回', brought: false, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '12/06 星期日（💰 戒尼結算領零用錢・整理書包與房間）',
+              focus: '結算第 14 週戒尼換零用錢或逛夜市甜食！晚上收好書桌、把看完的書歸位、整理週一書包！',
+              items: [
+                { id: 'cb-0-1', title: '檢查五科評量錯題本＋自修重點快速複習 20 分鐘', brought: false, done: false, packed: false },
+                { id: 'cb-0-2', title: '房間書本歸位、髒衣服丟洗衣機、備好週一書包與運動服', brought: false, done: false, packed: false }
+              ]
+            }
           },
-          '2': {
-            dateLabel: '星期二（🏃 田徑隊・🎻 弦樂團練）',
-            focus: '弦樂第一部首席團練日！出發前先收好琴譜，回家專注 20 分鐘搞定數學習作＆評量！',
-            items: [
-              { id: 'cb-2-1', title: '國語（康軒六上）課文大意整理＋評量寫完紅筆訂正', brought: false, done: false, packed: false },
-              { id: 'cb-2-2', title: '數學（翰林六上）U6 圓周長 / U7 比例尺評量訂正', brought: false, done: false, packed: false },
-              { id: 'cb-2-3', title: '英語（康軒 Wonder World 7）單字句型念讀 10 分鐘', brought: false, done: false, packed: false }
-            ]
+          w15: {
+            '1': {
+              dateLabel: '12/07 星期一（🏃 田徑隊・🎹 鋼琴課）',
+              focus: '第 15 週啟動！國語 L9《空城計》古文理解＋數學 U6 圓周長收尾，開 20 分鐘計時器專心清完自修與評量！',
+              items: [
+                { id: 'zt-w15-1-1', title: '國語（康軒六上 L9 空城計）學校作業＋自修注釋成語精讀＋評量', brought: false, done: false, packed: false },
+                { id: 'zt-w15-1-2', title: '數學（翰林六上 U6 複合圓周長）習作＋自修例題＋評量練習', brought: false, done: false, packed: false },
+                { id: 'zt-w15-1-3', title: '自然 U3（流水作用／岩石礦物）自修重點畫線＋評量', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '12/08 星期二（🏃 田徑隊・🎻 弦樂團練）',
+              focus: '弦樂首席團練日！出發前先裝好琴譜，回家專注 20 分鐘清掉國語 L9 ＆ 數學 U6 計算題！',
+              items: [
+                { id: 'zt-w15-2-1', title: '國語（L9 空城計）修辭與課文大意整理＋評量紅筆訂正', brought: false, done: false, packed: false },
+                { id: 'zt-w15-2-2', title: '數學（U6 圓周長與扇形周長）評量錯題重算驗算', brought: false, done: false, packed: false },
+                { id: 'zt-w15-2-3', title: '英語（Wonder World 7 U3）單字拼寫＋句型朗讀 10 分鐘', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '12/09 星期三（🌍 思奇英文・🏊 晚上 YMCA 9 級）',
+              focus: '週三半天 12:00 放學！善用下午空檔把學校作業＋評量寫完，晚上去 YMCA 衝刺晉級 10 級！',
+              items: [
+                { id: 'zt-w15-3-1', title: '學校今日聯絡簿作業全部完成並裝進書包', brought: false, done: false, packed: false },
+                { id: 'zt-w15-3-2', title: '思奇英文課前預習＆作業完成確認', brought: false, done: false, packed: false },
+                { id: 'zt-w15-3-3', title: '自然 U3／社會 U3 自修複習 1 小節（20 分鐘計時）', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '12/10 星期四（🏃 田徑隊・📖 自修評量黃金衝刺夜）',
+              focus: '黃金無才藝課夜！一口氣清完本週自然 U3、社會 U3 與數學 U7 比例尺起跑評量！',
+              items: [
+                { id: 'zt-w15-4-1', title: '自然（翰林六上 U3 發現大地的奧祕）評量全部清完＋線上快測', brought: false, done: false, packed: false },
+                { id: 'zt-w15-4-2', title: '社會（翰林六上 U3 投資理財與經濟）自修＋評量全部清完', brought: false, done: false, packed: false },
+                { id: 'zt-w15-4-3', title: '數學（U7 放大縮小與比例尺）預習自修例題＋基礎練習', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '12/11 星期五（🏃 田徑隊・🌍 思奇英文）',
+              focus: '檢核第 15 週五科評量無空白頁！備齊明天上午小提琴譜＋下午國數資優補習班講義！',
+              items: [
+                { id: 'zt-w15-5-1', title: '國語 L9／數學 U6–U7 本週評量空白頁總清查', brought: false, done: false, packed: false },
+                { id: 'zt-w15-5-2', title: '思奇英文作業＆本週 1 次線上英文對話完成', brought: false, done: false, packed: false },
+                { id: 'zt-w15-5-3', title: '整理 12/12 週六小提琴譜＋國數補習班講義裝包', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '12/12 星期六（🎻 早小提琴個練・🏫 下午國數資優補習班）',
+              focus: '上午小提琴個練衝刺全國賽，下午國數資優補習班全力吸收，目標新莊國中資優班！',
+              items: [
+                { id: 'zt-w15-6-1', title: '週六下午國文補習班：文言／閱讀筆記整理與訂正', brought: false, done: false, packed: false },
+                { id: 'zt-w15-6-2', title: '週六下午數學補習班：資優進階題獨立重算一遍', brought: false, done: false, packed: false },
+                { id: 'zt-w15-6-3', title: '校內五科自修＆評量補進度 1 回（含線上快速評量）', brought: false, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '12/13 星期日（💰 第15週戒尼結算・整理房間書包）',
+              focus: '結算第 15 週戒尼換零用錢或甜食！晚上收桌歸書、髒衣丟洗衣機、備妥第 16 週書包！',
+              items: [
+                { id: 'zt-w15-0-1', title: '檢查第 15 週五科評量錯題本＋社會 U4 法治預覽 15 分鐘', brought: false, done: false, packed: false },
+                { id: 'zt-w15-0-2', title: '房間書本歸位、髒衣進洗衣機、備好 12/14 週一書包與運動服', brought: false, done: false, packed: false }
+              ]
+            }
           },
-          '3': {
-            dateLabel: '星期三（🌍 思奇英文・🏊 晚上 YMCA 9 級）',
-            focus: '滿檔日！善用空檔先把學校作業＆評量寫完，晚上去 YMCA 9 級衝刺晉級 10 級！',
-            items: [
-              { id: 'cb-3-1', title: '學校今日聯絡簿作業全部完成並裝包', brought: false, done: false, packed: false },
-              { id: 'cb-3-2', title: '思奇英文課前預習＆作業檢查', brought: false, done: false, packed: false },
-              { id: 'cb-3-3', title: '數學／自然自修複習 1 個小節（20 分鐘計時）', brought: false, done: false, packed: false }
-            ]
-          },
-          '4': {
-            dateLabel: '星期四（🏃 田徑隊・📖 自修評量黃金衝刺夜）',
-            focus: '沒有晚上才藝課！今晚專攻「還沒寫完的各科評量」與「自修重點整理」，把期中考的缺口全部補滿！',
-            items: [
-              { id: 'cb-4-1', title: '自然（翰林六上 U3 大地 / U4 電磁）自修精讀＋評量完成', brought: false, done: false, packed: false },
-              { id: 'cb-4-2', title: '社會（翰林六上 經濟與法治）自修畫重點＋評量完成', brought: false, done: false, packed: false },
-              { id: 'cb-4-3', title: '數學（翰林六上）錯題重新算一遍（不看解答）', brought: false, done: false, packed: false }
-            ]
-          },
-          '5': {
-            dateLabel: '星期五（🏃 田徑隊・🌍 思奇英文）',
-            focus: '清完本週學校作業與評量＋準備明天上午小提琴＆下午國數資優補習班！',
-            items: [
-              { id: 'cb-5-1', title: '國語／數學本週評量檢核（確認沒有空白頁！）', brought: false, done: false, packed: false },
-              { id: 'cb-5-2', title: '思奇英文作業＆每週 1 次線上英文對話準備', brought: false, done: false, packed: false },
-              { id: 'cb-5-3', title: '整理週六小提琴譜＋國數補習班講義裝包', brought: false, done: false, packed: false }
-            ]
-          },
-          '6': {
-            dateLabel: '星期六（🎻 早小提琴個練・🏫 下午國數資優補習班）',
-            focus: '上午小提琴個練衝刺全國賽，下午專心吸收國文數學補習班課程，目標新莊國中資優班！',
-            items: [
-              { id: 'cb-6-1', title: '週六下午國文補習班：筆記整理＋閱讀理解練習', brought: true, done: false, packed: false },
-              { id: 'cb-6-2', title: '週六下午數學補習班：資優進階題訂正與重算', brought: true, done: false, packed: false },
-              { id: 'cb-6-3', title: '校內五科自修＆評量補進度 1 回', brought: true, done: false, packed: false }
-            ]
-          },
-          '0': {
-            dateLabel: '星期日（💰 戒尼結算領零用錢・整理書包與房間）',
-            focus: '結算本週戒尼換零用錢或逛夜市甜食！晚上收好書桌、把看完的書歸位、整理週一書包！',
-            items: [
-              { id: 'cb-0-1', title: '檢查五科評量錯題本＋自修重點快速複習 20 分鐘', brought: true, done: false, packed: false },
-              { id: 'cb-0-2', title: '房間書本歸位、髒衣服丟洗衣機、備好週一書包與運動服', brought: true, done: false, packed: false }
-            ]
+          w16: {
+            '1': {
+              dateLabel: '12/14 星期一（🏃 田徑隊・🎹 鋼琴課）',
+              focus: '第 16 週啟動！國語 L10《耶誕節》＆L11《下午茶風波》、數學 U7 比例尺全力衝刺！',
+              items: [
+                { id: 'zt-w16-1-1', title: '國語（康軒六上 L10–L11）學校作業＋自修生字詞精讀＋評量', brought: false, done: false, packed: false },
+                { id: 'zt-w16-1-2', title: '數學（翰林六上 U7 放大縮小與比例尺）習作＋自修例題＋評量', brought: false, done: false, packed: false },
+                { id: 'zt-w16-1-3', title: '自然 U4（電磁與生活）／社會 U4（法治你我他）自修重點起跑', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '12/15 星期二（🏃 田徑隊・🎻 弦樂團練）',
+              focus: '弦樂首席團練日！回家開 20 分鐘念力計時器，一次攻克數學地圖比例尺換算！',
+              items: [
+                { id: 'zt-w16-2-1', title: '國語（L10–L11）課文閱讀理解＋評量寫完紅筆訂正', brought: false, done: false, packed: false },
+                { id: 'zt-w16-2-2', title: '數學（U7 比例尺換算與應用）評量練習與訂正', brought: false, done: false, packed: false },
+                { id: 'zt-w16-2-3', title: '英語（Wonder World 7 U4）單字對話念讀 10 分鐘', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '12/16 星期三（🌍 思奇英文・🏊 晚上 YMCA 9 級）',
+              focus: '週三半天 12:00 放學！善用空檔完成學校作業與自修，晚上去 YMCA 9 級衝刺！',
+              items: [
+                { id: 'zt-w16-3-1', title: '學校今日聯絡簿作業全部完成並裝進書包', brought: false, done: false, packed: false },
+                { id: 'zt-w16-3-2', title: '思奇英文課前預習＆作業檢查', brought: false, done: false, packed: false },
+                { id: 'zt-w16-3-3', title: '自然 U4（指北針與通電生磁）自修精讀 20 分鐘', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '12/17 星期四（🏃 田徑隊・📖 自修評量黃金衝刺夜）',
+              focus: '距離 1/8 期末考倒數 3 週！今晚全力清空自然 U4、社會 U4 與數學 U7 評量！',
+              items: [
+                { id: 'zt-w16-4-1', title: '自然（翰林六上 U4 電磁與生活）自修精讀＋評量完成', brought: false, done: false, packed: false },
+                { id: 'zt-w16-4-2', title: '社會（翰林六上 U4 法治你我他）自修畫重點＋評量完成', brought: false, done: false, packed: false },
+                { id: 'zt-w16-4-3', title: '數學（U7 比例尺）錯題全部蓋住解答重算一遍', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '12/18 星期五（🏃 田徑隊・🌍 思奇英文）',
+              focus: '檢核第 16 週所有評量零空白＋備好明天小提琴與國數資優補習班裝備！',
+              items: [
+                { id: 'zt-w16-5-1', title: '國語 L10–L11／數學 U7 本週評量全清檢核', brought: false, done: false, packed: false },
+                { id: 'zt-w16-5-2', title: '思奇英文作業＆本週 1 次線上英文對話完成', brought: false, done: false, packed: false },
+                { id: 'zt-w16-5-3', title: '整理 12/19 週六小提琴譜＋國數補習班講義裝包', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '12/19 星期六（🎻 早小提琴個練・🏫 下午國數資優補習班）',
+              focus: '上午小提琴個練衝刺全國賽，下午國數資優補習班精進，同步檢查期末五科進度！',
+              items: [
+                { id: 'zt-w16-6-1', title: '週六下午國文補習班：筆記整理＋閱讀理解題訂正', brought: false, done: false, packed: false },
+                { id: 'zt-w16-6-2', title: '週六下午數學補習班：資優進階題重算與驗算', brought: false, done: false, packed: false },
+                { id: 'zt-w16-6-3', title: '校內五科自修＆評量補進度 1 回（含線上快速評量）', brought: false, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '12/20 星期日（💰 第16週戒尼結算・準備期末倒數週）',
+              focus: '結算第 16 週戒尼換零用錢或逛夜市甜食！收好書桌歸位書本，迎接下週總複習！',
+              items: [
+                { id: 'zt-w16-0-1', title: '檢查五科評量錯題本＋規劃 12/21 起期末衝刺清單', brought: false, done: false, packed: false },
+                { id: 'zt-w16-0-2', title: '房間書本歸位、髒衣丟洗衣機、備好 12/21 週一書包與運動服', brought: false, done: false, packed: false }
+              ]
+            }
           }
         };
+      }
+
+      function createContactBook() {
+        return createContactBookWeeks()[getDefaultWeekIdForToday()];
       }
 
       // Danfeng Elementary (新北市新莊區丹鳳國小) 115-1 Grade 6 Official Publishers Finals Roadmap (1/8-1/9)
@@ -2247,7 +2420,219 @@
         return Math.min(30, Math.max(0, ((level || 1) - 1) * 5));
       }
 
+      function createEmptyWeekProgress() {
+        return {
+          dailyRecords: createEmptyDailyRecords(),
+          weeklyNodeProgress: {},
+          weeklyScores: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 },
+          settledDays: {},
+          weeklySettledScore: 0,
+          trackRunsThisWeek: 0,
+          pomodorosThisWeek: 0
+        };
+      }
+
+      function normalizeWeekProgressBucket(wp) {
+        const empty = createEmptyWeekProgress();
+        if (!wp || typeof wp !== 'object') return empty;
+        const out = {
+          dailyRecords: (wp.dailyRecords && typeof wp.dailyRecords === 'object') ? wp.dailyRecords : createEmptyDailyRecords(),
+          weeklyNodeProgress: (wp.weeklyNodeProgress && typeof wp.weeklyNodeProgress === 'object') ? wp.weeklyNodeProgress : {},
+          weeklyScores: Object.assign({ '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 }, wp.weeklyScores || {}),
+          settledDays: (wp.settledDays && typeof wp.settledDays === 'object') ? wp.settledDays : {},
+          weeklySettledScore: (typeof wp.weeklySettledScore === 'number' && !isNaN(wp.weeklySettledScore)) ? wp.weeklySettledScore : 0,
+          trackRunsThisWeek: (typeof wp.trackRunsThisWeek === 'number' && !isNaN(wp.trackRunsThisWeek)) ? wp.trackRunsThisWeek : 0,
+          pomodorosThisWeek: (typeof wp.pomodorosThisWeek === 'number' && !isNaN(wp.pomodorosThisWeek)) ? wp.pomodorosThisWeek : 0
+        };
+        ['0', '1', '2', '3', '4', '5', '6'].forEach(k => {
+          if (!out.dailyRecords[k] || typeof out.dailyRecords[k] !== 'object') {
+            out.dailyRecords[k] = { nodes: {}, chores: {}, nutrition: {} };
+          }
+          if (!out.dailyRecords[k].nodes || typeof out.dailyRecords[k].nodes !== 'object') out.dailyRecords[k].nodes = {};
+          if (!out.dailyRecords[k].chores || typeof out.dailyRecords[k].chores !== 'object') out.dailyRecords[k].chores = {};
+          if (!out.dailyRecords[k].nutrition || typeof out.dailyRecords[k].nutrition !== 'object') out.dailyRecords[k].nutrition = {};
+        });
+        return out;
+      }
+
+      function resetContactBookWeekToZero(cbWeek) {
+        if (!cbWeek || typeof cbWeek !== 'object') return;
+        Object.values(cbWeek).forEach(dayObj => {
+          (dayObj && Array.isArray(dayObj.items) ? dayObj.items : []).forEach(it => {
+            it.brought = false;
+            it.done = false;
+            it.packed = false;
+          });
+        });
+      }
+
+      function snapshotActiveWeekToStore(weekId, targetState) {
+        if (!targetState || !WEEK_META[weekId]) return;
+        if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
+          targetState.weekProgressByWeek = {
+            w14: createEmptyWeekProgress(),
+            w15: createEmptyWeekProgress(),
+            w16: createEmptyWeekProgress()
+          };
+        }
+        const wp = normalizeWeekProgressBucket(targetState.weekProgressByWeek[weekId]);
+        wp.dailyRecords = targetState.dailyRecords || createEmptyDailyRecords();
+        wp.weeklyScores = targetState.weeklyScores || { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 };
+        wp.settledDays = targetState.settledDays || {};
+        wp.weeklySettledScore = Number(targetState.weeklySettledScore || 0);
+        wp.trackRunsThisWeek = Number(targetState.milestones?.trackRunsThisWeek || 0);
+        wp.pomodorosThisWeek = Number(targetState.milestones?.pomodorosThisWeek || 0);
+        wp.weeklyNodeProgress = {};
+        (targetState.nodes || []).forEach(n => {
+          if (n.kind === 'task' && isWeeklyCourseNode(n)) {
+            wp.weeklyNodeProgress[n.id] = Number(n.progress || 0);
+          }
+        });
+        targetState.weekProgressByWeek[weekId] = wp;
+      }
+
+      function loadWeekFromStoreIntoActiveView(weekId, targetState) {
+        if (!targetState || !WEEK_META[weekId]) return;
+        if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
+          targetState.weekProgressByWeek = {
+            w14: createEmptyWeekProgress(),
+            w15: createEmptyWeekProgress(),
+            w16: createEmptyWeekProgress()
+          };
+        }
+        const wp = normalizeWeekProgressBucket(targetState.weekProgressByWeek[weekId]);
+        targetState.weekProgressByWeek[weekId] = wp;
+        targetState.activeWeekId = weekId;
+        targetState.contactBook = targetState.contactBookWeeks[weekId];
+        targetState.dailyRecords = wp.dailyRecords;
+        targetState.weeklyScores = wp.weeklyScores;
+        targetState.settledDays = wp.settledDays;
+        targetState.weeklySettledScore = wp.weeklySettledScore;
+        if (targetState.milestones) {
+          targetState.milestones.trackRunsThisWeek = wp.trackRunsThisWeek;
+          targetState.milestones.pomodorosThisWeek = wp.pomodorosThisWeek;
+        }
+        const dk = targetState.selectedDay || String(new Date().getDay());
+        const rec = wp.dailyRecords[dk] || { nodes: {}, chores: {}, nutrition: {} };
+        (targetState.nodes || []).forEach(n => {
+          if (n.kind !== 'task') return;
+          if (isWeeklyCourseNode(n)) {
+            n.progress = Number(wp.weeklyNodeProgress[n.id] || 0);
+          } else {
+            n.progress = Number(rec.nodes[n.id] || 0);
+          }
+        });
+        (targetState.milestones?.dailyChores || []).forEach(c => { c.done = Boolean(rec.chores[c.id]); });
+        (targetState.milestones?.dailyNutrition || []).forEach(nu => { nu.done = Boolean(rec.nutrition[nu.id]); });
+      }
+
+      function ensureContactBookWeeksShape(targetState) {
+        if (!targetState) return;
+        const freshWeeks = createContactBookWeeks();
+        const hadWeeks = targetState.contactBookWeeks && typeof targetState.contactBookWeeks === 'object';
+        if (!hadWeeks) {
+          targetState.contactBookWeeks = freshWeeks;
+        } else {
+          ['w14', 'w15', 'w16'].forEach(wid => {
+            if (!targetState.contactBookWeeks[wid] || !targetState.contactBookWeeks[wid]['1']) {
+              targetState.contactBookWeeks[wid] = freshWeeks[wid];
+            }
+          });
+        }
+        // Preserve legacy Week 14 contact book checkmarks & custom items while keeping dated headers
+        if (
+          targetState.contactBook &&
+          targetState.contactBook['1'] &&
+          targetState.contactBook !== targetState.contactBookWeeks.w14 &&
+          targetState.contactBook !== targetState.contactBookWeeks.w15 &&
+          targetState.contactBook !== targetState.contactBookWeeks.w16
+        ) {
+          ['0', '1', '2', '3', '4', '5', '6'].forEach(dk => {
+            const oldDay = targetState.contactBook[dk];
+            const newDay = targetState.contactBookWeeks.w14[dk];
+            if (!oldDay || !newDay || !Array.isArray(oldDay.items)) return;
+            const oldById = new Map(oldDay.items.map(it => [it.id, it]));
+            newDay.items.forEach(it => {
+              const prev = oldById.get(it.id);
+              if (prev) {
+                it.brought = Boolean(prev.brought);
+                it.done = Boolean(prev.done);
+                it.packed = Boolean(prev.packed);
+              }
+            });
+            oldDay.items.forEach(prev => {
+              if (!newDay.items.some(it => it.id === prev.id)) {
+                newDay.items.push(prev);
+              }
+            });
+          });
+        }
+
+        if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
+          targetState.weekProgressByWeek = {
+            w14: createEmptyWeekProgress(),
+            w15: createEmptyWeekProgress(),
+            w16: createEmptyWeekProgress()
+          };
+        } else {
+          ['w14', 'w15', 'w16'].forEach(wid => {
+            targetState.weekProgressByWeek[wid] = normalizeWeekProgressBucket(targetState.weekProgressByWeek[wid]);
+          });
+        }
+
+        // One-time 2026-12-04 migration: preserve all existing real progress in w14, and reset w15 & w16 to 0% (not started yet!)
+        if (!targetState.w1516ResetDone_20261204) {
+          ensureDailyRecordsShape(targetState);
+          snapshotActiveWeekToStore('w14', targetState);
+          targetState.weekProgressByWeek.w15 = createEmptyWeekProgress();
+          targetState.weekProgressByWeek.w16 = createEmptyWeekProgress();
+          resetContactBookWeekToZero(targetState.contactBookWeeks.w15);
+          resetContactBookWeekToZero(targetState.contactBookWeeks.w16);
+          if (Array.isArray(targetState.examRoadmap)) {
+            const resetUnitIds = new Set(['zt-c2', 'zt-c3', 'zt-m3']);
+            targetState.examRoadmap.forEach(sub => {
+              (sub.units || []).forEach(u => {
+                if (resetUnitIds.has(u.id)) u.level = 0;
+              });
+            });
+          }
+          targetState.activeWeekId = getDefaultWeekIdForToday();
+          targetState.w1516ResetDone_20261204 = true;
+          loadWeekFromStoreIntoActiveView(targetState.activeWeekId, targetState);
+          return;
+        }
+
+        if (!WEEK_META[targetState.activeWeekId]) {
+          targetState.activeWeekId = getDefaultWeekIdForToday();
+        }
+        loadWeekFromStoreIntoActiveView(targetState.activeWeekId, targetState);
+      }
+
+      function switchActiveWeek(weekId) {
+        if (!WEEK_META[weekId]) return;
+        snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
+        loadWeekFromStoreIntoActiveView(weekId, state);
+        saveState(canEdit());
+        updateHUD(false);
+        updateHintBanner();
+        if (selectedNodeId) renderInspector();
+        if (state.viewMode === 'planner') renderPlannerView();
+        if (state.viewMode === 'rewards') renderRewardsView();
+        if (state.viewMode === 'list') renderListView();
+        const futureTag = isFutureWeek(weekId) ? '（尚未開始，進度為 0%）' : '';
+        showToast(`📆 已切換至【${WEEK_META[weekId].shortLabel}】${futureTag}`);
+      }
+
       function createDefaultState() {
+        const defaultWeekId = getDefaultWeekIdForToday();
+        const cbWeeks = createContactBookWeeks();
+        const weekProgressByWeek = {
+          w14: createEmptyWeekProgress(),
+          w15: createEmptyWeekProgress(),
+          w16: createEmptyWeekProgress()
+        };
+        const activeWp = weekProgressByWeek[defaultWeekId];
         return {
           trainerName: '梓庭獵人',
           partnerId: 'enhancer',
@@ -2258,12 +2643,15 @@
           selectedDay: String(new Date().getDay()),
           activeDate: getTodayISO(),
           settledDate: '',
+          activeWeekId: defaultWeekId,
+          w1516ResetDone_20261204: true,
           walletPoints: 150,
-          dailyRecords: createEmptyDailyRecords(),
-          weeklySettledScore: 0,
+          weekProgressByWeek,
+          dailyRecords: activeWp.dailyRecords,
+          weeklySettledScore: activeWp.weeklySettledScore,
           weeklyHistory: [],
-          weeklyScores: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 },
-          settledDays: {},
+          weeklyScores: activeWp.weeklyScores,
+          settledDays: activeWp.settledDays,
           nodes: createDefaultNodes(),
           synapses: [
             { id: 's-1', from: 't-bring', to: 't-do',    label: '寫完作業→立刻精讀自修' },
@@ -2272,7 +2660,8 @@
             { id: 's-4', from: 't-vsolo', to: 't-vorch', label: '週六個練→首席衝刺3月全國賽' },
             { id: 's-5', from: 't-eat',   to: 't-track-team', label: '魚＋奶＋蛋→100m 衝破 13 秒！' }
           ],
-          contactBook: createContactBook(),
+          contactBookWeeks: cbWeeks,
+          contactBook: cbWeeks[defaultWeekId],
           examRoadmap: createExamRoadmap(),
           milestones: {
             violinStage: 2,
@@ -2359,6 +2748,7 @@
         ensureDefenseShape(targetState);
         ensureProgressionShape(targetState);
         ensureDailyRecordsShape(targetState);
+        ensureContactBookWeeksShape(targetState);
       }
 
       function loadState() {
@@ -2369,6 +2759,8 @@
             if (parsed && Array.isArray(parsed.nodes)) {
               const base = createDefaultState();
               const out = Object.assign(base, parsed);
+              if (!parsed.weekProgressByWeek) out.weekProgressByWeek = null;
+              if (!parsed.w1516ResetDone_20261204) out.w1516ResetDone_20261204 = false;
               out.milestones = Object.assign(base.milestones, parsed.milestones || {});
               migrateLegacyDefaults(out, base);
               return out;
@@ -2498,13 +2890,15 @@
 
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
-        'activeDate', 'settledDate', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
+        'activeDate', 'settledDate', 'activeWeekId', 'w1516ResetDone_20261204', 'weekProgressByWeek',
+        'contactBookWeeks', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
       ];
 
       function buildCloudPayload() {
         snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
         const payload = { _lastWriter: deviceClientId, _clientTs: Date.now() };
         SHARED_STATE_KEYS.forEach(k => { payload[k] = state[k]; });
         return payload;
@@ -2541,12 +2935,18 @@
         if (!remoteData || !Array.isArray(remoteData.nodes)) return;
         if (remoteData._lastWriter === deviceClientId && updatedAt && updatedAt === lastCloudUpdatedAt) return;
 
+        let needsCloudMigrationPush = false;
         isApplyingRemote = true;
         try {
           const base = createDefaultState();
           SHARED_STATE_KEYS.forEach(k => {
             if (remoteData[k] !== undefined) state[k] = remoteData[k];
           });
+          if (!remoteData.weekProgressByWeek) state.weekProgressByWeek = null;
+          if (!remoteData.w1516ResetDone_20261204) {
+            state.w1516ResetDone_20261204 = false;
+            needsCloudMigrationPush = true;
+          }
           state.milestones = Object.assign(base.milestones, state.milestones || {});
           migrateLegacyDefaults(state, base);
           loadDayRecordIntoActiveView(state.selectedDay);
@@ -2571,6 +2971,10 @@
           }
         } finally {
           isApplyingRemote = false;
+        }
+
+        if (needsCloudMigrationPush && canEdit()) {
+          scheduleCloudPush(false);
         }
 
         if (checkDailyRollover(true)) {
@@ -2776,6 +3180,7 @@
 
       function saveState(syncToCloud = true) {
         snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
@@ -3010,9 +3415,24 @@
           wheelBtn.style.background = spins > 0 ? 'rgba(250,204,21,0.28)' : 'rgba(250,204,21,0.12)';
         }
 
-        // Highlight active day pill
+        // Highlight active week pill & day pill & sync dates for selected week (w14 / w15 / w16)
+        const curWid = state.activeWeekId || getDefaultWeekIdForToday();
+        const weekMeta = WEEK_META[curWid] || WEEK_META.w14;
+        document.querySelectorAll('.week-pill').forEach(btn => {
+          const wid = btn.dataset.switchWeek;
+          const active = wid === curWid;
+          const baseNum = wid === 'w14' ? '第14週' : wid === 'w15' ? '第15週' : '第16週';
+          btn.textContent = active ? `★ ${baseNum}${isFutureWeek(wid) ? ' (未開始)' : ''}` : baseNum;
+          btn.style.borderColor = active ? '#facc15' : 'rgba(148,163,184,0.35)';
+          btn.style.background = active ? 'rgba(250,204,21,0.24)' : 'rgba(15,23,42,0.65)';
+          btn.style.color = active ? '#fef08a' : '#cbd5e1';
+        });
         document.querySelectorAll('.day-pill').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.day === state.selectedDay);
+          const dk = btn.dataset.day;
+          if (weekMeta.dayPills && weekMeta.dayPills[dk]) {
+            btn.textContent = weekMeta.dayPills[dk];
+          }
+          btn.classList.toggle('active', dk === state.selectedDay);
         });
 
         // Countdown to Jan 8
@@ -4958,6 +5378,27 @@
           </div>
 
           <div class="section-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid rgba(148,163,184,0.18);">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <span style="font-size:12.5px; font-weight:900; color:#facc15;">📆 切換週次：</span>
+                ${['w14', 'w15', 'w16'].map(wid => {
+                  const wm = WEEK_META[wid];
+                  const active = (state.activeWeekId || getDefaultWeekIdForToday()) === wid;
+                  const futureTag = isFutureWeek(wid) ? '・未開始' : '';
+                  return `<button type="button" data-switch-week="${wid}" style="
+                    padding:6px 11px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer;
+                    border:2px solid ${active ? '#facc15' : 'rgba(148,163,184,0.32)'};
+                    background:${active ? 'rgba(250,204,21,0.22)' : 'rgba(15,23,42,0.65)'};
+                    color:${active ? '#fef08a' : '#cbd5e1'};
+                  ">${active ? '★ ' : ''}${wm.shortLabel}${futureTag}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            ${isFutureWeek(state.activeWeekId || getDefaultWeekIdForToday()) ? `
+              <div style="padding:9px 12px; border-radius:11px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.45); color:#bae6fd; font-size:12.5px; font-weight:800;">
+                📅 本週（${WEEK_META[state.activeWeekId].startISO.slice(5).replace('-', '/')} 開始）尚未開始，所有任務與自修評量完成度皆已歸零（0%），與第 14 週進度完全分開計算！
+              </div>
+            ` : ''}
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
                 <h2 style="margin:0; font-size:18px; font-weight:800;">📓 ${cb.dateLabel} 自修＆評量防漏三連擊</h2>
@@ -5439,9 +5880,16 @@
 
         // Preserve yesterday's completed daily tasks, chores & nutrition before advancing to today!
         snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
         const newDayKey = String(new Date().getDay());
         state.activeDate = today;
-        loadDayRecordIntoActiveView(newDayKey);
+        const targetWeekId = getDefaultWeekIdForToday();
+        if (targetWeekId && targetWeekId !== state.activeWeekId) {
+          state.selectedDay = newDayKey;
+          loadWeekFromStoreIntoActiveView(targetWeekId, state);
+        } else {
+          loadDayRecordIntoActiveView(newDayKey);
+        }
 
         ensureProgressionShape(state);
         if (state.progression.doubleActiveDay && state.progression.doubleActiveDay < today) {
@@ -5590,6 +6038,12 @@
       });
 
       document.getElementById('dayPills').addEventListener('click', (e) => {
+        const weekBtn = e.target.closest('[data-switch-week]');
+        if (weekBtn) {
+          switchActiveWeek(weekBtn.dataset.switchWeek);
+          playTone('click');
+          return;
+        }
         const btn = e.target.closest('.day-pill');
         if (!btn) return;
         switchToDay(btn.dataset.day);
@@ -6108,6 +6562,13 @@
       // Planner View Delegated Events
       document.getElementById('plannerContainer').addEventListener('click', (e) => {
         if (e.target.closest('a')) return;
+
+        const weekBtn = e.target.closest('[data-switch-week]');
+        if (weekBtn) {
+          switchActiveWeek(weekBtn.dataset.switchWeek);
+          playTone('click');
+          return;
+        }
 
         const schoolDayTh = e.target.closest('[data-school-day]');
         if (schoolDayTh) {
