@@ -2666,7 +2666,7 @@
           settledDate: '',
           activeWeekId: defaultWeekId,
           w1516ResetDone_20261204: true,
-          rewardEconomyV3_20261204: true,
+          rewardEconomyV4_20261204: true,
           walletPoints: 150,
           weekProgressByWeek,
           dailyRecords: activeWp.dailyRecords,
@@ -2731,8 +2731,8 @@
           rewards: [
             { id: 'zrw-1', icon: '📱', title: '手機遊戲 / Switch 30 分鐘', cost: 180, minLevel: 1, note: '需當日強化系學業（作業＋自修＋評量）達 80% 解鎖！' },
             { id: 'zrw-2', icon: '🍰', title: '喜歡吃的甜食／點心一份', cost: 600, minLevel: 1, note: '蛋糕、布丁、手搖飲或冰淇淋任選！（一週換兩份共 1,200 戒尼）' },
-            { id: 'zrw-3', icon: '💵', title: '兌換零用錢 NT$50', cost: 650, minLevel: 1, note: '存進自己的小金庫自由運用！' },
-            { id: 'zrw-4', icon: '💵', title: '兌換零用錢 NT$100', cost: 1200, minLevel: 2, note: 'Lv.2 單星獵人解鎖！一週累積滿 3,400 戒尼可換「$100 零用錢＋甜食兩份＋飾品一個」！' },
+            { id: 'zrw-3', icon: '💵', title: '兌換零用錢 NT$50', cost: 550, minLevel: 1, note: '存進自己的小金庫自由運用！' },
+            { id: 'zrw-4', icon: '💵', title: '兌換零用錢 NT$100', cost: 1000, minLevel: 2, note: 'Lv.2 單星獵人解鎖！1,000 點換 100 元零用金（整週累積 3,200 戒尼可換 $100＋甜食兩份＋飾品一個）！' },
             { id: 'zrw-5', icon: '💍', title: '可愛飾品一個（基金 NT$150）', cost: 1000, minLevel: 2, note: 'Lv.2 單星獵人解鎖！挑選喜歡的耳夾、髮飾、手鍊或可愛小飾品一個！' },
             { id: 'zrw-6', icon: '🧸', title: '逛夜市＋夾娃娃／套圈圈大冒險', cost: 2000, minLevel: 3, note: 'Lv.3 二星獵人解鎖！週末帶你去夜市夾娃娃、套圈圈、吃美食！' },
             { id: 'zrw-7', icon: '👑', title: '期末前五名＆新莊國中資優班傳說獎金', cost: 9500, minLevel: 4, note: 'Lv.4 三星獵人解鎖！約累積 3 週＋1/8–1/9 期末考前五名或錄取資優班終極大獎！' },
@@ -2758,7 +2758,7 @@
           if (!Array.isArray(targetState.milestones.trackHistory)) targetState.milestones.trackHistory = baseState.milestones.trackHistory;
         }
         if (Array.isArray(targetState.rewards) && Array.isArray(baseState.rewards)) {
-          const applyEconomyV2 = !targetState.rewardEconomyV3_20261204;
+          const applyEconomyV2 = !targetState.rewardEconomyV4_20261204;
           baseState.rewards.forEach(defR => {
             const existing = targetState.rewards.find(r => r.id === defR.id);
             if (existing) {
@@ -2773,7 +2773,7 @@
               targetState.rewards.push(Object.assign({}, defR));
             }
           });
-          if (applyEconomyV2) targetState.rewardEconomyV3_20261204 = true;
+          if (applyEconomyV2) targetState.rewardEconomyV4_20261204 = true;
         }
         ensureDefenseShape(targetState);
         ensureProgressionShape(targetState);
@@ -2791,7 +2791,7 @@
               const out = Object.assign(base, parsed);
               if (!parsed.weekProgressByWeek) out.weekProgressByWeek = null;
               if (!parsed.w1516ResetDone_20261204) out.w1516ResetDone_20261204 = false;
-              if (!parsed.rewardEconomyV3_20261204) out.rewardEconomyV3_20261204 = false;
+              if (!parsed.rewardEconomyV4_20261204) out.rewardEconomyV4_20261204 = false;
               out.milestones = Object.assign(base.milestones, parsed.milestones || {});
               migrateLegacyDefaults(out, base);
               return out;
@@ -2921,7 +2921,7 @@
 
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
-        'activeDate', 'settledDate', 'w1516ResetDone_20261204', 'rewardEconomyV3_20261204', 'weekProgressByWeek',
+        'activeDate', 'settledDate', 'w1516ResetDone_20261204', 'rewardEconomyV4_20261204', 'weekProgressByWeek',
         'contactBookWeeks', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
@@ -2980,8 +2980,8 @@
             state.w1516ResetDone_20261204 = false;
             needsCloudMigrationPush = true;
           }
-          if (!remoteData.rewardEconomyV3_20261204) {
-            state.rewardEconomyV3_20261204 = false;
+          if (!remoteData.rewardEconomyV4_20261204) {
+            state.rewardEconomyV4_20261204 = false;
             needsCloudMigrationPush = true;
           }
           state.milestones = Object.assign(base.milestones, state.milestones || {});
