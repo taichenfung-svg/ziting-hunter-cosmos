@@ -1144,6 +1144,13 @@
           <textarea id="inspNote" class="textarea-input" rows="3"></textarea>
         </div>
 
+        <div id="inspSatelliteWrap" style="padding:9px 10px; border-radius:11px; background:rgba(168,85,247,0.1); border:1px solid rgba(192,132,252,0.32);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+            <span class="field-label" style="margin:0; color:#e9d5ff;">🛰️ 獵人 Q 版小公仔衛星（點選派駐此星）</span>
+          </div>
+          <div id="inspSatelliteList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+
         <div id="inspSynapseWrap">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
             <span class="field-label" style="margin:0;">🧠 大腦神經突觸連線</span>
@@ -2263,6 +2270,208 @@
         { id: 'zwp-gift',   label: '神秘小禮物／免家事券', short: '🎁 神秘大獎',  color: '#22c55e', type: 'voucher' }
       ];
 
+      // === Level-Up Achievement Hunter x Hunter Satellites (Lv.3, 6, 9, 12, 15, 18, 21, 24, 27...) ===
+      const SATELLITE_HUNTERS = [
+        { id: 'gon',      unlockLevel: 3,  name: '小傑',     en: 'Gon',      color: '#22c55e', glow: 'rgba(34,197,94,0.48)',   tag: '強化系・猜猜拳元氣公仔',   defaultHost: 'hub-school', speed: 0.76 },
+        { id: 'killua',   unlockLevel: 6,  name: '奇犽',     en: 'Killua',   color: '#38bdf8', glow: 'rgba(56,189,248,0.52)',  tag: '變化系・神速雷電小公仔',   defaultHost: 'hub-sport',  speed: 0.90 },
+        { id: 'kurapika', unlockLevel: 9,  name: '酷拉皮卡', en: 'Kurapika', color: '#facc15', glow: 'rgba(250,204,21,0.50)',  tag: '具現化・火紅眼鎖鏈公仔',   defaultHost: 'hub-music',  speed: 0.70 },
+        { id: 'leorio',   unlockLevel: 12, name: '雷歐力',   en: 'Leorio',   color: '#60a5fa', glow: 'rgba(96,165,250,0.48)',  tag: '放出系・墨鏡熱血醫師公仔', defaultHost: 'hub-life',   speed: 0.65 },
+        { id: 'bisky',    unlockLevel: 15, name: '比絲吉',   en: 'Bisky',    color: '#f472b6', glow: 'rgba(244,114,182,0.52)', tag: '變化系・二星寶石師父公仔', defaultHost: 'hub-lang',   speed: 0.80 },
+        { id: 'hisoka',   unlockLevel: 18, name: '西索',     en: 'Hisoka',   color: '#f43f5e', glow: 'rgba(244,63,94,0.54)',   tag: '變化系・魔術星淚小公仔',   defaultHost: 'core',       speed: 0.84 },
+        { id: 'alluka',   unlockLevel: 21, name: '亞路嘉',   en: 'Alluka',   color: '#c084fc', glow: 'rgba(192,132,252,0.54)', tag: '彩蛋衛星・許願星光公仔',   defaultHost: 'core',       speed: 0.72 },
+        { id: 'chrollo',  unlockLevel: 24, name: '庫洛洛',   en: 'Chrollo',  color: '#a855f7', glow: 'rgba(168,85,247,0.54)',  tag: '特質系・盜賊極意團長公仔', defaultHost: 'hub-lang',   speed: 0.66 },
+        { id: 'netero',   unlockLevel: 27, name: '尼特羅',   en: 'Netero',   color: '#f59e0b', glow: 'rgba(245,158,11,0.56)',  tag: '傳說會長・百式觀音公仔',   defaultHost: 'core',       speed: 0.60 }
+      ];
+
+      function getDefaultSatelliteHosts() {
+        const map = {};
+        SATELLITE_HUNTERS.forEach(s => { map[s.id] = s.defaultHost; });
+        return map;
+      }
+
+      function getSatelliteHunterSVG(satId, size = 52) {
+        const shapes = {
+          gon: `
+            <circle cx="32" cy="32" r="29" fill="#052e16" stroke="#22c55e" stroke-width="2.5"/>
+            <polygon points="15,28 19,9 26,20 32,6 38,20 45,9 49,28" fill="#0f172a" stroke="#16a34a" stroke-width="1.3"/>
+            <path d="M20 48 Q32 42 44 48 L44 55 L20 55 Z" fill="#16a34a"/>
+            <path d="M24 46 L32 52 L40 46" fill="none" stroke="#f97316" stroke-width="2"/>
+            <circle cx="32" cy="33" r="13.5" fill="#fde6c4"/>
+            <path d="M18 30 Q25 18 32 23 Q39 18 46 30 Q43 22 32 21 Q21 22 18 30 Z" fill="#0f172a"/>
+            <ellipse cx="26.5" cy="33" rx="2.7" ry="3.4" fill="#78350f"/>
+            <ellipse cx="37.5" cy="33" rx="2.7" ry="3.4" fill="#78350f"/>
+            <circle cx="27.3" cy="31.8" r="1.1" fill="#ffffff"/>
+            <circle cx="38.3" cy="31.8" r="1.1" fill="#ffffff"/>
+            <ellipse cx="22.5" cy="36.5" rx="2.2" ry="1.3" fill="#fda4af" opacity="0.65"/>
+            <ellipse cx="41.5" cy="36.5" rx="2.2" ry="1.3" fill="#fda4af" opacity="0.65"/>
+            <path d="M27 39 Q32 43.5 37 39" fill="none" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          killua: `
+            <circle cx="32" cy="32" r="29" fill="#082f49" stroke="#38bdf8" stroke-width="2.5"/>
+            <path d="M11 22 L17 20 L13 27 M51 20 L55 26 L49 26" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M20 49 Q32 43 44 49 L44 56 L20 56 Z" fill="#1e3a8a"/>
+            <rect x="27" y="45" width="10" height="5" rx="2" fill="#f8fafc"/>
+            <circle cx="32" cy="33" r="13.5" fill="#fef2e4"/>
+            <polygon points="15,32 16,18 22,22 25,12 31,18 38,11 41,20 48,17 49,32 44,24 38,26 32,21 26,26 20,24" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+            <ellipse cx="26.5" cy="33" rx="2.7" ry="3.2" fill="#0284c7"/>
+            <ellipse cx="37.5" cy="33" rx="2.7" ry="3.2" fill="#0284c7"/>
+            <circle cx="27.3" cy="32" r="1.1" fill="#ffffff"/>
+            <circle cx="38.3" cy="32" r="1.1" fill="#ffffff"/>
+            <path d="M28 39 Q30 41 32 39.2 Q34 41 36 39" fill="none" stroke="#475569" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          kurapika: `
+            <circle cx="32" cy="32" r="29" fill="#422006" stroke="#facc15" stroke-width="2.5"/>
+            <path d="M20 49 Q32 43 44 49 L44 56 L20 56 Z" fill="#1d4ed8"/>
+            <path d="M28 46 L32 54 L36 46" fill="none" stroke="#facc15" stroke-width="2"/>
+            <path d="M16 39 Q15 15 32 14 Q49 15 48 39 L44 37 L44 26 L20 26 L20 37 Z" fill="#facc15"/>
+            <circle cx="32" cy="33" r="12.5" fill="#fef3e2"/>
+            <path d="M19 28 Q26 19 32 25 Q38 19 45 28 L43 20 Q32 14 21 20 Z" fill="#fde047"/>
+            <circle cx="19" cy="38" r="2.2" fill="#ef4444"/>
+            <ellipse cx="27" cy="33" rx="2.5" ry="3.1" fill="#dc2626"/>
+            <ellipse cx="37" cy="33" rx="2.5" ry="3.1" fill="#dc2626"/>
+            <circle cx="27.7" cy="32" r="1" fill="#ffffff"/>
+            <circle cx="37.7" cy="32" r="1" fill="#ffffff"/>
+            <path d="M28 39.5 Q32 41.5 36 39.5" fill="none" stroke="#92400e" stroke-width="1.5" stroke-linecap="round"/>
+          `,
+          leorio: `
+            <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#60a5fa" stroke-width="2.5"/>
+            <path d="M19 49 Q32 44 45 49 L45 56 L19 56 Z" fill="#1e293b"/>
+            <polygon points="28,46 36,46 32,55" fill="#f8fafc"/>
+            <polygon points="31,47 33,47 32,54" fill="#38bdf8"/>
+            <circle cx="32" cy="33" r="13" fill="#fde6c4"/>
+            <path d="M18 28 L20 16 L26 19 L32 14 L38 19 L44 16 L46 28 Q32 21 18 28 Z" fill="#1e293b"/>
+            <circle cx="26.5" cy="32.5" r="4.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.3"/>
+            <circle cx="37.5" cy="32.5" r="4.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.3"/>
+            <line x1="31" y1="32.5" x2="33" y2="32.5" stroke="#cbd5e1" stroke-width="1.5"/>
+            <path d="M24 31 L27 30 M35 31 L38 30" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M26 40 Q32 44.5 38 40" fill="#ffffff" stroke="#78350f" stroke-width="1.3"/>
+          `,
+          bisky: `
+            <circle cx="32" cy="32" r="29" fill="#500724" stroke="#f472b6" stroke-width="2.5"/>
+            <circle cx="15" cy="25" r="7" fill="#fde047"/>
+            <circle cx="49" cy="25" r="7" fill="#fde047"/>
+            <circle cx="18" cy="21" r="2.6" fill="#ec4899"/>
+            <circle cx="46" cy="21" r="2.6" fill="#ec4899"/>
+            <path d="M20 49 Q32 44 44 49 L44 56 L20 56 Z" fill="#f472b6"/>
+            <circle cx="32" cy="33" r="13" fill="#fff1e6"/>
+            <path d="M19 29 Q23 14 32 15 Q41 14 45 29 Q38 22 32 25 Q26 22 19 29 Z" fill="#fde047"/>
+            <ellipse cx="26.5" cy="33.5" rx="2.7" ry="3.3" fill="#be185d"/>
+            <ellipse cx="37.5" cy="33.5" rx="2.7" ry="3.3" fill="#be185d"/>
+            <circle cx="27.3" cy="32.2" r="1.1" fill="#ffffff"/>
+            <circle cx="38.3" cy="32.2" r="1.1" fill="#ffffff"/>
+            <ellipse cx="22.5" cy="37" rx="2.4" ry="1.4" fill="#f9a8d4"/>
+            <ellipse cx="41.5" cy="37" rx="2.4" ry="1.4" fill="#f9a8d4"/>
+            <path d="M28 39.5 Q32 42.5 36 39.5" fill="none" stroke="#be185d" stroke-width="1.6" stroke-linecap="round"/>
+          `,
+          hisoka: `
+            <circle cx="32" cy="32" r="29" fill="#4c0519" stroke="#f43f5e" stroke-width="2.5"/>
+            <path d="M21 49 Q32 44 43 49 L43 56 L21 56 Z" fill="#f8fafc"/>
+            <polygon points="32,48 35,52 32,56 29,52" fill="#e11d48"/>
+            <path d="M18 28 Q22 10 34 11 Q46 12 46 28 Z" fill="#e11d48"/>
+            <circle cx="32" cy="33" r="12.8" fill="#fff5f5"/>
+            <path d="M20 27 Q32 18 44 27 L41 17 Q32 12 23 17 Z" fill="#f43f5e"/>
+            <polygon points="24,31 29,33 24,34.5" fill="#d97706"/>
+            <polygon points="40,31 35,33 40,34.5" fill="#d97706"/>
+            <polygon points="23,36 24.5,38 23,40 21.5,38" fill="#ec4899"/>
+            <path d="M40 36 Q42 38.5 40 40.5 Q38 38.5 40 36 Z" fill="#06b6d4"/>
+            <path d="M27 40.5 Q32 43.5 37 39.5" fill="none" stroke="#be123c" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          alluka: `
+            <circle cx="32" cy="32" r="29" fill="#2e1065" stroke="#c084fc" stroke-width="2.5"/>
+            <path d="M16 44 Q15 16 32 15 Q49 16 48 44 Z" fill="#0f172a"/>
+            <rect x="20" y="18" width="24" height="5" rx="2.5" fill="#f8fafc" stroke="#c084fc" stroke-width="1"/>
+            <circle cx="24" cy="20.5" r="2.2" fill="#f472b6"/>
+            <circle cx="32" cy="20.5" r="2.2" fill="#facc15"/>
+            <circle cx="40" cy="20.5" r="2.2" fill="#38bdf8"/>
+            <circle cx="32" cy="34" r="12" fill="#fff1e6"/>
+            <ellipse cx="27" cy="34" rx="2.6" ry="3.2" fill="#1e293b"/>
+            <ellipse cx="37" cy="34" rx="2.6" ry="3.2" fill="#1e293b"/>
+            <circle cx="27.8" cy="32.8" r="1.1" fill="#ffffff"/>
+            <circle cx="37.8" cy="32.8" r="1.1" fill="#ffffff"/>
+            <ellipse cx="23" cy="37.5" rx="2.3" ry="1.4" fill="#f9a8d4"/>
+            <ellipse cx="41" cy="37.5" rx="2.3" ry="1.4" fill="#f9a8d4"/>
+            <path d="M28 40 Q32 43 36 40" fill="none" stroke="#9d174d" stroke-width="1.6" stroke-linecap="round"/>
+          `,
+          chrollo: `
+            <circle cx="32" cy="32" r="29" fill="#1e1b4b" stroke="#a855f7" stroke-width="2.5"/>
+            <path d="M18 49 Q32 42 46 49 L46 56 L18 56 Z" fill="#1e1b4b" stroke="#e2e8f0" stroke-width="1.5"/>
+            <circle cx="32" cy="33" r="13" fill="#f8e7d6"/>
+            <path d="M19 29 Q21 15 32 14 Q43 15 45 29 Q38 22 32 22 Q26 22 19 29 Z" fill="#0f172a"/>
+            <path d="M32 22 L32 28 M29.5 25 L34.5 25" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="19" cy="37" r="2.4" fill="#38bdf8"/>
+            <circle cx="45" cy="37" r="2.4" fill="#38bdf8"/>
+            <ellipse cx="27" cy="34" rx="2.4" ry="2.8" fill="#334155"/>
+            <ellipse cx="37" cy="34" rx="2.4" ry="2.8" fill="#334155"/>
+            <circle cx="27.7" cy="33.2" r="0.9" fill="#ffffff"/>
+            <circle cx="37.7" cy="33.2" r="0.9" fill="#ffffff"/>
+            <path d="M28 40.5 Q32 42 36 40.5" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/>
+          `,
+          netero: `
+            <circle cx="32" cy="32" r="29" fill="#451a03" stroke="#f59e0b" stroke-width="2.5"/>
+            <path d="M32 7 L28 19 L36 19 Z" fill="#f8fafc"/>
+            <circle cx="32" cy="32" r="13" fill="#fde6c4"/>
+            <path d="M23 38 Q32 54 41 38 Q36 43 32 43 Q28 43 23 38 Z" fill="#f8fafc"/>
+            <path d="M22 36 Q32 39 42 36" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+            <path d="M24 30 Q27 27.5 30 30 M34 30 Q37 27.5 40 30" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="19" cy="35" r="2.5" fill="#fde6c4"/>
+            <circle cx="45" cy="35" r="2.5" fill="#fde6c4"/>
+            <path d="M28 36.5 Q32 39 36 36.5" fill="none" stroke="#92400e" stroke-width="1.5" stroke-linecap="round"/>
+          `
+        };
+        const body = shapes[satId] || shapes.gon;
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">${body}</svg>`;
+      }
+
+      const SATELLITE_IMG_CACHE = {};
+      function preloadSatelliteImages() {
+        SATELLITE_HUNTERS.forEach(sat => {
+          if (SATELLITE_IMG_CACHE[sat.id]) return;
+          const img = new Image();
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(getSatelliteHunterSVG(sat.id, 64));
+          SATELLITE_IMG_CACHE[sat.id] = img;
+        });
+      }
+      preloadSatelliteImages();
+
+      let satellitePreviewUntil = 0;
+
+      function getActiveSatellitesForCanvas(level) {
+        const previewing = Date.now() < satellitePreviewUntil;
+        if (previewing) return SATELLITE_HUNTERS.slice(0, 6);
+        return SATELLITE_HUNTERS.filter(s => level >= s.unlockLevel);
+      }
+
+      function assignSatelliteHost(satId, hostNodeId) {
+        if (!requireEdit()) return;
+        const sat = SATELLITE_HUNTERS.find(s => s.id === satId);
+        if (!sat) return;
+        const stats = getOverallStats();
+        if (stats.level < sat.unlockLevel) {
+          showToast(`🔒 升到 Lv.${sat.unlockLevel} 即可解鎖【${sat.name}】獵人衛星公仔！`);
+          return;
+        }
+        const host = state.nodes.find(n => n.id === hostNodeId) || state.nodes.find(n => n.id === 'core');
+        if (!host) return;
+        ensureProgressionShape(state);
+        state.progression.satelliteHosts[satId] = host.id;
+        saveState(true);
+        playTone('capture');
+        const pos = getNodeDisplayPos(host, state.viewMode === 'neural' ? getNeuralPositions() : null);
+        spawnBurst(pos.x, pos.y, sat.color, 20);
+        spawnFloatingText(pos.x, pos.y - 36, `🛰️ ${sat.name} 進駐！`, sat.color);
+        if (selectedNodeId) renderInspector();
+        if (state.viewMode === 'rewards') renderRewardsView();
+        showToast(`🛰️ 【${sat.name}】已飛去環繞「${host.title}」囉！`);
+      }
+
+      function startSatellitePreview() {
+        satellitePreviewUntil = Date.now() + 12000;
+        setViewMode('mindmap');
+        fitView();
+        playTone('evolve');
+        showToast('🛰️ 試看展示 12 秒！小傑、奇犽、酷拉皮卡、雷歐力、比絲吉、西索正在環繞星球（正式依 Lv.3/6/9/12/15/18 解鎖）！');
+      }
+
       function createDefaultProgression() {
         return {
           totalXp: 0,
@@ -2272,6 +2481,7 @@
           doubleActiveDay: '',
           pendingSpins: 1,
           wheelLog: [],
+          satelliteHosts: getDefaultSatelliteHosts(),
           starterPackGranted: true
         };
       }
@@ -2290,6 +2500,7 @@
         if (typeof p.doubleActiveDay !== 'string') p.doubleActiveDay = '';
         if (typeof p.pendingSpins !== 'number' || p.pendingSpins < 0) p.pendingSpins = 0;
         if (!Array.isArray(p.wheelLog)) p.wheelLog = [];
+        p.satelliteHosts = Object.assign(getDefaultSatelliteHosts(), (p.satelliteHosts && typeof p.satelliteHosts === 'object') ? p.satelliteHosts : {});
         if (!p.starterPackGranted) {
           p.shieldCards = Math.max(1, p.shieldCards);
           p.doubleCards = Math.max(1, p.doubleCards);
@@ -3414,11 +3625,13 @@
             if (lv % 2 === 0) doubleGained++;
           }
           if (doubleGained > 0) state.progression.doubleCards = (state.progression.doubleCards || 0) + doubleGained;
+          const newlyUnlockedSats = SATELLITE_HUNTERS.filter(s => s.unlockLevel > prevLv && s.unlockLevel <= stats.level);
+          const satMsg = newlyUnlockedSats.length > 0 ? `＋🛰️解鎖獵人衛星【${newlyUnlockedSats.map(s => s.name).join('、')}】` : '';
           saveState(true);
           playTone('evolve');
           spawnBurst(0, 0, '#facc15', 44);
-          spawnFloatingText(0, -30, `⭐ 晉級 Lv.${stats.level}！+${chestCoins} 戒尼`, '#facc15');
-          showToast(`⭐ 恭喜獵人晉級 Lv.${stats.level}【${stats.rankTitle}】！獲得 +${chestCoins} 戒尼＋🛡️念力護盾＋🎡幸運轉盤抽獎${doubleGained > 0 ? '＋⚡雙倍卡' : ''}！`);
+          spawnFloatingText(0, -30, newlyUnlockedSats.length > 0 ? `🛰️ 解鎖 ${newlyUnlockedSats[0].name} 衛星！` : `⭐ 晉級 Lv.${stats.level}！+${chestCoins} 戒尼`, '#facc15');
+          showToast(`⭐ 恭喜獵人晉級 Lv.${stats.level}【${stats.rankTitle}】！獲得 +${chestCoins} 戒尼＋🛡️念力護盾＋🎡轉盤${doubleGained > 0 ? '＋⚡雙倍卡' : ''}${satMsg}！`);
           setTimeout(() => { openLuckyWheelModal(); }, 650);
         }
 
@@ -4826,6 +5039,96 @@
           }
         });
 
+        // 3.2. Orbiting Achievement Hunter x Hunter Satellites (Lv.3, 6, 9, 12, 15, 18, 21, 24, 27...)
+        ensureProgressionShape(state);
+        const activeSats = getActiveSatellitesForCanvas(stats.level);
+        if (activeSats.length > 0) {
+          const satGroups = new Map();
+          const hostMap = state.progression.satelliteHosts || {};
+          activeSats.forEach(sat => {
+            let hid = hostMap[sat.id] || sat.defaultHost || 'core';
+            if (!nodeById.has(hid)) hid = 'core';
+            if (!satGroups.has(hid)) satGroups.set(hid, []);
+            satGroups.get(hid).push(sat);
+          });
+
+          satGroups.forEach((satList, hostId) => {
+            const hostNode = nodeById.get(hostId);
+            if (!hostNode) return;
+            const hp = getNodeDisplayPos(hostNode, nMap);
+            const hr = getNodeRadius(hostNode);
+            const orbitR = hr + (hostNode.kind === 'core' ? 44 : 34) + (satList.length > 3 ? 10 : 0);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(hp.x, hp.y, orbitR, 0, Math.PI * 2);
+            ctx.strokeStyle = isLight ? 'rgba(139, 92, 246, 0.28)' : 'rgba(192, 132, 252, 0.30)';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 5]);
+            ctx.stroke();
+            ctx.restore();
+
+            const baseSpeed = satList.length === 1 ? satList[0].speed : 0.68;
+            satList.forEach((sat, idx) => {
+              const phaseOffset = (idx * Math.PI * 2) / satList.length;
+              const angle = phaseOffset + animTime * baseSpeed;
+              const bob = Math.sin(animTime * 3.4 + idx * 1.7) * 2.5;
+              const sx = hp.x + Math.cos(angle) * orbitR;
+              const sy = hp.y + Math.sin(angle) * orbitR + bob;
+              const spriteSize = 36;
+
+              ctx.save();
+              for (let t = 1; t <= 3; t++) {
+                const ta = angle - t * 0.14;
+                const tx = hp.x + Math.cos(ta) * orbitR;
+                const ty = hp.y + Math.sin(ta) * orbitR + bob * (1 - t * 0.2);
+                ctx.beginPath();
+                ctx.arc(tx, ty, 3.2 - t * 0.7, 0, Math.PI * 2);
+                ctx.fillStyle = sat.color;
+                ctx.globalAlpha = 0.55 - t * 0.14;
+                ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+
+              const aura = ctx.createRadialGradient(sx, sy, 4, sx, sy, spriteSize * 0.68);
+              aura.addColorStop(0, sat.glow);
+              aura.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.beginPath();
+              ctx.arc(sx, sy, spriteSize * 0.68, 0, Math.PI * 2);
+              ctx.fillStyle = aura;
+              ctx.fill();
+
+              const img = SATELLITE_IMG_CACHE[sat.id];
+              if (img && img.complete && img.naturalWidth > 0) {
+                ctx.drawImage(img, sx - spriteSize / 2, sy - spriteSize / 2, spriteSize, spriteSize);
+              } else {
+                ctx.beginPath();
+                ctx.arc(sx, sy, spriteSize / 2 - 2, 0, Math.PI * 2);
+                ctx.fillStyle = sat.color;
+                ctx.fill();
+              }
+
+              ctx.font = '800 9.5px "Noto Sans TC", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const tagText = sat.name;
+              const tw = ctx.measureText(tagText).width + 8;
+              const ty = sy + spriteSize / 2 + 7;
+              ctx.fillStyle = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(7,17,36,0.88)';
+              ctx.strokeStyle = sat.color;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(sx - tw / 2, ty - 6.5, tw, 13, 6);
+              else ctx.rect(sx - tw / 2, ty - 6.5, tw, 13);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = isLight ? '#0f172a' : '#f8fafc';
+              ctx.fillText(tagText, sx, ty + 0.5);
+              ctx.restore();
+            });
+          });
+        }
+
         // 3.5. Active Hunter x Hunter Enemies (Phantom Troupe, Hisoka & Chimera Ants!)
         ensureDefenseShape(state);
         if (state.defense.invasions.length > 0) {
@@ -5229,6 +5532,27 @@
         document.querySelectorAll('#typeGrid .type-btn').forEach(btn => {
           btn.classList.toggle('selected', btn.dataset.type === node.type);
         });
+
+        const satListEl = document.getElementById('inspSatelliteList');
+        if (satListEl) {
+          ensureProgressionShape(state);
+          const curLv = getOverallStats().level;
+          const hostMap = state.progression.satelliteHosts || {};
+          satListEl.innerHTML = SATELLITE_HUNTERS.map(sat => {
+            const unlocked = curLv >= sat.unlockLevel;
+            const here = (hostMap[sat.id] || sat.defaultHost || 'core') === node.id;
+            return `<button type="button" data-insp-sat="${sat.id}" style="
+              display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px;
+              font-size:11.5px; font-weight:800; cursor:pointer;
+              border:1.5px solid ${here && unlocked ? sat.color : (unlocked ? 'rgba(148,163,184,0.36)' : 'rgba(148,163,184,0.2)')};
+              background:${here && unlocked ? 'rgba(168,85,247,0.26)' : 'rgba(8,16,33,0.72)'};
+              color:${unlocked ? '#f8fafc' : '#94a3b8'}; opacity:${unlocked ? 1 : 0.62};
+            " title="${unlocked ? `派駐${sat.name}來環繞這顆星球` : `升至 Lv.${sat.unlockLevel} 解鎖`}">
+              <span style="display:inline-flex; width:20px; height:20px;">${getSatelliteHunterSVG(sat.id, 20)}</span>
+              <span>${sat.name}${here && unlocked ? ' ✓' : (unlocked ? '' : ` Lv.${sat.unlockLevel}`)}</span>
+            </button>`;
+          }).join('');
+        }
 
         const related = state.synapses.filter(s => s.from === node.id || s.to === node.id);
         const synList = document.getElementById('inspSynapseList');
@@ -5678,6 +6002,59 @@
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px;">
                 ${skinButtons}
               </div>
+            </div>
+          </div>
+
+          <!-- Level-Up Orbiting Hunter x Hunter Satellite Figurines Achievement Gallery -->
+          <div class="section-card" style="border-color:rgba(192,132,252,0.44); background:linear-gradient(135deg, rgba(34,197,94,0.10), rgba(168,85,247,0.12), rgba(14,27,52,0.96));">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <h2 style="margin:0; font-size:18px; font-weight:900; color:#e9d5ff;">🛰️ 升等解鎖成就・獵人 Q 版小公仔衛星圖鑑（每升 3 級解鎖！）</h2>
+                <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">
+                  升到 <strong>Lv.3、6、9、12、15、18（以及 Lv.21、24、27 傳說彩蛋！）</strong>就會解鎖超可愛獵人夥伴小公仔，像衛星一樣圍繞在梓庭自己選的星球旁邊！
+                </div>
+              </div>
+              <button type="button" class="primary-btn" data-preview-satellites="1" style="background:linear-gradient(135deg,#22c55e,#a855f7); color:#ffffff; min-height:38px;">
+                👁️ 試看公仔環繞星圖 (12秒)
+              </button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+              ${SATELLITE_HUNTERS.map(sat => {
+                const unlocked = stats.level >= sat.unlockLevel;
+                const hostMap = prog.satelliteHosts || {};
+                const curHostId = hostMap[sat.id] || sat.defaultHost || 'core';
+                const planetOpts = state.nodes.map(nd => {
+                  const prefix = nd.kind === 'core' ? '🌟 ' : (nd.kind === 'hub' ? '🪐 ' : '• ');
+                  return `<option value="${nd.id}" ${nd.id === curHostId ? 'selected' : ''}>${prefix}${nd.title}</option>`;
+                }).join('');
+                return `
+                  <div style="padding:11px; border-radius:13px; background:rgba(8,16,33,0.78); border:1.5px solid ${unlocked ? sat.color : 'rgba(148,163,184,0.24)'}; display:flex; flex-direction:column; gap:8px; opacity:${unlocked ? 1 : 0.78};">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <div style="width:52px; height:52px; flex-shrink:0; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 0 14px ${unlocked ? sat.glow : 'rgba(0,0,0,0.2)'}; filter:${unlocked ? 'none' : 'grayscale(0.55)'};">
+                        ${getSatelliteHunterSVG(sat.id, 52)}
+                      </div>
+                      <div style="min-width:0; flex:1;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                          <span style="font-size:15px; font-weight:900; color:${unlocked ? '#f8fafc' : '#cbd5e1'};">${sat.name}</span>
+                          <span style="font-size:11px; font-weight:900; padding:2px 7px; border-radius:999px; background:${unlocked ? 'rgba(34,197,94,0.2)' : 'rgba(148,163,184,0.16)'}; color:${unlocked ? '#86efac' : '#fde047'};">
+                            ${unlocked ? `✓ Lv.${sat.unlockLevel}` : `🔒 Lv.${sat.unlockLevel}`}
+                          </span>
+                        </div>
+                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${sat.tag}</div>
+                        <div style="font-size:11px; color:${unlocked ? '#7dd3fc' : '#fca5a5'}; font-weight:700; margin-top:2px;">
+                          ${unlocked ? '🛰️ 已解鎖・可自由指定環繞星球' : `再升 ${sat.unlockLevel - stats.level} 級即可解鎖！`}
+                        </div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span style="font-size:11.5px; font-weight:800; color:#cbd5e1; white-space:nowrap;">環繞星球：</span>
+                      <select data-sat-host="${sat.id}" class="select-input" style="flex:1; min-width:0; padding:5px 8px; font-size:12px;" ${unlocked ? '' : 'disabled'}>
+                        ${planetOpts}
+                      </select>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
 
@@ -6569,6 +6946,12 @@
         toggleLinkMode(true, src);
       });
 
+      document.getElementById('inspSatelliteList').addEventListener('click', (e) => {
+        const satBtn = e.target.closest('[data-insp-sat]');
+        if (!satBtn || !selectedNodeId) return;
+        assignSatelliteHost(satBtn.dataset.inspSat, selectedNodeId);
+      });
+
       document.getElementById('inspSynapseList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-del-syn]');
         if (!btn || !requireEdit()) return;
@@ -6707,6 +7090,13 @@
         }
       });
 
+      document.getElementById('rewardsContainer').addEventListener('change', (e) => {
+        const satSelect = e.target.closest('[data-sat-host]');
+        if (satSelect) {
+          assignSatelliteHost(satSelect.dataset.satHost, satSelect.value);
+        }
+      });
+
       // Rewards & Milestones View Delegated Events
       document.getElementById('rewardsContainer').addEventListener('click', (e) => {
         const switchDayBtn = e.target.closest('[data-switch-day]');
@@ -6717,6 +7107,10 @@
         }
         if (e.target.closest('[data-open-wheel]')) {
           openLuckyWheelModal();
+          return;
+        }
+        if (e.target.closest('[data-preview-satellites]')) {
+          startSatellitePreview();
           return;
         }
         const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-toggle-weekly-task], [data-activate-double], [data-gift-spin], [data-select-skin], [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-skill], [data-gifted-check], #btnLogTrackSec, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
