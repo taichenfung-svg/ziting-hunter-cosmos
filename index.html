@@ -989,6 +989,7 @@
       </nav>
 
       <div class="hud-actions">
+        <button id="btnGagaGame" class="icon-btn" title="嘎嘎特攻 15 分鐘小遊戲：兌換手機/Switch 或認真複習 30 分鐘解鎖！" style="border-color:rgba(52,211,153,0.45); background:rgba(16,185,129,0.14); color:#6ee7b7;">🦆 嘎嘎特攻</button>
         <button id="btnLuckyWheel" class="icon-btn" title="獵人升級幸運轉盤：每次升級獲得 1 次抽獎機會！" style="border-color:rgba(250,204,21,0.5); background:rgba(250,204,21,0.14); color:#fde047;">🎡 轉盤</button>
         <button id="btnDefenseRadar" class="icon-btn defense-safe" title="獵人念力圓・防衛雷達：監控鋼琴／小提琴週間 2 天未練＆作業評量缺交！">🛡️ 念力結界安全</button>
         <button id="btnSyncStatus" class="icon-btn" title="點擊立即從雲端重新同步最新進度">☁️ 連線中...</button>
@@ -1443,6 +1444,63 @@
         <div id="defenseLogList" style="display:flex; flex-direction:column; gap:6px; max-height:145px; overflow-y:auto;"></div>
       </div>
     </div>
+  </div>
+
+  <!-- Gaga Strike (嘎嘎特攻) Mini-Game Launcher Modal -->
+  <div id="gagaLauncherModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:520px; border-color:rgba(52,211,153,0.65); max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 style="margin:0; font-size:18px; font-weight:900; color:#6ee7b7;">🦆 嘎嘎特攻・獵人特訓防衛戰（15分鐘小遊戲）</h2>
+        <button class="secondary-btn" data-close="gagaLauncherModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; background:rgba(16,185,129,0.14); border:1.5px solid rgba(52,211,153,0.4);">
+        <div>
+          <div style="font-size:12px; color:#a7f3d0; font-weight:800;">🎟️ 目前持有特攻通行券</div>
+          <div id="gagaTicketCountText" style="font-size:22px; font-weight:900; color:#facc15; line-height:1.2;">0 張</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px; color:#94a3b8; font-weight:700;">🏆 歷史最佳戰績</div>
+          <div id="gagaBestStatsText" style="font-size:12px; color:#e2e8f0; font-weight:800;">最佳第 0 波・最高 0 分・通關 0 次</div>
+        </div>
+      </div>
+
+      <button id="btnGagaUseTicket" type="button" class="primary-btn" style="width:100%; font-size:15px; background:linear-gradient(135deg,#10b981,#059669); color:#fff;">🔒 尚未獲得通行券（請由下方解鎖）</button>
+
+      <!-- Unlock Path A: Study / Workbook 30 min -->
+      <div style="padding:12px; border-radius:14px; background:rgba(30,41,59,0.72); border:1.5px solid rgba(56,189,248,0.4); display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="font-size:13.5px; font-weight:900; color:#7dd3fc;">📚 解鎖管道 1：完成自修評量／認真複習期末考 30 分鐘</div>
+          <div id="gagaStudyClock" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:18px; font-weight:900; color:#fde047; background:rgba(15,23,42,0.85); padding:3px 10px; border-radius:8px; border:1px solid rgba(250,204,21,0.45);">30:00</div>
+        </div>
+        <div style="font-size:11.5px; color:#cbd5e1; line-height:1.45;">倒數完成 30 分鐘自動發放 <strong>+1 張特攻券</strong>；若已完成各科評量或資優班複習，也可請爸媽按下方確認鍵直接領券！</div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnGagaStudyToggle" type="button" class="secondary-btn" style="flex:1.4; border-color:rgba(56,189,248,0.55); color:#bae6fd;">▶️ 啟動 30 分鐘認真複習</button>
+          <button id="btnGagaStudyReset" type="button" class="secondary-btn" style="flex:0.5;">↺ 重設</button>
+        </div>
+        <button id="btnGagaStudyConfirm" type="button" class="secondary-btn" style="width:100%; border-color:rgba(250,204,21,0.55); background:rgba(250,204,21,0.12); color:#fde047; font-weight:900;">✅ 已完成評量／複習 30 分鐘（家長確認 +1 券）</button>
+      </div>
+
+      <!-- Unlock Path B: Mobile / Switch 30-min Alternative -->
+      <div style="padding:12px; border-radius:14px; background:rgba(30,41,59,0.72); border:1.5px solid rgba(244,114,182,0.4); display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:13.5px; font-weight:900; color:#f9a8d4;">🎮 解鎖管道 2：兌換 30 分鐘手機／Switch 時改玩嘎嘎特攻</div>
+        <div style="font-size:11.5px; color:#cbd5e1; line-height:1.45;">與「手機遊戲／Switch 30 分鐘」相同門檻（今日學業 ≥80% 且花費 180 戒尼），直接啟動 15 分鐘嘎嘎特攻！</div>
+        <button id="btnGagaBuyPlay" type="button" class="secondary-btn" style="width:100%; border-color:rgba(244,114,182,0.55); background:rgba(236,72,153,0.16); color:#fbcfe8; font-weight:900;">🪙 花費 180 戒尼直接開戰（取代手機／Switch 30 分）</button>
+      </div>
+
+      <div style="font-size:11.5px; color:#94a3b8; line-height:1.5; background:rgba(15,23,42,0.65); padding:9px 11px; border-radius:10px; border:1px solid rgba(148,163,184,0.2);">
+        💡 <strong style="color:#e2e8f0;">玩法特色：</strong>戰前查看怪物屬性與 Boss 抗性，搭配 <strong>2前排＋2後排鴨鴨特攻</strong>（同屬性共鳴 +35%）與鑲嵌寶石；對戰中滑動角色射擊、點擊防禦塔與終極大招，升級 <strong>肉鴿 3 選 1 技能</strong> 突破 8 波關卡！<strong>單局嚴格限制 15 分鐘內結束</strong>，保護眼睛與作息。
+      </div>
+    </div>
+  </div>
+
+  <!-- Gaga Strike Full-Screen In-App Game Overlay (iPad PWA Friendly) -->
+  <div id="gagaGameOverlay" style="display:none; position:fixed; inset:0; z-index:9999; background:#040915; flex-direction:column; padding-top:env(safe-area-inset-top, 0px);">
+    <div style="height:38px; flex:0 0 38px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; background:rgba(7,17,36,0.96); border-bottom:1px solid rgba(52,211,153,0.35);">
+      <span style="font-size:12.5px; font-weight:900; color:#6ee7b7;">🦆 嘎嘎特攻・15分鐘限時特訓（內嵌模式）</span>
+      <button id="btnCloseGagaOverlay" type="button" style="padding:4px 10px; border-radius:8px; border:1px solid rgba(248,113,113,0.55); background:rgba(239,68,68,0.18); color:#fecaca; font-size:12px; font-weight:900; cursor:pointer;">✕ 返回星圖</button>
+    </div>
+    <iframe id="gagaGameFrame" title="嘎嘎特攻小遊戲" style="flex:1; width:100%; border:none; background:#071124;" allow="autoplay"></iframe>
   </div>
 
   <!-- Hunter Level-Up Lucky Wheel Modal (Gacha!) -->
@@ -2482,6 +2540,8 @@
           pendingSpins: 1,
           wheelLog: [],
           satelliteHosts: getDefaultSatelliteHosts(),
+          gagaTickets: 0,
+          gagaStats: { plays: 0, wins: 0, bestScore: 0, bestWave: 0 },
           starterPackGranted: true
         };
       }
@@ -2501,6 +2561,8 @@
         if (typeof p.pendingSpins !== 'number' || p.pendingSpins < 0) p.pendingSpins = 0;
         if (!Array.isArray(p.wheelLog)) p.wheelLog = [];
         p.satelliteHosts = Object.assign(getDefaultSatelliteHosts(), (p.satelliteHosts && typeof p.satelliteHosts === 'object') ? p.satelliteHosts : {});
+        if (typeof p.gagaTickets !== 'number' || p.gagaTickets < 0) p.gagaTickets = 0;
+        if (!p.gagaStats || typeof p.gagaStats !== 'object') p.gagaStats = { plays: 0, wins: 0, bestScore: 0, bestWave: 0 };
         if (!p.starterPackGranted) {
           p.shieldCards = Math.max(1, p.shieldCards);
           p.doubleCards = Math.max(1, p.doubleCards);
@@ -3666,6 +3728,13 @@
           wheelBtn.style.borderColor = spins > 0 ? '#facc15' : 'rgba(250,204,21,0.4)';
           wheelBtn.style.background = spins > 0 ? 'rgba(250,204,21,0.28)' : 'rgba(250,204,21,0.12)';
         }
+        const gagaBtn = document.getElementById('btnGagaGame');
+        if (gagaBtn) {
+          const tks = state.progression.gagaTickets || 0;
+          gagaBtn.textContent = tks > 0 ? `🦆 嘎嘎特攻 (${tks})` : '🦆 嘎嘎特攻';
+          gagaBtn.style.borderColor = tks > 0 ? '#34d399' : 'rgba(52,211,153,0.45)';
+          gagaBtn.style.background = tks > 0 ? 'rgba(16,185,129,0.28)' : 'rgba(16,185,129,0.14)';
+        }
 
         // Highlight active week pill & day pill & sync dates for selected week (w14 / w15 / w16)
         const curWid = state.activeWeekId || getDefaultWeekIdForToday();
@@ -3877,6 +3946,166 @@
               </div>`).join('');
         }
         drawLuckyWheel(wheelRotation);
+      }
+
+      // === Gaga Strike (嘎嘎特攻 15-Min Mini-Game Plugin) ===
+      let gagaStudyTimerSec = 30 * 60;
+      let gagaStudyTimerHandle = null;
+
+      function formatGagaClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function updateGagaStudyTimerUI() {
+        const el = document.getElementById('gagaStudyClock');
+        const btn = document.getElementById('btnGagaStudyToggle');
+        if (el) el.textContent = formatGagaClock(gagaStudyTimerSec);
+        if (btn) btn.textContent = gagaStudyTimerHandle ? '⏸️ 暫停複習計時' : '▶️ 啟動 30 分鐘認真複習';
+      }
+
+      function toggleGagaStudyTimer() {
+        if (gagaStudyTimerHandle) {
+          clearInterval(gagaStudyTimerHandle);
+          gagaStudyTimerHandle = null;
+          updateGagaStudyTimerUI();
+          playTone('click');
+          return;
+        }
+        if (gagaStudyTimerSec <= 0) gagaStudyTimerSec = 30 * 60;
+        playTone('step');
+        gagaStudyTimerHandle = setInterval(() => {
+          gagaStudyTimerSec = Math.max(0, gagaStudyTimerSec - 1);
+          updateGagaStudyTimerUI();
+          if (gagaStudyTimerSec <= 0) {
+            clearInterval(gagaStudyTimerHandle);
+            gagaStudyTimerHandle = null;
+            gagaStudyTimerSec = 30 * 60;
+            ensureProgressionShape(state);
+            state.progression.gagaTickets = (state.progression.gagaTickets || 0) + 1;
+            const examNode = state.nodes.find(n => n.id === 't-exam');
+            if (examNode && (examNode.progress || 0) < 100) examNode.progress = 100;
+            saveState(canEdit());
+            updateHUD(true);
+            renderGagaLauncherModal();
+            playTone('evolve');
+            showToast('🎉 認真複習滿 30 分鐘！獲得 +1 張「🦆 嘎嘎特攻 15 分鐘通行券」！');
+          }
+        }, 1000);
+        updateGagaStudyTimerUI();
+      }
+
+      function resetGagaStudyTimer() {
+        if (gagaStudyTimerHandle) {
+          clearInterval(gagaStudyTimerHandle);
+          gagaStudyTimerHandle = null;
+        }
+        gagaStudyTimerSec = 30 * 60;
+        updateGagaStudyTimerUI();
+        playTone('click');
+      }
+
+      function grantStudyGagaTicket() {
+        if (!requireEdit()) return;
+        ensureProgressionShape(state);
+        state.progression.gagaTickets = (state.progression.gagaTickets || 0) + 1;
+        const examNode = state.nodes.find(n => n.id === 't-exam');
+        if (examNode && (examNode.progress || 0) < 100) examNode.progress = 100;
+        saveState(true);
+        updateHUD(true);
+        renderGagaLauncherModal();
+        playTone('capture');
+        showToast('🎫 已確認完成評量／認真複習 30 分鐘！獲得 +1 張「🦆 嘎嘎特攻」15 分鐘通行券！');
+      }
+
+      function redeemSwitchForGagaStrike() {
+        if (!requireEdit()) return;
+        const sw = state.rewards.find(x => x.id === 'zrw-1');
+        const cost = sw ? sw.cost : 180;
+        const stats = getOverallStats();
+        if (!stats.switchUnlocked) {
+          showToast('🔒 先把今日強化系學業（作業＋自修＋評量）完成到 80%，才能兌換手機／Switch 或嘎嘎特攻喔！');
+          return;
+        }
+        if (state.walletPoints < cost) {
+          showToast(`戒尼還差 ${cost - state.walletPoints} 戒尼（需 ${cost} 戒尼）！`);
+          return;
+        }
+        state.walletPoints -= cost;
+        state.redemptionLog.unshift({
+          title: '🦆 嘎嘎特攻小遊戲 15 分鐘（取代手機／Switch 30 分）',
+          cost,
+          time: new Date().toLocaleDateString('zh-TW')
+        });
+        saveState(true);
+        updateHUD(false);
+        if (state.viewMode === 'rewards') renderRewardsView();
+        closeModal('gagaLauncherModal');
+        launchGagaStrikeGame('paid');
+      }
+
+      function launchGagaStrikeGame(mode = 'ticket') {
+        ensureProgressionShape(state);
+        if (mode === 'ticket') {
+          if (!requireEdit()) return;
+          if ((state.progression.gagaTickets || 0) <= 0) {
+            showToast('目前沒有嘎嘎特攻通行券！先完成 30 分鐘認真複習／評量，或用 180 戒尼兌換喔！');
+            return;
+          }
+          state.progression.gagaTickets = Math.max(0, state.progression.gagaTickets - 1);
+          saveState(true);
+          updateHUD(false);
+        }
+        closeModal('gagaLauncherModal');
+        const overlay = document.getElementById('gagaGameOverlay');
+        const frame = document.getElementById('gagaGameFrame');
+        if (frame && overlay) {
+          const pname = encodeURIComponent((state.trainerName || '梓庭').replace(/獵人$/, ''));
+          frame.src = `./gaga-strike.html?theme=hunter&player=${pname}&t=${Date.now()}`;
+          overlay.style.display = 'flex';
+          playTone('evolve');
+        }
+      }
+
+      function closeGagaStrikeOverlay() {
+        const overlay = document.getElementById('gagaGameOverlay');
+        const frame = document.getElementById('gagaGameFrame');
+        if (overlay) overlay.style.display = 'none';
+        if (frame) frame.src = 'about:blank';
+        updateHUD(false);
+      }
+
+      function renderGagaLauncherModal() {
+        ensureProgressionShape(state);
+        const tickets = state.progression.gagaTickets || 0;
+        const gs = state.progression.gagaStats || { plays: 0, wins: 0, bestScore: 0, bestWave: 0 };
+        const stats = getOverallStats();
+        const sw = state.rewards.find(x => x.id === 'zrw-1');
+        const cost = sw ? sw.cost : 180;
+        const ticketEl = document.getElementById('gagaTicketCountText');
+        const statsEl = document.getElementById('gagaBestStatsText');
+        const useBtn = document.getElementById('btnGagaUseTicket');
+        const buyBtn = document.getElementById('btnGagaBuyPlay');
+        if (ticketEl) ticketEl.textContent = `${tickets} 張`;
+        if (statsEl) statsEl.textContent = `最佳第 ${gs.bestWave || 0} 波・最高 ${gs.bestScore || 0} 分・通關 ${gs.wins || 0} 次`;
+        if (useBtn) {
+          useBtn.disabled = tickets <= 0;
+          useBtn.style.opacity = tickets > 0 ? '1' : '0.5';
+          useBtn.textContent = tickets > 0 ? `🚀 使用 1 張通行券・立刻開戰！(剩 ${tickets} 張)` : '🔒 尚未獲得通行券（請由下方解鎖）';
+        }
+        if (buyBtn) {
+          const canPay = stats.switchUnlocked && state.walletPoints >= cost;
+          buyBtn.textContent = !stats.switchUnlocked
+            ? `🔒 需先完成今日學業 80%（${cost} 戒尼）`
+            : (state.walletPoints >= cost ? `💰 花費 ${cost} 戒尼直接開戰（取代 Switch 30 分）` : `戒尼還差 ${cost - state.walletPoints} 戒尼`);
+          buyBtn.style.opacity = canPay ? '1' : '0.6';
+        }
+        updateGagaStudyTimerUI();
+      }
+
+      function openGagaLauncherModal() {
+        renderGagaLauncherModal();
+        openModal('gagaLauncherModal');
       }
 
       function openLuckyWheelModal() {
@@ -5751,6 +5980,14 @@
             </div>
           </div>
 
+          <div class="section-card" style="border-color:rgba(52,211,153,0.45); background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(14,27,52,0.95)); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:14.5px; font-weight:900; color:#6ee7b7;">🦆 完成自修評量／認真複習期末考 30 分鐘 → 解鎖「嘎嘎特攻」小遊戲！</div>
+              <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">倒數複習 30 分鐘或完成評量請爸媽確認，即可獲得特攻通行券進入 15 分鐘限時防衛戰（目前持有 <strong style="color:#facc15;">${state.progression?.gagaTickets || 0}</strong> 張）。</div>
+            </div>
+            <button type="button" class="primary-btn" data-open-gaga="1" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff; white-space:nowrap;">🦆 開啟複習計時／進入遊戲</button>
+          </div>
+
           <div class="section-card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid rgba(148,163,184,0.18);">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
@@ -5902,9 +6139,12 @@
               <div style="font-size:15px; font-weight:800; margin-top:6px;">${r.title}</div>
               <div style="font-size:12px; color:var(--muted-foreground, #94a3b8); margin-top:3px;">${r.note}</div>
             </div>
-            <button class="${isReady ? 'primary-btn' : 'secondary-btn'}" data-redeem="${r.id}" style="width:100%; opacity:${isReady ? 1 : 0.65};">
-              ${lockedByLevel ? `🔒 需達 Lv.${minLv} 解鎖` : (lockedBySchool ? '🔒 先破今日學業80%' : (canAfford ? '🎁 立即兌換' : `還差 ${r.cost - state.walletPoints} 戒尼`))}
-            </button>
+            <div style="display:flex; flex-direction:column; gap:6px; width:100%;">
+              <button class="${isReady ? 'primary-btn' : 'secondary-btn'}" data-redeem="${r.id}" style="width:100%; opacity:${isReady ? 1 : 0.65};">
+                ${lockedByLevel ? `🔒 需達 Lv.${minLv} 解鎖` : (lockedBySchool ? '🔒 先破今日學業80%' : (canAfford ? '🎁 立即兌換' : `還差 ${r.cost - state.walletPoints} 戒尼`))}
+              </button>
+              ${isSwitch ? `<button class="secondary-btn" data-redeem-gaga="1" style="width:100%; border-color:rgba(52,211,153,0.55); background:rgba(16,185,129,0.16); color:#6ee7b7; opacity:${isReady ? 1 : 0.65};">🦆 改玩「嘎嘎特攻」小遊戲 (15分)</button>` : ''}
+            </div>
           </div>`;
         }).join('');
 
@@ -7001,6 +7241,12 @@
       document.getElementById('plannerContainer').addEventListener('click', (e) => {
         if (e.target.closest('a')) return;
 
+        if (e.target.closest('[data-open-gaga]')) {
+          openGagaLauncherModal();
+          playTone('click');
+          return;
+        }
+
         const weekBtn = e.target.closest('[data-switch-week]');
         if (weekBtn) {
           switchActiveWeek(weekBtn.dataset.switchWeek);
@@ -7111,6 +7357,14 @@
         }
         if (e.target.closest('[data-preview-satellites]')) {
           startSatellitePreview();
+          return;
+        }
+        if (e.target.closest('[data-redeem-gaga]')) {
+          redeemSwitchForGagaStrike();
+          return;
+        }
+        if (e.target.closest('[data-open-gaga]')) {
+          openGagaLauncherModal();
           return;
         }
         const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-toggle-weekly-task], [data-activate-double], [data-gift-spin], [data-select-skin], [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-skill], [data-gifted-check], #btnLogTrackSec, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
@@ -7525,6 +7779,31 @@
       document.getElementById('btnLuckyWheel').addEventListener('click', openLuckyWheelModal);
       document.getElementById('btnSpinWheel').addEventListener('click', spinLuckyWheel);
       document.getElementById('btnParentGiftSpin').addEventListener('click', grantParentBonusSpin);
+      document.getElementById('btnGagaGame').addEventListener('click', openGagaLauncherModal);
+      document.getElementById('btnGagaUseTicket').addEventListener('click', () => launchGagaStrikeGame('ticket'));
+      document.getElementById('btnGagaBuyPlay').addEventListener('click', redeemSwitchForGagaStrike);
+      document.getElementById('btnGagaStudyToggle').addEventListener('click', toggleGagaStudyTimer);
+      document.getElementById('btnGagaStudyReset').addEventListener('click', resetGagaStudyTimer);
+      document.getElementById('btnGagaStudyConfirm').addEventListener('click', grantStudyGagaTicket);
+      document.getElementById('btnCloseGagaOverlay').addEventListener('click', closeGagaStrikeOverlay);
+      window.addEventListener('message', (ev) => {
+        const d = ev && ev.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'gaga_close') {
+          closeGagaStrikeOverlay();
+        } else if (d.type === 'gaga_finish') {
+          ensureProgressionShape(state);
+          const gs = state.progression.gagaStats;
+          gs.plays = (gs.plays || 0) + 1;
+          if (d.won) gs.wins = (gs.wins || 0) + 1;
+          if ((d.score || 0) > (gs.bestScore || 0)) gs.bestScore = d.score;
+          if ((d.wave || 0) > (gs.bestWave || 0)) gs.bestWave = d.wave;
+          saveState(canEdit());
+          updateHUD(false);
+          if (document.getElementById('gagaLauncherModal')?.classList.contains('open')) renderGagaLauncherModal();
+          showToast(`🦆 嘎嘎特攻結算！到達第 ${d.wave || 1} 波・擊敗 ${d.kills || 0} 隻・總分 ${d.score || 0} 分！`);
+        }
+      });
 
       document.getElementById('defenseQuizOptions').addEventListener('click', (e) => {
         const optBtn = e.target.closest('[data-quiz-opt]');
