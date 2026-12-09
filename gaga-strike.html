@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🏰 嘎嘎特攻・遊戲塔（10分鐘可存檔）</title>
+  <title>⚡ 寶可夢嘎嘎遊戲塔・高難度挑戰版</title>
   <style>
     :root {
       --bg: #071124;
@@ -143,8 +143,8 @@
     .bar-track { height: 8px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.15s; }
     .boss-bar-wrap {
-      display: none; padding: 5px 12px; background: rgba(127, 29, 29, 0.45);
-      border-bottom: 1px solid rgba(248, 113, 113, 0.45);
+      display: none; padding: 5px 12px; background: rgba(127, 29, 29, 0.52);
+      border-bottom: 1px solid rgba(248, 113, 113, 0.55);
     }
     .boss-bar-wrap.show { display: block; }
     .canvas-box {
@@ -200,9 +200,9 @@
     <!-- Top HUD -->
     <header class="hud-bar">
       <div class="hud-group">
-        <strong id="gameTitleText" style="font-size:14.5px; color:#fde047;">🏰 嘎嘎特攻・遊戲塔</strong>
+        <strong id="gameTitleText" style="font-size:14.5px; color:#fde047;">⚡ 寶可夢對戰遊戲塔・困難版</strong>
         <span id="stageWavePill" class="pill">準備登塔</span>
-        <span id="bankGoldPill" class="pill gold">🪙 0 鴨幣</span>
+        <span id="bankGoldPill" class="pill gold">🪙 0 寶可幣</span>
       </div>
       <div class="hud-group">
         <span id="sessionTimerPill" class="pill timer">⏱️ 剩餘 10:00</span>
@@ -218,7 +218,7 @@
       <!-- Resume Mid-Run Save Banner -->
       <div id="resumeBanner" class="resume-banner">
         <div>
-          <div style="font-size:14px; font-weight:900; color:#6ee7b7;">📂 偵測到上次未完成的戰鬥存檔！</div>
+          <div style="font-size:14px; font-weight:900; color:#6ee7b7;">📂 偵測到上次未完成的寶可夢對戰存檔！</div>
           <div id="resumeInfoText" style="font-size:12px; color:#e2e8f0; margin-top:2px;"></div>
         </div>
         <div style="display:flex; gap:8px;">
@@ -228,23 +228,26 @@
       </div>
 
       <!-- Persistent Base Upgrades -->
-      <div class="card" style="border-color:rgba(56,189,248,0.4); background:linear-gradient(135deg, rgba(14,165,233,0.12), rgba(14,27,52,0.95));">
+      <div class="card" style="border-color:rgba(248,113,113,0.45); background:linear-gradient(135deg, rgba(239,68,68,0.12), rgba(14,27,52,0.95));">
         <div class="card-title">
-          <span>🏗️ 永久要塞養成（自動雲端存檔・跨局累積戰力！）</span>
+          <span>🔥 高難度寶可夢道館防線養成（自動雲端存檔）</span>
           <span id="towerRankPill" class="badge" style="background:rgba(250,204,21,0.2); color:#fde047;">🏰 已征服 0 / 4 層</span>
         </div>
+        <div style="font-size:11.5px; color:#fecaca; line-height:1.45;">
+          ⚠️ <strong>困難警告：</strong>敵方寶可夢血量大幅提升！<strong>耿鬼與守塔神獸 Boss 會發射暗影球／必殺彈幕轟炸城牆</strong>、殘血還會進入<strong>狂暴模式</strong>！記得閃避能量球、善用屬性克制與升級隊伍！
+        </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <button id="btnUpWall" class="btn" style="flex:1; min-width:175px; border-color:#4ade80; color:#bbf7d0;">🛡️ 城牆加固 Lv.1</button>
-          <button id="btnUpTurretBase" class="btn" style="flex:1; min-width:175px; border-color:#38bdf8; color:#bae6fd;">🏗️ 起始砲塔 Lv.1</button>
-          <button id="btnUpEmpBase" class="btn" style="flex:1; min-width:175px; border-color:#c084fc; color:#e9d5ff;">⚡ 起始電網 Lv.0</button>
+          <button id="btnUpWall" class="btn" style="flex:1; min-width:175px; border-color:#4ade80; color:#bbf7d0;">🛡️ 道館城牆 Lv.1</button>
+          <button id="btnUpTurretBase" class="btn" style="flex:1; min-width:175px; border-color:#38bdf8; color:#bae6fd;">🏗️ 精靈砲塔 Lv.1</button>
+          <button id="btnUpEmpBase" class="btn" style="flex:1; min-width:175px; border-color:#c084fc; color:#e9d5ff;">⚡ 磁場電網 Lv.0</button>
         </div>
       </div>
 
-      <!-- Stage Selector (4 Tower Floors) -->
+      <!-- Stage Selector (4 Pokémon Tower Floors) -->
       <div class="card" style="border-color:rgba(250,204,21,0.42); background:linear-gradient(135deg, rgba(250,204,21,0.10), rgba(14,27,52,0.94));">
         <div class="card-title">
-          <span>① 選擇遊戲塔樓層（先看怪物屬性＆Boss抗性再配隊！）</span>
-          <span style="font-size:11.5px; color:#86efac;">🎯 每層 6 波・約 6～10 分鐘結束（可隨時存檔）</span>
+          <span>① 選擇寶可夢遊戲塔樓層（必看屬性克制＆Boss抗性 -60%！）</span>
+          <span style="font-size:11.5px; color:#86efac;">🎯 每層 6 波・約 6～10 分鐘（可隨時存檔）</span>
         </div>
         <div id="stageList" class="grid-2"></div>
       </div>
@@ -252,19 +255,19 @@
       <!-- Hero Squad & Permanent Hero Level-Up -->
       <div class="card">
         <div class="card-title">
-          <span>② 鴨鴨特攻隊編組＆永久升級（2前排 ＋ 2後排羈絆）</span>
+          <span>② 編組出戰寶可夢＆永久升級（2前排 ＋ 2後排羈絆）</span>
           <span id="synergySummary" style="font-size:11.5px; color:#fde047;"></span>
         </div>
         <div style="font-size:11.5px; color:var(--muted);">
-          💡 點角色上半部切換 <strong>🟢 前排出戰</strong> → <strong>🟣 後排支援</strong> → 取消；湊 2 名同屬性啟動 <strong>+35% 共鳴</strong>！也可用戰鬥賺到的 <strong>🪙鴨幣</strong> 永久幫鴨鴨升級！
+          💡 點寶可夢卡片切換 <strong>🟢 前排出戰</strong> → <strong>🟣 後排羈絆</strong> → 取消；湊 2 隻同屬性啟動 <strong>+35% 屬性共鳴</strong>！用賺到的 <strong>🪙寶可幣</strong> 永久升等寶可夢才能打贏高層神獸！
         </div>
         <div id="heroList" class="grid-4"></div>
       </div>
 
-      <!-- Gem Selector -->
+      <!-- Z-Crystal / Gem Selector -->
       <div class="card">
         <div class="card-title">
-          <span>③ 鑲嵌流派寶石</span>
+          <span>③ 裝備屬性 Z 純晶（配合主力寶可夢威力倍增！）</span>
           <button id="btnAutoBuild" class="btn" style="border-color:#38bdf8; color:#7dd3fc;">✨ 依樓層一鍵最佳配隊</button>
         </div>
         <div id="gemList" class="grid-4"></div>
@@ -272,7 +275,7 @@
 
       <div style="display:flex; justify-content:center; padding-bottom:14px;">
         <button id="btnStartBattle" class="btn primary" style="font-size:16px; padding:12px 34px; border-radius:14px; box-shadow:0 8px 26px rgba(250,204,21,0.3);">
-          🚀 鴨鴨特攻隊・立刻登塔出擊！
+          ⚡ 寶可夢特攻隊・立刻登塔挑戰！
         </button>
       </div>
     </section>
@@ -282,8 +285,8 @@
       <div class="bars-strip">
         <div class="bar-box">
           <div class="bar-head">
-            <span>🛡️ 防線城牆 HP</span>
-            <span id="wallHpText">1000 / 1000</span>
+            <span>🛡️ 道館防線 HP</span>
+            <span id="wallHpText">900 / 900</span>
           </div>
           <div class="bar-track"><div id="wallHpFill" class="bar-fill" style="width:100%; background:linear-gradient(90deg,#22c55e,#4ade80);"></div></div>
         </div>
@@ -309,12 +312,12 @@
 
       <div class="action-dock">
         <div class="hud-group">
-          <span id="phasePill" style="font-size:11.5px; color:#cbd5e1; font-weight:800;">🌙 拖曳移動鴨鴨・自動開火！</span>
+          <span id="phasePill" style="font-size:11.5px; color:#cbd5e1; font-weight:800;">🌙 拖曳移動寶可夢・躲開暗影球！</span>
         </div>
         <div class="hud-group">
-          <button id="btnUpgradeTurret" class="btn" style="border-color:#38bdf8; color:#7dd3fc;">🏗️ 砲塔 Lv.1 (💰30)</button>
-          <button id="btnUpgradeEmp" class="btn" style="border-color:#c084fc; color:#e9d5ff;">⚡ 電網 Lv.0 (💰35)</button>
-          <button id="btnUlt" class="btn ult" disabled>💥 必殺大招 (0%)</button>
+          <button id="btnUpgradeTurret" class="btn" style="border-color:#38bdf8; color:#7dd3fc;">🏗️ 砲塔 Lv.1 (💰35)</button>
+          <button id="btnUpgradeEmp" class="btn" style="border-color:#c084fc; color:#e9d5ff;">⚡ 電網 Lv.0 (💰40)</button>
+          <button id="btnUlt" class="btn ult" disabled>💥 Z 必殺技 (0%)</button>
         </div>
       </div>
     </section>
@@ -323,7 +326,7 @@
     <div id="skillOverlay" class="overlay">
       <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2 style="margin:0; font-size:17.5px; color:#fde047;">⚡ 升級！選擇 1 項肉鴿特攻技能（3 選 1）</h2>
+          <h2 style="margin:0; font-size:17.5px; color:#fde047;">⚡ 寶可夢升級！選擇 1 項招式強化（3 選 1）</h2>
           <span id="skillBuildHint" style="font-size:12px; color:#86efac; font-weight:800;"></span>
         </div>
         <div id="skillCards" class="skill-cards"></div>
@@ -333,10 +336,10 @@
     <!-- 4. Pause & Save Modal -->
     <div id="pauseOverlay" class="overlay">
       <div class="modal-box" style="max-width:390px; text-align:center;">
-        <h2 style="margin:0; color:#fde047;">⏸️ 遊戲塔暫停中</h2>
-        <div style="font-size:13px; color:#cbd5e1; line-height:1.5;">休息一下喝口水！你可以按「💾 存檔並返回星圖」，下次開啟可直接從目前波次與技能繼續打，不會浪費進度！</div>
+        <h2 style="margin:0; color:#fde047;">⏸️ 寶可夢遊戲塔暫停中</h2>
+        <div style="font-size:13px; color:#cbd5e1; line-height:1.5;">休息一下喝口水！按「💾 存檔並返回星圖」可保存目前波次與招式，下次開啟直接接著挑戰！</div>
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
-          <button id="btnResume" class="btn primary">▶️ 繼續特攻</button>
+          <button id="btnResume" class="btn primary">▶️ 繼續對戰</button>
           <button id="btnPauseSaveExit" class="btn save">💾 存檔目前波次並返回星圖</button>
           <button id="btnPauseExit" class="btn danger">🚪 放棄本局結算</button>
         </div>
@@ -347,15 +350,15 @@
     <div id="resultOverlay" class="overlay">
       <div class="modal-box" style="max-width:460px; text-align:center;">
         <div id="resEmoji" style="font-size:46px;">🏆</div>
-        <h2 id="resTitle" style="margin:0; font-size:21px; color:#fde047;">防線守護成功！</h2>
+        <h2 id="resTitle" style="margin:0; font-size:21px; color:#fde047;">道館防線守護成功！</h2>
         <div id="resSub" style="font-size:13px; color:#cbd5e1;"></div>
         <div class="stat-grid">
           <div class="stat-tile"><div style="font-size:11px; color:#94a3b8;">到達波次</div><div id="resWave" style="font-size:19px; font-weight:900; color:#fde047;"></div></div>
-          <div class="stat-tile"><div style="font-size:11px; color:#94a3b8;">擊敗怪物</div><div id="resKills" style="font-size:19px; font-weight:900; color:#4ade80;"></div></div>
-          <div class="stat-tile"><div style="font-size:11px; color:#94a3b8;">戰績總分</div><div id="resScore" style="font-size:19px; font-weight:900; color:#7dd3fc;"></div></div>
-          <div class="stat-tile"><div style="font-size:11px; color:#94a3b8;">獲得永久鴨幣</div><div id="resRewardGold" style="font-size:19px; font-weight:900; color:#fde047;"></div></div>
+          <div class="stat-tile"><div style="font-size:11px; color:#94a3b8;">擊敗寶可夢</div><div id="resKills" style="font-size:19px; font-weight:900; color:#4ade80;"></div></div>
+          <div class="stat-tile"><div style="font-size:11px; color:#94a3b8;">對戰總分</div><div id="resScore" style="font-size:19px; font-weight:900; color:#7dd3fc;"></div></div>
+          <div class="stat-tile"><div style="font-size:11px; color:#94a3b8;">獲得永久寶可幣</div><div id="resRewardGold" style="font-size:19px; font-weight:900; color:#fde047;"></div></div>
         </div>
-        <div style="font-size:11.5px; color:#86efac;">💾 永久鴨幣、關卡通關與英雄等級已自動存檔！</div>
+        <div style="font-size:11.5px; color:#86efac;">💾 寶可幣、關卡通關與寶可夢等級已自動存檔！</div>
         <div style="display:flex; gap:10px; justify-content:center; margin-top:2px;">
           <button id="btnPlayAgain" class="btn primary" style="flex:1;">🔄 回大廳升級再挑戰</button>
           <button id="btnBackCosmos" class="btn" style="flex:1; border-color:#4ade80; color:#86efac;">🌟 回到星圖</button>
@@ -368,87 +371,90 @@
   <script>
     (() => {
       const params = new URLSearchParams(location.search);
-      const playerName = params.get('player') || '特攻隊長';
+      const playerName = params.get('player') || '訓練家';
       const themeMode = params.get('theme') || 'pokemon';
       const wantAutoResume = params.get('resume') === '1';
-      const MAX_SESSION_SEC = 10 * 60; // Hard 10-minute cap (~6-10 min per run)!
+      const MAX_SESSION_SEC = 10 * 60; // Hard 10-minute cap
       const LOCAL_SAVE_KEY = `gagaTowerSave_v2_${themeMode}`;
 
-      document.getElementById('gameTitleText').textContent =
-        themeMode === 'hunter'
-          ? `🏰 嘎嘎遊戲塔・${playerName}獵人版`
-          : `🏰 嘎嘎遊戲塔・${playerName}寶可夢版`;
+      document.getElementById('gameTitleText').textContent = `⚡ 寶可夢遊戲塔・${playerName}困難挑戰版`;
 
       const ELEMENTS = {
-        elec: { id: 'elec', name: '雷電', icon: '⚡', color: '#facc15', cls: 'el-elec' },
-        fire: { id: 'fire', name: '火焰', icon: '🔥', color: '#fb923c', cls: 'el-fire' },
-        ice:  { id: 'ice',  name: '冰霜', icon: '❄️', color: '#38bdf8', cls: 'el-ice'  },
-        phys: { id: 'phys', name: '物理', icon: '⚔️', color: '#e2e8f0', cls: 'el-phys' }
+        elec: { id: 'elec', name: '電系', icon: '⚡', color: '#facc15', cls: 'el-elec' },
+        fire: { id: 'fire', name: '火系', icon: '🔥', color: '#fb923c', cls: 'el-fire' },
+        ice:  { id: 'ice',  name: '水冰', icon: '❄️', color: '#38bdf8', cls: 'el-ice'  },
+        phys: { id: 'phys', name: '格鬥', icon: '🥊', color: '#e2e8f0', cls: 'el-phys' }
       };
 
+      // 4 Challenging Pokémon Tower Floors (High Difficulty!)
       const STAGES = [
         {
-          id: 'st1', floor: 1, name: '1F・迷霧森林防線',
+          id: 'st1', floor: 1, name: '1F・常磐森林道館防線',
           rec: ['elec', 'phys'], resist: null,
-          bossName: '🐻 鐵甲巨熊王', bossHp: 2100, clearGold: 90,
-          desc: '推薦 ⚡雷電＋⚔️物理 (+30%)｜無屬性抗性，新手快速暖身通關！',
+          miniBossName: '火箭隊喵喵機甲', miniBossKind: 'meowth',
+          bossName: '卡比獸・極巨化', bossKind: 'snorlax', bossHp: 3800, clearGold: 110,
+          desc: '推薦 ⚡電系＋🥊格鬥 (+30%)｜小王：喵喵機甲｜守塔王：卡比獸（會召喚援軍＋重磅衝擊波！）',
           bgTop: '#0d2638', bgBot: '#071426'
         },
         {
-          id: 'st2', floor: 2, name: '2F・極寒冰原要塞',
+          id: 'st2', floor: 2, name: '2F・雙子島極寒神殿',
           rec: ['fire', 'elec'], resist: 'ice',
-          bossName: '❄️ 暴雪冰霜領主', bossHp: 2900, clearGold: 130,
-          desc: '推薦 🔥火焰＋⚡雷電 (+30%)｜⚠️ 敵軍對 ❄️冰霜抗性 -50%！',
+          miniBossName: '暴怒暴鯉龍', miniBossKind: 'gyarados',
+          bossName: '傳說神獸・急凍鳥', bossKind: 'articuno', bossHp: 5400, clearGold: 165,
+          desc: '推薦 🔥火系＋⚡電系 (+30%)｜⚠️ 抗水冰 -60%！守塔王：急凍鳥（冰霜彈幕＋超音蝠軍團！）',
           bgTop: '#0c2748', bgBot: '#071329'
         },
         {
-          id: 'st3', floor: 3, name: '3F・熔岩魔堡前線',
+          id: 'st3', floor: 3, name: '3F・紅蓮火山熔岩塔',
           rec: ['ice', 'phys'], resist: 'fire',
-          bossName: '🐉 炎魔巨龍王', bossHp: 3700, clearGold: 175,
-          desc: '推薦 ❄️冰霜＋⚔️物理 (+30%)｜⚠️ 敵軍對 🔥火焰抗性 -50%！',
+          miniBossName: '沙暴班基拉斯', miniBossKind: 'tyranitar',
+          bossName: '傳說神獸・固拉多', bossKind: 'groudon', bossHp: 7200, clearGold: 225,
+          desc: '推薦 ❄️水冰＋🥊格鬥 (+30%)｜⚠️ 抗火系 -60%！守塔王：固拉多（斷崖之劍高傷火球彈幕！）',
           bgTop: '#331222', bgBot: '#120819'
         },
         {
-          id: 'st4', floor: 4, name: '4F・末日暗影塔頂',
+          id: 'st4', floor: 4, name: '4F・超夢基因塔頂【地獄級】',
           rec: ['elec', 'ice'], resist: 'phys',
-          bossName: '👾 暗影屍潮霸主', bossHp: 4600, clearGold: 240,
-          desc: '推薦 ⚡雷電＋❄️冰霜 (+30%)｜⚠️ 敵軍對 ⚔️物理抗性 -50%！終極高獎金！',
-          bgTop: '#1f103d', bgBot: '#09091a'
+          miniBossName: '暗影快龍', miniBossKind: 'dragonite',
+          bossName: '最強傳說・超夢', bossKind: 'mewtwo', bossHp: 9600, clearGold: 320,
+          desc: '推薦 ⚡電系＋❄️水冰 (+30%)｜⚠️ 抗格鬥 -60%！終極守塔王：超夢（精神擊破連發＋耿鬼軍團！）',
+          bgTop: '#240f45', bgBot: '#09071a'
         }
       ];
 
+      // 8 Iconic Playable Pokémon Heroes (IDs preserved for seamless save compatibility!)
       const HEROES = [
-        { id: 'h-elec1', name: '皮卡鴨',     el: 'elec', role: '前排重火力', color: '#facc15', hat: '#eab308', atk: 24, rate: 0.34, style: 'chain',  supportText: '雷電傷 +22%・閃電連鎖 +1' },
-        { id: 'h-elec2', name: '雷神鴨',     el: 'elec', role: '後排輔助',   color: '#fde047', hat: '#38bdf8', atk: 20, rate: 0.40, style: 'bolt',   supportText: '暴擊率 +18%・大招充能加快' },
-        { id: 'h-fire1', name: '噴火鴨',     el: 'fire', role: '前排爆破',   color: '#fb923c', hat: '#ef4444', atk: 28, rate: 0.42, style: 'aoe',    supportText: '火焰爆炸範圍 +25%' },
-        { id: 'h-fire2', name: '炎廚鴨',     el: 'fire', role: '後排灼燒',   color: '#f97316', hat: '#ffffff', atk: 21, rate: 0.44, style: 'burn',   supportText: '火焰傷 +25%・持續灼燒' },
-        { id: 'h-ice1',  name: '極凍鴨',     el: 'ice',  role: '前排控場',   color: '#38bdf8', hat: '#bae6fd', atk: 22, rate: 0.36, style: 'spread', supportText: '冰霜雙發散射＋減速控場' },
-        { id: 'h-ice2',  name: '雪后鴨',     el: 'ice',  role: '後排冰封',   color: '#7dd3fc', hat: '#e0f2fe', atk: 19, rate: 0.42, style: 'freeze', supportText: '冰霜傷 +25%・強力緩速' },
-        { id: 'h-phys1', name: '特工機甲鴨', el: 'phys', role: '前排工程',   color: '#e2e8f0', hat: '#475569', atk: 23, rate: 0.28, style: 'pierce', supportText: '全隊攻速 +15%・貫穿 +1' },
-        { id: 'h-phys2', name: '忍者飛刀鴨', el: 'phys', role: '後排刺客',   color: '#cbd5e1', hat: '#ef4444', atk: 21, rate: 0.35, style: 'crit',   supportText: '物理傷 +25%・暴傷 +40%' }
+        { id: 'h-elec1', species: 'pikachu',   name: '皮卡丘',     el: 'elec', role: '前排十萬伏特', color: '#facc15', accent: '#ef4444', atk: 24, rate: 0.35, style: 'chain',  supportText: '電系傷 +22%・閃電連鎖 +1' },
+        { id: 'h-elec2', species: 'zeraora',   name: '捷拉奧拉',   el: 'elec', role: '後排極速電爪', color: '#fde047', accent: '#38bdf8', atk: 21, rate: 0.39, style: 'bolt',   supportText: '暴擊率 +18%・Z必殺充能加快' },
+        { id: 'h-fire1', species: 'charizard', name: '噴火龍',     el: 'fire', role: '前排大字爆炎', color: '#fb923c', accent: '#0d9488', atk: 28, rate: 0.43, style: 'aoe',    supportText: '火球爆炸範圍 +25%' },
+        { id: 'h-fire2', species: 'cinderace', name: '閃焰王牌',   el: 'fire', role: '後排火焰球',   color: '#f97316', accent: '#ef4444', atk: 22, rate: 0.43, style: 'burn',   supportText: '火系傷 +25%・持續灼燒' },
+        { id: 'h-ice1',  species: 'greninja',  name: '甲賀忍蛙',   el: 'ice',  role: '前排飛水手裏劍', color: '#38bdf8', accent: '#f472b6', atk: 22, rate: 0.36, style: 'spread', supportText: '水冰雙發手裏劍＋緩速控場' },
+        { id: 'h-ice2',  species: 'glaceon',   name: '冰伊布',     el: 'ice',  role: '後排暴風雪',   color: '#7dd3fc', accent: '#1d4ed8', atk: 20, rate: 0.42, style: 'freeze', supportText: '水冰傷 +25%・強效冰凍緩速' },
+        { id: 'h-phys1', species: 'lucario',   name: '路卡利歐',   el: 'phys', role: '前排波導彈',   color: '#60a5fa', accent: '#1e293b', atk: 23, rate: 0.29, style: 'pierce', supportText: '全隊攻速 +15%・波導貫穿 +1' },
+        { id: 'h-phys2', species: 'scizor',    name: '巨鉗螳螂',   el: 'phys', role: '後排子彈拳',   color: '#ef4444', accent: '#facc15', atk: 22, rate: 0.35, style: 'crit',   supportText: '格鬥傷 +25%・暴傷 +40%' }
       ];
 
       const GEMS = [
-        { id: 'g-elec', name: '⚡ 雷鳴寶石', el: 'elec', desc: '雷電傷害 +30%・連鎖電弧更快' },
-        { id: 'g-fire', name: '🔥 熾炎寶石', el: 'fire', desc: '火焰傷害 +30%・火球範圍擴大' },
-        { id: 'g-ice',  name: '❄️ 霜凍寶石', el: 'ice',  desc: '冰霜傷害 +30%・強效緩速控場' },
-        { id: 'g-phys', name: '⚔️ 破甲寶石', el: 'phys', desc: '物理傷害 +30%・子彈額外貫穿 +1' },
-        { id: 'g-wall', name: '🛡️ 聖盾寶石', el: null,   desc: '城牆上限 +350 HP・每波修復 120 HP' }
+        { id: 'g-elec', name: '⚡ 電氣 Z 純晶', el: 'elec', desc: '電系傷害 +30%・連鎖電弧更快' },
+        { id: 'g-fire', name: '🔥 火焰 Z 純晶', el: 'fire', desc: '火系傷害 +30%・大字爆炎範圍擴大' },
+        { id: 'g-ice',  name: '❄️ 冰霜 Z 純晶', el: 'ice',  desc: '水冰傷害 +30%・強效緩速控場' },
+        { id: 'g-phys', name: '🥊 格鬥 Z 純晶', el: 'phys', desc: '格鬥傷害 +30%・波導額外貫穿 +1' },
+        { id: 'g-wall', name: '🛡️ 鋼鐵護盾純晶', el: null, desc: '防線上限 +300 HP・每波修復 90 HP' }
       ];
 
       const SKILL_POOL = [
-        { id: 'sk-e1', el: 'elec', icon: '⚡', name: '高壓連鎖閃電', desc: '雷電傷害 +28%，每次擊中額外彈跳 1 隻怪物！', apply: b => { b.elBonus.elec += 0.28; b.chainBonus += 1; } },
-        { id: 'sk-e2', el: 'elec', icon: '🌩️', name: '天雷轟炸雲', desc: '每 2.4 秒召喚落雷劈向密集怪群（雷電傷害）！', apply: b => { b.stormLv += 1; } },
-        { id: 'sk-f1', el: 'fire', icon: '🔥', name: '爆裂大火球', desc: '火焰傷害 +30%，爆炸濺射半徑擴大！', apply: b => { b.elBonus.fire += 0.30; b.aoeBonus += 16; } },
-        { id: 'sk-f2', el: 'fire', icon: '🌋', name: '熔岩流星打擊', desc: '每 2.6 秒轟炸場中怪群並持續灼燒！', apply: b => { b.meteorLv += 1; } },
-        { id: 'sk-i1', el: 'ice',  icon: '❄️', name: '極寒散射冰箭', desc: '冰霜傷害 +28%，額外多射出 1 發冰錐並減速！', apply: b => { b.elBonus.ice += 0.28; b.extraProjectiles += 1; } },
-        { id: 'sk-i2', el: 'ice',  icon: '🌨️', name: '冰霜暴雪護盾', desc: '每 3.0 秒吹出全場寒風減速怪物，並修補城牆！', apply: b => { b.blizzardLv += 1; b.healWall(100); } },
-        { id: 'sk-p1', el: 'phys', icon: '⚔️', name: '重裝穿甲彈', desc: '物理傷害 +30%，子彈貫穿次數 +1！', apply: b => { b.elBonus.phys += 0.30; b.pierceBonus += 1; } },
-        { id: 'sk-p2', el: 'phys', icon: '🌀', name: '旋風飛刃環', desc: '在鴨鴨周圍召喚高速旋轉飛刃，貼身割草清怪！', apply: b => { b.bladeLv += 1; } },
-        { id: 'sk-g1', el: null,   icon: '🔫', name: '雙倍連發彈匣', desc: '全隊前排射擊子彈數 +1！爽快割草！', apply: b => { b.extraProjectiles += 1; } },
-        { id: 'sk-g2', el: null,   icon: '⚡', name: '狂風射速強化', desc: '全隊攻擊速度 +22%！子彈像暴雨傾瀉！', apply: b => { b.fireRateMult *= 0.80; } },
-        { id: 'sk-g3', el: null,   icon: '💥', name: '弱點致命暴擊', desc: '全隊暴擊率 +15%、暴擊傷害 +35%！', apply: b => { b.critChance += 0.15; b.critMult += 0.35; } },
-        { id: 'sk-g4', el: null,   icon: '🛡️', name: '城牆緊急修復', desc: '立刻恢復城牆 280 HP，並提升城牆防禦力！', apply: b => { b.healWall(280); b.wallArmor += 0.10; } }
+        { id: 'sk-e1', el: 'elec', icon: '⚡', name: '高壓十萬伏特', desc: '電系傷害 +28%，每次命中額外連鎖電擊 1 隻寶可夢！', apply: b => { b.elBonus.elec += 0.28; b.chainBonus += 1; } },
+        { id: 'sk-e2', el: 'elec', icon: '🌩️', name: '打雷轟炸雲', desc: '每 2.4 秒召喚雷神落雷劈向敵群（電系傷害）！', apply: b => { b.stormLv += 1; } },
+        { id: 'sk-f1', el: 'fire', icon: '🔥', name: '爆裂大字爆炎', desc: '火系傷害 +30%，爆炸濺射半徑大幅擴大！', apply: b => { b.elBonus.fire += 0.30; b.aoeBonus += 16; } },
+        { id: 'sk-f2', el: 'fire', icon: '🌋', name: '過熱流星火球', desc: '每 2.7 秒從空中砸下高溫火焰流星，持續灼燒敵人！', apply: b => { b.meteorLv += 1; } },
+        { id: 'sk-i1', el: 'ice',  icon: '❄️', name: '多重飛水手裏劍', desc: '水冰傷害 +28%，額外多射出 1 發手裏劍並減速！', apply: b => { b.elBonus.ice += 0.28; b.extraProjectiles += 1; } },
+        { id: 'sk-i2', el: 'ice',  icon: '🌨️', name: '絕對零度暴風雪', desc: '每 3.1 秒吹出全場寒風減速敵軍，並修復防線 85 HP！', apply: b => { b.blizzardLv += 1; b.healWall(85); } },
+        { id: 'sk-p1', el: 'phys', icon: '🥊', name: '真氣波導穿甲彈', desc: '格鬥傷害 +30%，招式貫穿敵人數 +1！', apply: b => { b.elBonus.phys += 0.30; b.pierceBonus += 1; } },
+        { id: 'sk-p2', el: 'phys', icon: '🌀', name: '高速子彈拳氣環', desc: '在主角寶可夢周圍召喚旋轉光刃，貼身清怪並能砍碎敵方暗影球！', apply: b => { b.bladeLv += 1; } },
+        { id: 'sk-g1', el: null,   icon: '🎯', name: '連發招式強化', desc: '全隊前排寶可夢射出招式數 +1！壓制大量敵軍！', apply: b => { b.extraProjectiles += 1; } },
+        { id: 'sk-g2', el: null,   icon: '💨', name: '高速移動連擊', desc: '全隊攻擊速度 +20%！招式如暴雨傾瀉！', apply: b => { b.fireRateMult *= 0.82; } },
+        { id: 'sk-g3', el: null,   icon: '💥', name: '要害致命一擊', desc: '全隊暴擊率 +15%、暴擊傷害 +35%！專破厚血 Boss！', apply: b => { b.critChance += 0.15; b.critMult += 0.35; } },
+        { id: 'sk-g4', el: null,   icon: '🛡️', name: '好傷藥・防線修復', desc: '立刻恢復道館防線 240 HP，並提升防線裝甲減傷！', apply: b => { b.healWall(240); b.wallArmor += 0.08; } }
       ];
 
       // === Persistent Save Profile (Local + Cloud Sync via Parent!) ===
@@ -509,34 +515,21 @@
         saveData.backIds = [...backIds];
         saveData.selectedGemId = selectedGemId;
         saveData.updatedAt = Date.now();
-        try {
-          localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify(saveData));
-        } catch (e) {}
-        try {
-          window.parent.postMessage({ type: 'gaga_save', save: saveData }, '*');
-        } catch (e) {}
+        try { localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+        try { window.parent.postMessage({ type: 'gaga_save', save: saveData }, '*'); } catch (e) {}
         updateBankGoldUI();
-        if (showNotice) flashSaveToast(customMsg || '💾 遊戲塔進度已存檔並同步！');
+        if (showNotice) flashSaveToast(customMsg || '💾 寶可夢遊戲塔進度已存檔並同步！');
       }
 
-      function getHeroLevel(id) {
-        return Math.max(1, saveData.heroLevels[id] || 1);
-      }
-      function getHeroUpgradeCost(id) {
-        const lv = getHeroLevel(id);
-        return 35 + (lv - 1) * 30;
-      }
-      function getHeroEffectiveAtk(hero) {
-        const lv = getHeroLevel(hero.id);
-        return Math.round(hero.atk * (1 + (lv - 1) * 0.18));
-      }
-
+      function getHeroLevel(id) { return Math.max(1, saveData.heroLevels[id] || 1); }
+      function getHeroUpgradeCost(id) { const lv = getHeroLevel(id); return 40 + (lv - 1) * 35; }
+      function getHeroEffectiveAtk(hero) { const lv = getHeroLevel(hero.id); return Math.round(hero.atk * (1 + (lv - 1) * 0.19)); }
       function updateBankGoldUI() {
         const el = document.getElementById('bankGoldPill');
-        if (el) el.textContent = `🪙 ${saveData.duckGold || 0} 鴨幣`;
+        if (el) el.textContent = `🪙 ${saveData.duckGold || 0} 寶可幣`;
       }
 
-      // Web Audio sound effects
+      // Web Audio SFX
       let soundOn = true;
       let audioCtx = null;
       function sfx(type) {
@@ -555,24 +548,24 @@
             o.connect(g); g.connect(audioCtx.destination);
             o.start(now + delay); o.stop(now + delay + d);
           };
-          if (type === 'shoot') tone(520 + Math.random() * 140, 0.04, 0.025, 'square');
+          if (type === 'shoot') tone(540 + Math.random() * 140, 0.04, 0.022, 'square');
           else if (type === 'hit') tone(260, 0.04, 0.02, 'triangle');
           else if (type === 'boom') { tone(140, 0.16, 0.07, 'sawtooth'); tone(95, 0.2, 0.06, 'triangle', 0.05); }
           else if (type === 'lv') { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, 0.06, 'triangle', i * 0.06)); }
-          else if (type === 'boss') { [330, 260, 330].forEach((f, i) => tone(f, 0.18, 0.07, 'sawtooth', i * 0.16)); }
+          else if (type === 'boss') { [310, 240, 310, 210].forEach((f, i) => tone(f, 0.18, 0.07, 'sawtooth', i * 0.14)); }
           else if (type === 'ult') { [440, 660, 880, 1320].forEach((f, i) => tone(f, 0.18, 0.08, 'sawtooth', i * 0.05)); }
           else if (type === 'win') { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.2, 0.08, 'triangle', i * 0.08)); }
           else if (type === 'emp') { tone(880, 0.08, 0.04, 'sine'); tone(440, 0.12, 0.04, 'triangle', 0.05); }
+          else if (type === 'warn') { tone(190, 0.12, 0.06, 'sawtooth'); tone(150, 0.16, 0.06, 'sawtooth', 0.12); }
         } catch (e) {}
       }
 
-      // Lobby state initialized from saveData
+      // Lobby state
       let selectedStageId = saveData.selectedStageId || 'st1';
       let frontIds = [...(saveData.frontIds || ['h-elec1', 'h-phys1'])];
       let backIds = [...(saveData.backIds || ['h-elec2', 'h-phys2'])];
       let selectedGemId = saveData.selectedGemId || 'g-elec';
 
-      // Session timer (strictly capped at 10 minutes!)
       let sessionRemaining = MAX_SESSION_SEC;
       let sessionEnded = false;
 
@@ -613,13 +606,13 @@
           if (id === 'h-phys1') { fireRateMult *= 0.85; pierceBonus += 1; }
           if (id === 'h-phys2') { elBonus.phys += 0.25; critMult += 0.40; }
         });
-        let wallMaxBonus = (saveData.baseWallLv - 1) * 140;
+        let wallMaxBonus = (saveData.baseWallLv - 1) * 130;
         let wallWaveHeal = 0;
         if (selectedGemId === 'g-elec') elBonus.elec += 0.30;
         if (selectedGemId === 'g-fire') { elBonus.fire += 0.30; aoeBonus += 12; }
         if (selectedGemId === 'g-ice')  elBonus.ice += 0.30;
         if (selectedGemId === 'g-phys') { elBonus.phys += 0.30; pierceBonus += 1; }
-        if (selectedGemId === 'g-wall') { wallMaxBonus += 350; wallWaveHeal = 120; }
+        if (selectedGemId === 'g-wall') { wallMaxBonus += 300; wallWaveHeal = 90; }
         return { counts, elBonus, critChance, critMult, chainBonus, aoeBonus, pierceBonus, fireRateMult, wallMaxBonus, wallWaveHeal };
       }
 
@@ -629,47 +622,44 @@
         const clearedCount = STAGES.filter(st => (saveData.clearedStages[st.id] || 0) > 0).length;
         document.getElementById('towerRankPill').textContent = `🏰 已征服 ${clearedCount} / ${STAGES.length} 層`;
 
-        // Mid-run save banner
         const rBan = document.getElementById('resumeBanner');
         const mr = saveData.midRun;
         if (mr && mr.stageId && mr.wave >= 1) {
           const stObj = STAGES.find(s => s.id === mr.stageId) || STAGES[0];
           rBan.classList.add('show');
           document.getElementById('resumeInfoText').textContent =
-            `${stObj.name}｜第 ${mr.wave}/6 波｜戰場 Lv.${mr.lv || 1}｜城牆 ${Math.ceil(mr.wallHp || 0)}/${mr.wallMax || 1000}｜剩餘 ${formatClock(mr.sessionRemaining || 300)}`;
+            `${stObj.name}｜第 ${mr.wave}/6 波｜戰場 Lv.${mr.lv || 1}｜防線 ${Math.ceil(mr.wallHp || 0)}/${mr.wallMax || 900}｜剩餘 ${formatClock(mr.sessionRemaining || 300)}`;
         } else {
           rBan.classList.remove('show');
         }
 
-        // Permanent base upgrade buttons
-        const wallCost = 50 + (saveData.baseWallLv - 1) * 45;
+        const wallCost = 55 + (saveData.baseWallLv - 1) * 50;
         const btnW = document.getElementById('btnUpWall');
         btnW.textContent = saveData.baseWallLv >= 10
-          ? `🛡️ 城牆加固 MAX (+${(saveData.baseWallLv - 1) * 140} HP)`
+          ? `🛡️ 道館城牆 MAX (+${(saveData.baseWallLv - 1) * 130} HP)`
           : `🛡️ 城牆 Lv.${saveData.baseWallLv}→${saveData.baseWallLv + 1} (🪙${wallCost})`;
         btnW.disabled = saveData.baseWallLv >= 10 || saveData.duckGold < wallCost;
 
-        const turCost = 65 + (saveData.baseTurretLv - 1) * 60;
+        const turCost = 70 + (saveData.baseTurretLv - 1) * 65;
         const btnT = document.getElementById('btnUpTurretBase');
         btnT.textContent = saveData.baseTurretLv >= 5
-          ? '🏗️ 起始砲塔 MAX (Lv.5)'
-          : `🏗️ 起始砲塔 Lv.${saveData.baseTurretLv}→${saveData.baseTurretLv + 1} (🪙${turCost})`;
+          ? '🏗️ 精靈砲塔 MAX (Lv.5)'
+          : `🏗️ 精靈砲塔 Lv.${saveData.baseTurretLv}→${saveData.baseTurretLv + 1} (🪙${turCost})`;
         btnT.disabled = saveData.baseTurretLv >= 5 || saveData.duckGold < turCost;
 
-        const empCost = 70 + saveData.baseEmpLv * 65;
+        const empCost = 75 + saveData.baseEmpLv * 70;
         const btnE = document.getElementById('btnUpEmpBase');
         btnE.textContent = saveData.baseEmpLv >= 4
-          ? '⚡ 起始電網 MAX (Lv.4)'
-          : `⚡ 起始電網 Lv.${saveData.baseEmpLv}→${saveData.baseEmpLv + 1} (🪙${empCost})`;
+          ? '⚡ 磁場電網 MAX (Lv.4)'
+          : `⚡ 磁場電網 Lv.${saveData.baseEmpLv}→${saveData.baseEmpLv + 1} (🪙${empCost})`;
         btnE.disabled = saveData.baseEmpLv >= 4 || saveData.duckGold < empCost;
 
-        // Tower stages
         document.getElementById('stageList').innerHTML = STAGES.map(st => {
           const sel = st.id === selectedStageId;
           const clears = saveData.clearedStages[st.id] || 0;
           const recBadges = st.rec.map(e => `<span class="badge ${ELEMENTS[e].cls}">推薦 ${ELEMENTS[e].icon}${ELEMENTS[e].name} +30%</span>`).join('');
           const resBadge = st.resist
-            ? `<span class="badge" style="background:rgba(239,68,68,0.22); color:#fca5a5;">⚠️ 抗${ELEMENTS[st.resist].name} -50%</span>`
+            ? `<span class="badge" style="background:rgba(239,68,68,0.25); color:#fca5a5;">⚠️ 抗${ELEMENTS[st.resist].name} -60%</span>`
             : `<span class="badge" style="background:rgba(34,197,94,0.18); color:#86efac;">✓ 無抗性</span>`;
           const clearBadge = clears > 0
             ? `<span class="badge" style="background:rgba(250,204,21,0.22); color:#fde047;">⭐ 通關×${clears}</span>`
@@ -684,13 +674,11 @@
           </button>`;
         }).join('');
 
-        // Synergy summary
         const b = getBuildBonuses();
         const synTags = Object.entries(b.counts).filter(([, c]) => c >= 2).map(([e, c]) => `${ELEMENTS[e].icon}${ELEMENTS[e].name}×${c} (+35%)`);
         document.getElementById('synergySummary').textContent =
-          `前排 ${frontIds.length}/2・後排 ${backIds.length}/2` + (synTags.length ? `｜🔥 共鳴：${synTags.join(' ')}` : '｜湊 2 同屬性 +35%');
+          `前排 ${frontIds.length}/2・後排 ${backIds.length}/2` + (synTags.length ? `｜🔥 共鳴：${synTags.join(' ')}` : '｜湊 2 隻同屬性 +35%');
 
-        // Hero list with permanent upgrade buttons
         document.getElementById('heroList').innerHTML = HEROES.map(h => {
           const isFront = frontIds.includes(h.id);
           const isBack = backIds.includes(h.id);
@@ -703,14 +691,14 @@
           return `<div class="hero-card ${isFront ? 'front' : (isBack ? 'back' : '')}">
             <button type="button" class="hero-select-area" data-hero="${h.id}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                <span style="font-size:13.5px; font-weight:900;">🦆 ${h.name} <span style="color:#fde047; font-size:11px;">Lv.${lv}</span></span>
-                <span class="badge ${el.cls}">${el.icon}${el.name}</span>
+                <span style="font-size:13.5px; font-weight:900;">${el.icon} ${h.name} <span style="color:#fde047; font-size:11px;">Lv.${lv}</span></span>
+                <span class="badge ${el.cls}">${el.name}</span>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800;">
                 <span style="color:${isFront ? '#86efac' : (isBack ? '#e9d5ff' : '#94a3b8')};">
                   ${isFront ? '🟢 前排出戰' : (isBack ? '🟣 後排羈絆' : '○ 點選編隊')}
                 </span>
-                ${isRec ? '<span style="color:#fde047;">★推薦</span>' : (isRes ? '<span style="color:#f87171;">⚠️被抗</span>' : `<span style="color:#94a3b8;">攻 ${effAtk}</span>`)}
+                ${isRec ? '<span style="color:#fde047;">★克制推薦</span>' : (isRes ? '<span style="color:#f87171;">⚠️被抗-60%</span>' : `<span style="color:#94a3b8;">${h.role}</span>`)}
               </div>
               <div style="font-size:10.5px; color:#cbd5e1;">攻 ${effAtk}｜後排：${h.supportText}</div>
             </button>
@@ -720,7 +708,6 @@
           </div>`;
         }).join('');
 
-        // Gems
         document.getElementById('gemList').innerHTML = GEMS.map(g => {
           const sel = g.id === selectedGemId;
           return `<button type="button" class="gem-btn ${sel ? 'selected' : ''}" data-gem="${g.id}">
@@ -731,45 +718,36 @@
 
         const btnStart = document.getElementById('btnStartBattle');
         btnStart.disabled = frontIds.length < 1;
-        btnStart.textContent = frontIds.length < 1 ? '請至少選 1 位前排出戰鴨鴨' : `🚀 挑戰 ${stage.name}・出發！`;
+        btnStart.textContent = frontIds.length < 1 ? '請至少選 1 隻前排出戰寶可夢' : `⚡ 挑戰 ${stage.name}・出發！`;
       }
 
-      // Permanent upgrade clicks
+      // Permanent upgrade handlers
       document.getElementById('btnUpWall').addEventListener('click', () => {
-        const cost = 50 + (saveData.baseWallLv - 1) * 45;
+        const cost = 55 + (saveData.baseWallLv - 1) * 50;
         if (saveData.baseWallLv >= 10 || saveData.duckGold < cost) return;
-        saveData.duckGold -= cost;
-        saveData.baseWallLv++;
-        sfx('lv');
-        persistSave(true, `🛡️ 城牆已永久強化至 Lv.${saveData.baseWallLv}！`);
+        saveData.duckGold -= cost; saveData.baseWallLv++; sfx('lv');
+        persistSave(true, `🛡️ 道館城牆已永久強化至 Lv.${saveData.baseWallLv}！`);
         renderLobby();
       });
       document.getElementById('btnUpTurretBase').addEventListener('click', () => {
-        const cost = 65 + (saveData.baseTurretLv - 1) * 60;
+        const cost = 70 + (saveData.baseTurretLv - 1) * 65;
         if (saveData.baseTurretLv >= 5 || saveData.duckGold < cost) return;
-        saveData.duckGold -= cost;
-        saveData.baseTurretLv++;
-        sfx('lv');
-        persistSave(true, `🏗️ 起始砲塔已永久強化至 Lv.${saveData.baseTurretLv}！`);
+        saveData.duckGold -= cost; saveData.baseTurretLv++; sfx('lv');
+        persistSave(true, `🏗️ 精靈砲塔已永久強化至 Lv.${saveData.baseTurretLv}！`);
         renderLobby();
       });
       document.getElementById('btnUpEmpBase').addEventListener('click', () => {
-        const cost = 70 + saveData.baseEmpLv * 65;
+        const cost = 75 + saveData.baseEmpLv * 70;
         if (saveData.baseEmpLv >= 4 || saveData.duckGold < cost) return;
-        saveData.duckGold -= cost;
-        saveData.baseEmpLv++;
-        sfx('emp');
-        persistSave(true, `⚡ 起始電網已永久強化至 Lv.${saveData.baseEmpLv}！`);
+        saveData.duckGold -= cost; saveData.baseEmpLv++; sfx('emp');
+        persistSave(true, `⚡ 磁場電網已永久強化至 Lv.${saveData.baseEmpLv}！`);
         renderLobby();
       });
 
       document.getElementById('stageList').addEventListener('click', e => {
         const btn = e.target.closest('[data-stage]');
         if (!btn) return;
-        selectedStageId = btn.dataset.stage;
-        sfx('hit');
-        persistSave(false);
-        renderLobby();
+        selectedStageId = btn.dataset.stage; sfx('hit'); persistSave(false); renderLobby();
       });
 
       document.getElementById('heroList').addEventListener('click', e => {
@@ -783,7 +761,7 @@
           saveData.heroLevels[id] = lv + 1;
           const h = HEROES.find(x => x.id === id);
           sfx('lv');
-          persistSave(true, `🦆 ${h ? h.name : '鴨鴨'} 已永久升至 Lv.${lv + 1}！`);
+          persistSave(true, `⚡ ${h ? h.name : '寶可夢'} 已永久升至 Lv.${lv + 1}！`);
           renderLobby();
           return;
         }
@@ -800,18 +778,13 @@
           else if (backIds.length < 2) backIds.push(id);
           else { frontIds.shift(); frontIds.push(id); }
         }
-        sfx('hit');
-        persistSave(false);
-        renderLobby();
+        sfx('hit'); persistSave(false); renderLobby();
       });
 
       document.getElementById('gemList').addEventListener('click', e => {
         const btn = e.target.closest('[data-gem]');
         if (!btn) return;
-        selectedGemId = btn.dataset.gem;
-        sfx('hit');
-        persistSave(false);
-        renderLobby();
+        selectedGemId = btn.dataset.gem; sfx('hit'); persistSave(false); renderLobby();
       });
 
       document.getElementById('btnAutoBuild').addEventListener('click', () => {
@@ -822,9 +795,7 @@
         frontIds = [h1[0].id, h2[0].id];
         backIds = [h1[1].id, h2[1].id];
         selectedGemId = 'g-' + e1;
-        sfx('lv');
-        persistSave(false);
-        renderLobby();
+        sfx('lv'); persistSave(false); renderLobby();
       });
 
       // === Live Battle Engine ===
@@ -917,7 +888,7 @@
         document.getElementById('resultOverlay').classList.remove('open');
         resizeBattleCanvas();
 
-        const wallMax = resumeObj ? (resumeObj.wallMax || (1000 + b.wallMaxBonus)) : (1000 + b.wallMaxBonus);
+        const wallMax = resumeObj ? (resumeObj.wallMax || (900 + b.wallMaxBonus)) : (900 + b.wallMaxBonus);
         const startWave = resumeObj ? Math.max(1, Math.min(6, resumeObj.wave || 1)) : 1;
 
         battle = {
@@ -929,21 +900,22 @@
           time: 0,
           battleStartTime: Date.now(),
           wave: startWave,
-          maxWaves: 6, // 6 tight waves = ~6-10 min per complete tower floor!
-          waveSpawnLeft: 12 + startWave * 4,
-          spawnTimer: 0.45,
+          maxWaves: 6,
+          waveSpawnLeft: 16 + startWave * 6,
+          spawnTimer: 0.4,
           waveClearDelay: 0,
           bossSpawned: false,
           boss: null,
           playerX: W / 2,
+          stunTimer: 0,
           wallHp: resumeObj ? Math.min(wallMax, Math.max(100, resumeObj.wallHp || wallMax)) : wallMax,
           wallMax,
           wallArmor: resumeObj ? (resumeObj.wallArmor || 0) : 0,
           wallWaveHeal: resumeObj ? (resumeObj.wallWaveHeal || b.wallWaveHeal) : b.wallWaveHeal,
           lv: resumeObj ? (resumeObj.lv || 1) : 1,
           xp: resumeObj ? (resumeObj.xp || 0) : 0,
-          xpNeed: resumeObj ? (resumeObj.xpNeed || 50) : 50,
-          gold: resumeObj ? (resumeObj.gold ?? 25) : 25,
+          xpNeed: resumeObj ? (resumeObj.xpNeed || 62) : 62,
+          gold: resumeObj ? (resumeObj.gold ?? 20) : 20,
           kills: resumeObj ? (resumeObj.kills || 0) : 0,
           score: resumeObj ? (resumeObj.score || 0) : 0,
           turretLv: resumeObj ? (resumeObj.turretLv || saveData.baseTurretLv) : saveData.baseTurretLv,
@@ -951,7 +923,7 @@
           empLv: resumeObj ? (resumeObj.empLv ?? saveData.baseEmpLv) : saveData.baseEmpLv,
           empCd: 1.5,
           empFlash: 0,
-          ultCharge: resumeObj ? (resumeObj.ultCharge ?? 35) : 35,
+          ultCharge: resumeObj ? (resumeObj.ultCharge ?? 25) : 25,
           frontHeroes: frontHeroes.map(h => Object.assign({}, h, { atk: getHeroEffectiveAtk(h), cd: 0 })),
           elBonus: resumeObj && resumeObj.elBonus ? Object.assign({}, resumeObj.elBonus) : Object.assign({}, b.elBonus),
           critChance: resumeObj ? (resumeObj.critChance ?? b.critChance) : b.critChance,
@@ -966,6 +938,7 @@
           blizzardLv: resumeObj ? (resumeObj.blizzardLv || 0) : 0, blizzardCd: 2.0,
           bladeLv: resumeObj ? (resumeObj.bladeLv || 0) : 0,
           enemies: [],
+          enemyShots: [],
           bullets: [],
           particles: [],
           floats: [],
@@ -997,17 +970,23 @@
 
         const phaseEl = document.getElementById('phasePill');
         if (phaseEl) {
-          phaseEl.textContent = battle.waveClearDelay > 0
-            ? '☀️ 白天整備・升級砲塔與電網！'
-            : `🌙 第 ${battle.wave} 波進攻中・拖曳移動射擊！`;
+          if (battle.stunTimer > 0) {
+            phaseEl.textContent = '💫 受到敵方能量球干擾！快左右閃避！';
+            phaseEl.style.color = '#fca5a5';
+          } else {
+            phaseEl.style.color = '#cbd5e1';
+            phaseEl.textContent = battle.waveClearDelay > 0
+              ? '☀️ 波次整備・快升級砲塔與磁場電網！'
+              : `🌙 第 ${battle.wave} 波進攻・拖曳閃避暗影球！`;
+          }
         }
 
-        const tCost = battle.turretLv * 30;
+        const tCost = battle.turretLv * 35;
         const tBtn = document.getElementById('btnUpgradeTurret');
         tBtn.textContent = battle.turretLv >= 5 ? '🏗️ 砲塔 MAX' : `🏗️ 砲塔 Lv.${battle.turretLv} (💰${tCost})`;
         tBtn.disabled = battle.turretLv >= 5 || battle.gold < tCost;
 
-        const eCost = 35 + battle.empLv * 30;
+        const eCost = 40 + battle.empLv * 35;
         const eBtn = document.getElementById('btnUpgradeEmp');
         eBtn.textContent = battle.empLv >= 5 ? '⚡ 電網 MAX' : `⚡ 電網 Lv.${battle.empLv} (💰${eCost})`;
         eBtn.disabled = battle.empLv >= 5 || battle.gold < eCost;
@@ -1015,12 +994,13 @@
         const uBtn = document.getElementById('btnUlt');
         const ready = battle.ultCharge >= 100;
         uBtn.disabled = !ready;
-        uBtn.textContent = ready ? '💥 必殺大招・發動！' : `💥 大招 (${Math.floor(battle.ultCharge)}%)`;
+        uBtn.textContent = ready ? '💥 Z 必殺技・發動！' : `💥 Z 必殺 (${Math.floor(battle.ultCharge)}%)`;
 
         if (battle.boss && battle.boss.hp > 0) {
           document.getElementById('bossBarWrap').classList.add('show');
-          const resTxt = battle.stage.resist ? `（抗${ELEMENTS[battle.stage.resist].name} -50%）` : '';
-          document.getElementById('bossNameText').textContent = `${battle.boss.name} ${resTxt}`;
+          const resTxt = battle.stage.resist ? `（抗${ELEMENTS[battle.stage.resist].name} -60%）` : '';
+          const rageTxt = battle.boss.enraged ? ' 🔥狂暴！' : '';
+          document.getElementById('bossNameText').textContent = `👹 ${battle.boss.name} ${resTxt}${rageTxt}`;
           document.getElementById('bossHpText').textContent = `${Math.ceil(battle.boss.hp)} / ${battle.boss.maxHp}`;
           document.getElementById('bossHpFill').style.width = `${Math.max(0, (battle.boss.hp / battle.boss.maxHp) * 100)}%`;
         } else {
@@ -1028,28 +1008,29 @@
         }
       }
 
-      function computeDamage(baseDmg, el) {
+      function computeDamage(baseDmg, el, en) {
         let dmg = baseDmg * (battle.elBonus[el] || 1);
-        if (battle.stage.resist === el) dmg *= 0.5;
+        if (battle.stage.resist === el) dmg *= 0.40; // Tougher -60% elemental resistance!
+        if (en && en.shieldTimer > 0) dmg *= 0.45;   // Boss armor/psychic shield!
         let crit = false;
         if (Math.random() < battle.critChance) {
           dmg *= battle.critMult;
           crit = true;
         }
-        return { dmg: Math.max(4, Math.round(dmg)), crit };
+        return { dmg: Math.max(3, Math.round(dmg)), crit };
       }
 
       function spawnParticles(x, y, color, count = 8) {
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 40 + Math.random() * 140;
+          const sp = 40 + Math.random() * 145;
           battle.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 3, color, life: 0.35 + Math.random() * 0.25 });
         }
       }
 
       function damageEnemy(en, baseDmg, el) {
         if (!en || en.hp <= 0) return;
-        const { dmg, crit } = computeDamage(baseDmg, el);
+        const { dmg, crit } = computeDamage(baseDmg, el, en);
         en.hp -= dmg;
         en.hitFlash = 0.1;
         battle.floats.push({
@@ -1057,28 +1038,34 @@
           y: en.y - en.r - 4,
           text: crit ? `💥${dmg}` : `${dmg}`,
           color: crit ? '#fde047' : (ELEMENTS[el]?.color || '#ffffff'),
-          life: 0.55
+          life: 0.52
         });
-        if (el === 'ice') en.slowTimer = Math.max(en.slowTimer, 2.0);
+        if (el === 'ice') en.slowTimer = Math.max(en.slowTimer, en.isBoss ? 1.2 : 2.1);
         if (el === 'fire') en.burnTimer = Math.max(en.burnTimer, 2.5);
         if (en.hp <= 0) {
           battle.kills++;
           battle.gold += en.gold;
           battle.xp += en.xp;
           battle.score += en.score;
-          battle.ultCharge = Math.min(100, battle.ultCharge + (en.isBoss ? 38 : 3.8));
-          spawnParticles(en.x, en.y, en.color, en.isBoss ? 34 : 10);
+          battle.ultCharge = Math.min(100, battle.ultCharge + (en.isBoss ? 35 : 3.2));
+          spawnParticles(en.x, en.y, en.color, en.isBoss ? 36 : 11);
+          // Koffing toxic death burst damages wall if close!
+          if (en.kind === 'koffing' && en.y > H - 150) {
+            battle.wallHp = Math.max(0, battle.wallHp - 22);
+            battle.floats.push({ x: en.x, y: en.y, text: '☠️ 毒霧自爆 -22', color: '#c084fc', life: 0.9 });
+          }
           if (en.isBoss) {
-            battle.shake = 12;
+            battle.shake = 14;
             sfx('boom');
+            battle.enemyShots = [];
             if (en.isFinalBoss) {
-              finishBattle(true, `太強了！成功征服 ${battle.stage.name}，擊敗終極守塔 Boss！`);
+              finishBattle(true, `超強訓練家！成功擊敗 ${en.name}，征服 ${battle.stage.name}！`);
             }
           }
           if (battle.xp >= battle.xpNeed && !battle.ended) {
             battle.xp -= battle.xpNeed;
             battle.lv++;
-            battle.xpNeed = Math.round(battle.xpNeed * 1.24 + 20);
+            battle.xpNeed = Math.round(battle.xpNeed * 1.28 + 26);
             openSkillPicker();
           }
         }
@@ -1096,7 +1083,7 @@
           if (picks.length >= 3) break;
           if (!picks.includes(s)) picks.push(s);
         }
-        document.getElementById('skillBuildHint').textContent = `推薦屬性：${battle.stage.rec.map(e => ELEMENTS[e].icon + ELEMENTS[e].name).join('＋')}`;
+        document.getElementById('skillBuildHint').textContent = `克制推薦：${battle.stage.rec.map(e => ELEMENTS[e].icon + ELEMENTS[e].name).join('＋')}`;
         document.getElementById('skillCards').innerHTML = picks.map(sk => {
           const isMatch = sk.el && activeEls.has(sk.el);
           const elBadge = sk.el ? `<span class="badge ${ELEMENTS[sk.el].cls}">${ELEMENTS[sk.el].icon}${ELEMENTS[sk.el].name}</span>` : `<span class="badge" style="background:rgba(148,163,184,0.2); color:#e2e8f0;">🌟 通用</span>`;
@@ -1106,7 +1093,7 @@
               ${elBadge}
             </div>
             <div style="font-size:15px; font-weight:900; color:#fde047;">${sk.name}</div>
-            ${isMatch ? '<div style="font-size:11px; font-weight:900; color:#4ade80;">★ 完美契合你的英雄流派！</div>' : ''}
+            ${isMatch ? '<div style="font-size:11px; font-weight:900; color:#4ade80;">★ 完美契合你的寶可夢屬性！</div>' : ''}
             <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">${sk.desc}</div>
           </button>`;
         }).join('');
@@ -1124,59 +1111,74 @@
         updateBattleHUD();
       });
 
-      function spawnWaveEnemy() {
+      // Spawn Authentic Pokémon Opponents with distinct roles & tougher stats!
+      function spawnWaveEnemy(forceKind = null, xOverride = null, yOverride = null) {
         const w = battle.wave;
-        const floorMult = 1 + (battle.stage.floor - 1) * 0.25;
-        const hpScale = (1 + (w - 1) * 0.36) * floorMult;
+        const floorMult = 1 + (battle.stage.floor - 1) * 0.42; // Steep floor difficulty curve!
+        const hpScale = (1 + (w - 1) * 0.42) * floorMult;
         const roll = Math.random();
-        let kind = 'slime';
-        if (w >= 2 && roll < 0.28) kind = 'bat';
-        else if (w >= 3 && roll > 0.72) kind = 'golem';
+        let kind = forceKind || 'rattata';
+        if (!forceKind) {
+          if (w >= 2 && roll < 0.25) kind = 'zubat';
+          else if (w >= 2 && roll >= 0.25 && roll < 0.44) kind = 'koffing';
+          else if (w >= 3 && roll >= 0.44 && roll < 0.64) kind = 'gengar';
+          else if (w >= 3 && roll >= 0.80) kind = 'golem';
+        }
         const cfg = {
-          slime: { r: 15, hp: 50,  speed: 46, dmg: 14, color: '#a3e635', emoji: '🧟', xp: 11, gold: 5, score: 15 },
-          bat:   { r: 13, hp: 35,  speed: 76, dmg: 10, color: '#c084fc', emoji: '🦇', xp: 12, gold: 6, score: 20 },
-          golem: { r: 21, hp: 130, speed: 30, dmg: 26, color: '#94a3b8', emoji: '🗿', xp: 22, gold: 10, score: 35 }
+          rattata: { r: 15, hp: 78,  speed: 56, dmg: 20, color: '#a855f7', name: '小拉達', xp: 11, gold: 5,  score: 18, ranged: false, zigzag: false },
+          zubat:   { r: 14, hp: 56,  speed: 86, dmg: 16, color: '#60a5fa', name: '超音蝠', xp: 13, gold: 6,  score: 24, ranged: false, zigzag: true  },
+          koffing: { r: 18, hp: 120, speed: 42, dmg: 26, color: '#9333ea', name: '瓦斯彈', xp: 16, gold: 7,  score: 28, ranged: false, zigzag: false },
+          gengar:  { r: 18, hp: 110, speed: 46, dmg: 24, color: '#6d28d9', name: '耿鬼',   xp: 20, gold: 9,  score: 36, ranged: true,  zigzag: true  },
+          golem:   { r: 23, hp: 230, speed: 32, dmg: 38, color: '#a16207', name: '隆隆岩', xp: 26, gold: 12, score: 45, ranged: false, zigzag: false }
         }[kind];
         battle.enemies.push({
-          x: 34 + Math.random() * (W - 68),
-          y: -24,
+          kind,
+          name: cfg.name,
+          x: xOverride !== null ? xOverride : (34 + Math.random() * (W - 68)),
+          y: yOverride !== null ? yOverride : -26,
           r: cfg.r,
           hp: Math.round(cfg.hp * hpScale),
           maxHp: Math.round(cfg.hp * hpScale),
-          speed: cfg.speed + w * 2.4,
-          dmg: cfg.dmg,
+          speed: cfg.speed + w * 3.0 + (battle.stage.floor - 1) * 4,
+          dmg: Math.round(cfg.dmg * (1 + (battle.stage.floor - 1) * 0.18)),
           color: cfg.color,
-          emoji: cfg.emoji,
           xp: cfg.xp,
           gold: cfg.gold,
           score: cfg.score,
-          slowTimer: 0, burnTimer: 0, hitFlash: 0, atkCd: 0,
+          ranged: cfg.ranged,
+          zigzag: cfg.zigzag,
+          phase: Math.random() * Math.PI * 2,
+          shootCd: 1.6 + Math.random() * 1.4,
+          slowTimer: 0, burnTimer: 0, hitFlash: 0, atkCd: 0, shieldTimer: 0,
           isBoss: false, isFinalBoss: false
         });
       }
 
       function spawnBoss(isFinal) {
         const st = battle.stage;
-        const maxHp = isFinal ? st.bossHp : Math.round(st.bossHp * 0.45);
+        const maxHp = isFinal ? st.bossHp : Math.round(st.bossHp * 0.48);
         const boss = {
-          x: W / 2, y: -44, r: isFinal ? 36 : 28,
+          kind: isFinal ? st.bossKind : st.miniBossKind,
+          x: W / 2, y: -48, r: isFinal ? 38 : 30,
           hp: maxHp, maxHp,
-          speed: isFinal ? 22 : 28,
-          dmg: isFinal ? 68 : 40,
+          speed: isFinal ? 25 : 32,
+          dmg: Math.round((isFinal ? 92 : 56) * (1 + (st.floor - 1) * 0.15)),
           color: isFinal ? '#ef4444' : '#f97316',
-          emoji: isFinal ? '👹' : '🦍',
-          name: isFinal ? st.bossName : '🦍 菁英先鋒巨獸',
-          xp: isFinal ? 200 : 75,
-          gold: isFinal ? 120 : 50,
-          score: isFinal ? 800 : 250,
-          slowTimer: 0, burnTimer: 0, hitFlash: 0, atkCd: 0,
+          name: isFinal ? st.bossName : st.miniBossName,
+          xp: isFinal ? 220 : 85,
+          gold: isFinal ? 130 : 55,
+          score: isFinal ? 1000 : 320,
+          slowTimer: 0, burnTimer: 0, hitFlash: 0, atkCd: 0, shieldTimer: 0,
+          skillCd: 2.8,
+          summonCd: 5.5,
+          enraged: false,
           isBoss: true, isFinalBoss: isFinal
         };
         battle.enemies.push(boss);
         battle.boss = boss;
-        battle.shake = 10;
+        battle.shake = 12;
         sfx('boss');
-        battle.floats.push({ x: W / 2, y: H * 0.32, text: `⚠️ ${boss.name} 來襲！`, color: '#f87171', life: 1.8 });
+        battle.floats.push({ x: W / 2, y: H * 0.30, text: `⚠️ ${boss.name} 強勢降臨！`, color: '#f87171', life: 2.0 });
       }
 
       function fireHeroWeapon(hero, hx, hy) {
@@ -1191,7 +1193,7 @@
         for (let i = 0; i < count; i++) {
           const offset = (i - (count - 1) / 2) * spreadStep;
           const a = baseAngle + offset;
-          const spd = 475;
+          const spd = 485;
           battle.bullets.push({
             x: hx, y: hy - 12,
             vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
@@ -1211,13 +1213,21 @@
       function triggerUltimate() {
         if (!battle || battle.ultCharge < 100 || battle.ended) return;
         battle.ultCharge = 0;
-        battle.shake = 14;
+        battle.shake = 16;
         sfx('ult');
-        const mainEl = battle.frontHeroes[0]?.el || 'elec';
-        battle.floats.push({ x: W / 2, y: H * 0.42, text: `💥 ${ELEMENTS[mainEl].icon} 鴨鴨終極大招！`, color: '#fde047', life: 1.4 });
+        // Z-Move clears ALL incoming enemy energy balls too!
+        const clearedOrbs = battle.enemyShots.length;
+        battle.enemyShots = [];
+        const mainHero = battle.frontHeroes[0] || HEROES[0];
+        const mainEl = mainHero.el || 'elec';
+        battle.floats.push({
+          x: W / 2, y: H * 0.40,
+          text: `💥 ${mainHero.name}・終極 Z 必殺技！${clearedOrbs > 0 ? `(清除${clearedOrbs}彈幕!)` : ''}`,
+          color: '#fde047', life: 1.5
+        });
         battle.enemies.slice().forEach(en => {
           spawnParticles(en.x, en.y, ELEMENTS[mainEl].color, 12);
-          damageEnemy(en, 165 + battle.lv * 26, mainEl);
+          damageEnemy(en, 138 + battle.lv * 22, mainEl);
         });
         updateBattleHUD();
       }
@@ -1230,17 +1240,16 @@
         if (won) sfx('win');
         else sfx('boom');
 
-        // Grant permanent duckGold & clear record!
-        const earnedDuckGold = Math.round(20 + battle.wave * 12 + battle.kills * 0.6 + (won ? battle.stage.clearGold : 0));
+        const earnedDuckGold = Math.round(22 + battle.wave * 15 + battle.kills * 0.65 + (won ? battle.stage.clearGold : 0));
         saveData.duckGold = (saveData.duckGold || 0) + earnedDuckGold;
         if (won) {
           saveData.clearedStages[battle.stage.id] = (saveData.clearedStages[battle.stage.id] || 0) + 1;
         }
-        saveData.midRun = null; // Clear mid-run save when run finishes cleanly
+        saveData.midRun = null;
         persistSave(false);
 
         document.getElementById('resEmoji').textContent = won ? '🏆' : (sessionRemaining <= 0 ? '⏰' : '💪');
-        document.getElementById('resTitle').textContent = won ? `征服 ${battle.stage.name}！` : (sessionRemaining <= 0 ? '10 分鐘遊戲塔時間到囉！' : '防線失守・已領取鴨幣可升級再戰！');
+        document.getElementById('resTitle').textContent = won ? `征服 ${battle.stage.name}！` : (sessionRemaining <= 0 ? '10 分鐘遊戲塔時間到囉！' : '道館防線失守・升級寶可夢再反攻！');
         document.getElementById('resSub').textContent = subtitle;
         document.getElementById('resWave').textContent = `第 ${battle.wave} / ${battle.maxWaves} 波`;
         document.getElementById('resKills').textContent = `${battle.kills} 隻`;
@@ -1270,20 +1279,24 @@
         battle.time += dt;
         const wallY = H - 64;
 
-        // Player movement
-        const moveSpd = 325;
+        // Player movement & stun recovery
+        if (battle.stunTimer > 0) battle.stunTimer = Math.max(0, battle.stunTimer - dt);
+        const moveSpd = battle.stunTimer > 0 ? 180 : 340;
         if (keys.left) battle.playerX -= moveSpd * dt;
         if (keys.right) battle.playerX += moveSpd * dt;
         if (pointerActive) battle.playerX += (pointerX - battle.playerX) * Math.min(1, dt * 16);
         battle.playerX = Math.max(46, Math.min(W - 46, battle.playerX));
 
-        // Wave spawning (6 waves: Wave 3 Mini-Boss, Wave 6 Final Boss)
+        // Harder Wave Spawning (multi-enemy bursts in later waves!)
         if (battle.waveSpawnLeft > 0) {
           battle.spawnTimer -= dt;
           if (battle.spawnTimer <= 0) {
-            spawnWaveEnemy();
-            battle.waveSpawnLeft--;
-            battle.spawnTimer = Math.max(0.24, 0.84 - battle.wave * 0.08);
+            const burst = (battle.wave >= 4 && Math.random() < 0.42) ? 2 : 1;
+            for (let bIdx = 0; bIdx < burst && battle.waveSpawnLeft > 0; bIdx++) {
+              spawnWaveEnemy();
+              battle.waveSpawnLeft--;
+            }
+            battle.spawnTimer = Math.max(0.20, 0.78 - battle.wave * 0.085);
           }
         } else if ((battle.wave === 3 || battle.wave === 6) && !battle.bossSpawned) {
           battle.bossSpawned = true;
@@ -1296,18 +1309,20 @@
               battle.waveClearDelay = 0;
               battle.bossSpawned = false;
               battle.boss = null;
-              battle.waveSpawnLeft = 12 + battle.wave * 5;
+              battle.enemyShots = [];
+              battle.waveSpawnLeft = 16 + battle.wave * 6;
               if (battle.wallWaveHeal > 0) battle.healWall(battle.wallWaveHeal);
-              battle.floats.push({ x: W / 2, y: H * 0.36, text: `🌊 第 ${battle.wave}/${battle.maxWaves} 波・自動存檔！`, color: '#7dd3fc', life: 1.4 });
+              battle.floats.push({ x: W / 2, y: H * 0.36, text: `🌊 第 ${battle.wave}/${battle.maxWaves} 波來襲・自動存檔！`, color: '#7dd3fc', life: 1.4 });
               saveMidRunNow('');
             }
           } else {
-            finishBattle(true, `6 波屍潮全數清空！完美守住 ${battle.stage.name}！`);
+            finishBattle(true, `6 波寶可夢強敵全數制伏！完美守護 ${battle.stage.name}！`);
             return;
           }
         }
 
-        // Frontline hero auto-firing
+        // Frontline Pokémon auto-firing (slowed briefly if stunned by enemy orb)
+        const stunFireMult = battle.stunTimer > 0 ? 2.2 : 1;
         battle.frontHeroes.forEach((h, idx) => {
           h.cd -= dt;
           const offset = battle.frontHeroes.length === 2 ? (idx === 0 ? -24 : 24) : 0;
@@ -1315,40 +1330,42 @@
           const hy = wallY + 20;
           if (h.cd <= 0 && battle.enemies.length > 0) {
             fireHeroWeapon(h, hx, hy);
-            h.cd = Math.max(0.11, h.rate * battle.fireRateMult);
+            h.cd = Math.max(0.11, h.rate * battle.fireRateMult * stunFireMult);
           }
         });
 
-        // Left & Right Wall Machine-Gun Turrets
+        // Left & Right Wall Poké-Turrets
         battle.turretCooldown -= dt;
         if (battle.turretCooldown <= 0 && battle.enemies.length > 0) {
-          battle.turretCooldown = Math.max(0.24, 0.76 - battle.turretLv * 0.09);
+          battle.turretCooldown = Math.max(0.25, 0.78 - battle.turretLv * 0.09);
           [32, W - 32].forEach(tx => {
             let best = battle.enemies[0];
             for (const e of battle.enemies) if (e.y > best.y) best = e;
             const a = Math.atan2(best.y - (wallY + 6), best.x - tx);
             battle.bullets.push({
               x: tx, y: wallY + 4, vx: Math.cos(a) * 500, vy: Math.sin(a) * 500,
-              r: 4.5, el: 'phys', dmg: 15 + battle.turretLv * 10, pierce: battle.turretLv >= 4 ? 1 : 0,
+              r: 4.5, el: 'phys', dmg: 14 + battle.turretLv * 9, pierce: battle.turretLv >= 4 ? 1 : 0,
               aoe: 0, chain: 0, hitIds: new Set(), color: '#7dd3fc'
             });
           });
         }
 
-        // EMP Electric Grid Barrier (signature Gaga Strike defense facility!)
+        // EMP Electric Grid (also zaps enemy energy orbs near the wall!)
         if (battle.empFlash > 0) battle.empFlash -= dt;
-        if (battle.empLv > 0 && battle.enemies.length > 0) {
+        if (battle.empLv > 0 && (battle.enemies.length > 0 || battle.enemyShots.length > 0)) {
           battle.empCd -= dt;
           const nearWall = battle.enemies.filter(e => e.y > wallY - 125);
-          if (battle.empCd <= 0 && nearWall.length > 0) {
-            battle.empCd = Math.max(1.4, 3.0 - battle.empLv * 0.3);
+          const nearOrbs = battle.enemyShots.filter(o => o.y > wallY - 120);
+          if (battle.empCd <= 0 && (nearWall.length > 0 || nearOrbs.length > 0)) {
+            battle.empCd = Math.max(1.5, 3.1 - battle.empLv * 0.3);
             battle.empFlash = 0.35;
             sfx('emp');
             nearWall.slice().forEach(e => {
-              e.slowTimer = Math.max(e.slowTimer, 2.2);
-              damageEnemy(e, 24 + battle.empLv * 18, 'elec');
+              e.slowTimer = Math.max(e.slowTimer, 2.0);
+              damageEnemy(e, 22 + battle.empLv * 17, 'elec');
               battle.lightnings.push({ x1: e.x, y1: wallY - 12, x2: e.x, y2: e.y, color: '#c084fc', life: 0.22 });
             });
+            battle.enemyShots = battle.enemyShots.filter(o => o.y <= wallY - 120);
           }
         }
 
@@ -1360,7 +1377,7 @@
             const t = battle.enemies[Math.floor(Math.random() * battle.enemies.length)];
             battle.lightnings.push({ x1: t.x, y1: 0, x2: t.x, y2: t.y, color: '#fde047', life: 0.25 });
             battle.enemies.slice().forEach(e => {
-              if (Math.hypot(e.x - t.x, e.y - t.y) <= 78) damageEnemy(e, 45 + battle.stormLv * 24, 'elec');
+              if (Math.hypot(e.x - t.x, e.y - t.y) <= 78) damageEnemy(e, 44 + battle.stormLv * 24, 'elec');
             });
             spawnParticles(t.x, t.y, '#facc15', 14);
           }
@@ -1368,10 +1385,10 @@
         if (battle.meteorLv > 0 && battle.enemies.length > 0) {
           battle.meteorCd -= dt;
           if (battle.meteorCd <= 0) {
-            battle.meteorCd = Math.max(1.3, 2.6 - battle.meteorLv * 0.25);
+            battle.meteorCd = Math.max(1.3, 2.7 - battle.meteorLv * 0.25);
             const t = battle.enemies[Math.floor(Math.random() * battle.enemies.length)];
             battle.enemies.slice().forEach(e => {
-              if (Math.hypot(e.x - t.x, e.y - t.y) <= 85) damageEnemy(e, 55 + battle.meteorLv * 28, 'fire');
+              if (Math.hypot(e.x - t.x, e.y - t.y) <= 85) damageEnemy(e, 54 + battle.meteorLv * 26, 'fire');
             });
             spawnParticles(t.x, t.y, '#fb923c', 18);
             sfx('boom');
@@ -1380,9 +1397,9 @@
         if (battle.blizzardLv > 0 && battle.enemies.length > 0) {
           battle.blizzardCd -= dt;
           if (battle.blizzardCd <= 0) {
-            battle.blizzardCd = Math.max(1.7, 3.0 - battle.blizzardLv * 0.25);
+            battle.blizzardCd = Math.max(1.7, 3.1 - battle.blizzardLv * 0.25);
             battle.enemies.slice().forEach(e => {
-              e.slowTimer = Math.max(e.slowTimer, 2.6);
+              e.slowTimer = Math.max(e.slowTimer, e.isBoss ? 1.4 : 2.5);
               damageEnemy(e, 26 + battle.blizzardLv * 16, 'ice');
             });
             spawnParticles(W / 2, H * 0.4, '#38bdf8', 22);
@@ -1392,7 +1409,7 @@
           const bladeCount = 1 + battle.bladeLv;
           const bRad = 68;
           for (let i = 0; i < bladeCount; i++) {
-            const a = battle.time * 4.5 + (i * Math.PI * 2) / bladeCount;
+            const a = battle.time * 4.6 + (i * Math.PI * 2) / bladeCount;
             const bx = battle.playerX + Math.cos(a) * bRad;
             const by = wallY - 12 + Math.sin(a) * 44;
             battle.enemies.forEach(e => {
@@ -1400,10 +1417,18 @@
                 damageEnemy(e, 22 + battle.bladeLv * 10, 'phys');
               }
             });
+            // Spinning blades can slice enemy shadow balls!
+            for (let sIdx = battle.enemyShots.length - 1; sIdx >= 0; sIdx--) {
+              const es = battle.enemyShots[sIdx];
+              if (Math.hypot(es.x - bx, es.y - by) < es.r + 14) {
+                spawnParticles(es.x, es.y, '#e2e8f0', 6);
+                battle.enemyShots.splice(sIdx, 1);
+              }
+            }
           }
         }
 
-        // Bullets
+        // Player Bullets
         for (let i = battle.bullets.length - 1; i >= 0; i--) {
           const bl = battle.bullets[i];
           bl.x += bl.vx * dt; bl.y += bl.vy * dt;
@@ -1443,31 +1468,129 @@
           if (remove) battle.bullets.splice(i, 1);
         }
 
-        // Enemies
+        // Enemy Projectiles (Gengar Shadow Balls & Boss Barrages!)
+        for (let i = battle.enemyShots.length - 1; i >= 0; i--) {
+          const es = battle.enemyShots[i];
+          es.x += es.vx * dt; es.y += es.vy * dt;
+          if (es.x < -30 || es.x > W + 30 || es.y > H + 30) {
+            battle.enemyShots.splice(i, 1);
+            continue;
+          }
+          // Check hit on frontline Pokémon (briefly stuns + deals reduced wall splash)
+          if (Math.hypot(es.x - battle.playerX, es.y - (wallY + 18)) < es.r + 24) {
+            battle.stunTimer = Math.max(battle.stunTimer, 0.75);
+            const hitDmg = Math.max(6, Math.round(es.dmg * 0.7 * (1 - Math.min(0.45, battle.wallArmor))));
+            battle.wallHp -= hitDmg;
+            battle.shake = 6;
+            sfx('warn');
+            spawnParticles(es.x, es.y, es.color, 10);
+            battle.floats.push({ x: battle.playerX, y: wallY - 12, text: `💫 -${hitDmg}`, color: '#f87171', life: 0.75 });
+            battle.enemyShots.splice(i, 1);
+            if (battle.wallHp <= 0) {
+              battle.wallHp = 0; updateBattleHUD();
+              finishBattle(false, '道館防線被敵方招式轟破了！記得左右移動閃避暗影球並升級寶可夢！');
+              return;
+            }
+            continue;
+          }
+          // Hit defense wall
+          if (es.y + es.r >= wallY) {
+            const hitDmg = Math.max(6, Math.round(es.dmg * (1 - Math.min(0.45, battle.wallArmor))));
+            battle.wallHp -= hitDmg;
+            battle.shake = 5;
+            spawnParticles(es.x, wallY, es.color, 9);
+            battle.floats.push({ x: es.x, y: wallY - 8, text: `-${hitDmg}`, color: '#f87171', life: 0.65 });
+            battle.enemyShots.splice(i, 1);
+            if (battle.wallHp <= 0) {
+              battle.wallHp = 0; updateBattleHUD();
+              finishBattle(false, '道館防線被敵方招式轟破了！優先清掉遠程耿鬼或升級磁場電網攔截！');
+              return;
+            }
+          }
+        }
+
+        // Enemies Movement, Ranged Attacks & Boss Skills!
         for (let i = battle.enemies.length - 1; i >= 0; i--) {
           const en = battle.enemies[i];
           if (en.hp <= 0) { battle.enemies.splice(i, 1); continue; }
           if (en.hitFlash > 0) en.hitFlash -= dt;
           if (en.slowTimer > 0) en.slowTimer -= dt;
+          if (en.shieldTimer > 0) en.shieldTimer -= dt;
           if (en.burnTimer > 0) {
             en.burnTimer -= dt;
-            if (Math.random() < dt * 2.5) damageEnemy(en, 10, 'fire');
+            if (Math.random() < dt * 2.5) damageEnemy(en, 11, 'fire');
           }
-          const spdMult = en.slowTimer > 0 ? 0.52 : 1;
+
+          // Boss Enrage (< 35% HP) & Special Boss Skills!
+          if (en.isBoss) {
+            if (!en.enraged && en.hp / en.maxHp < 0.35) {
+              en.enraged = true;
+              en.speed *= 1.32;
+              en.shieldTimer = 2.5;
+              battle.shake = 10;
+              sfx('boss');
+              battle.floats.push({ x: en.x, y: en.y - 36, text: `🔥 ${en.name} 進入狂暴狀態！`, color: '#ef4444', life: 1.8 });
+            }
+            en.skillCd -= dt;
+            if (en.skillCd <= 0 && en.y > 40) {
+              en.skillCd = en.enraged ? 2.4 : 3.6;
+              const orbCount = en.isFinalBoss ? (en.enraged ? 5 : 3) : 2;
+              const orbColor = en.kind === 'articuno' ? '#38bdf8' : (en.kind === 'groudon' ? '#fb923c' : '#c084fc');
+              const baseA = Math.atan2(wallY - en.y, battle.playerX - en.x);
+              for (let k = 0; k < orbCount; k++) {
+                const ang = baseA + (k - (orbCount - 1) / 2) * 0.28;
+                const spd = en.enraged ? 205 : 165;
+                battle.enemyShots.push({
+                  x: en.x, y: en.y + en.r * 0.6,
+                  vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+                  r: 8, dmg: en.isFinalBoss ? 48 : 34, color: orbColor
+                });
+              }
+              sfx('warn');
+            }
+            en.summonCd -= dt;
+            if (en.summonCd <= 0 && en.y > 30 && battle.enemies.length < 18) {
+              en.summonCd = en.enraged ? 4.8 : 6.8;
+              const minKind = en.kind === 'mewtwo' ? 'gengar' : (en.kind === 'articuno' ? 'zubat' : 'rattata');
+              spawnWaveEnemy(minKind, Math.max(40, en.x - 56), Math.max(10, en.y + 10));
+              spawnWaveEnemy(minKind, Math.min(W - 40, en.x + 56), Math.max(10, en.y + 10));
+              battle.floats.push({ x: en.x, y: en.y - 24, text: '📢 召喚寶可夢援軍！', color: '#fde047', life: 1.2 });
+            }
+          }
+
+          // Gengar ranged Shadow Ball from mid-field!
+          if (en.ranged && en.y > 70 && en.y < wallY - 90) {
+            en.shootCd -= dt;
+            if (en.shootCd <= 0) {
+              en.shootCd = 3.2;
+              const a = Math.atan2(wallY - en.y, battle.playerX - en.x);
+              battle.enemyShots.push({
+                x: en.x, y: en.y + 10,
+                vx: Math.cos(a) * 165, vy: Math.sin(a) * 165,
+                r: 6.5, dmg: 26, color: '#a855f7'
+              });
+            }
+          }
+
+          const spdMult = en.slowTimer > 0 ? 0.54 : 1;
+          if (en.zigzag && en.y < wallY - 40) {
+            en.x += Math.sin(battle.time * 4 + en.phase) * 52 * dt;
+            en.x = Math.max(24, Math.min(W - 24, en.x));
+          }
           if (en.y + en.r < wallY) {
             en.y += en.speed * spdMult * dt;
           } else {
             en.atkCd -= dt;
             if (en.atkCd <= 0) {
-              en.atkCd = 0.85;
-              const hitDmg = Math.max(4, Math.round(en.dmg * (1 - Math.min(0.45, battle.wallArmor))));
+              en.atkCd = en.enraged ? 0.65 : 0.85;
+              const hitDmg = Math.max(5, Math.round(en.dmg * (1 - Math.min(0.45, battle.wallArmor))));
               battle.wallHp -= hitDmg;
               battle.shake = 5;
               battle.floats.push({ x: en.x, y: wallY - 8, text: `-${hitDmg}`, color: '#f87171', life: 0.65 });
               if (battle.wallHp <= 0) {
                 battle.wallHp = 0;
                 updateBattleHUD();
-                finishBattle(false, '城牆被突破了！用賺到的鴨幣強化英雄或城牆再挑戰！');
+                finishBattle(false, '道館防線被突破了！試試看用克制屬性寶可夢或先用寶可幣升等再挑戰！');
                 return;
               }
             }
@@ -1494,20 +1617,190 @@
         updateBattleHUD();
       }
 
-      function drawDuckAgent(x, y, hero) {
+      // === Custom Vector Chibi Pokémon Sprites (Heroes & Opponents!) ===
+      function drawPokemonHero(x, y, hero) {
         ctx.save();
         ctx.translate(x, y);
-        ctx.beginPath(); ctx.ellipse(0, 14, 15, 5, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fill();
-        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2);
-        ctx.fillStyle = '#fde047'; ctx.fill();
-        ctx.lineWidth = 2.2; ctx.strokeStyle = hero.color; ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, -6, 13, Math.PI, 0);
-        ctx.fillStyle = hero.hat; ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(-5, -2, 2.2, 0, Math.PI * 2); ctx.arc(5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath(); ctx.ellipse(0, 4, 6.5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+        // Ground shadow
+        ctx.beginPath(); ctx.ellipse(0, 15, 16, 5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();
+        if (battle && battle.stunTimer > 0) {
+          ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
+        }
+        const sp = hero.species;
+        if (sp === 'pikachu') {
+          // Pointy yellow ears with black tips
+          [[-9, -11, -15, -24, -3, -15], [9, -11, 15, -24, 3, -15]].forEach(pts => {
+            ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.lineTo(pts[2], pts[3]); ctx.lineTo(pts[4], pts[5]); ctx.closePath();
+            ctx.fillStyle = '#facc15'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.beginPath(); ctx.arc(pts[2], pts[3] + 2, 3.2, 0, Math.PI * 2); ctx.fillStyle = '#0f172a'; ctx.fill();
+          });
+          ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#eab308'; ctx.stroke();
+          // Red cheeks
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(-8, 4, 3.3, 0, Math.PI * 2); ctx.arc(8, 4, 3.3, 0, Math.PI * 2); ctx.fill();
+        } else if (sp === 'zeraora') {
+          // Electric cat ears + cyan bolts
+          [[-10, -8, -16, -22, -2, -14], [10, -8, 16, -22, 2, -14]].forEach(pts => {
+            ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.lineTo(pts[2], pts[3]); ctx.lineTo(pts[4], pts[5]); ctx.closePath();
+            ctx.fillStyle = '#334155'; ctx.fill();
+          });
+          ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(-10, 2, 5, 2.5); ctx.fillRect(5, 2, 5, 2.5);
+        } else if (sp === 'charizard') {
+          // Teal dragon wings + twin orange horns
+          ctx.fillStyle = '#0d9488';
+          ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-22, -12); ctx.lineTo(-16, 8); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(22, -12); ctx.lineTo(16, 8); ctx.closePath(); ctx.fill();
+          [[-7, -11, -11, -22, -2, -14], [7, -11, 11, -22, 2, -14]].forEach(pts => {
+            ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.lineTo(pts[2], pts[3]); ctx.lineTo(pts[4], pts[5]); ctx.closePath();
+            ctx.fillStyle = '#f97316'; ctx.fill();
+          });
+          ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fillStyle = '#fb923c'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#ea580c'; ctx.stroke();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, 7, 7, 0, Math.PI); ctx.fill();
+        } else if (sp === 'cinderace') {
+          // Tall rabbit ears + red fire crest
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.ellipse(-6, -18, 4, 10, -0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(6, -18, 4, 10, 0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#ef4444'; ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.fillRect(-10, -9, 20, 4);
+        } else if (sp === 'greninja') {
+          // Ninja head fins + pink tongue scarf
+          ctx.fillStyle = '#1d4ed8';
+          ctx.beginPath(); ctx.moveTo(-10, -8); ctx.lineTo(-20, -18); ctx.lineTo(-4, -14); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(10, -8); ctx.lineTo(20, -18); ctx.lineTo(4, -14); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fillStyle = '#2563eb'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+          ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.ellipse(0, 9, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (sp === 'glaceon') {
+          // Ice diamond bangs + cyan ears
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.moveTo(-9, -10); ctx.lineTo(-15, -23); ctx.lineTo(-3, -14); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(9, -10); ctx.lineTo(15, -23); ctx.lineTo(3, -14); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fillStyle = '#bae6fd'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#0284c7'; ctx.stroke();
+          ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(-6, -4); ctx.lineTo(0, -1); ctx.lineTo(6, -4); ctx.closePath(); ctx.fill();
+        } else if (sp === 'lucario') {
+          // Blue/black jackal ears + Aura mask
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath(); ctx.moveTo(-8, -10); ctx.lineTo(-12, -24); ctx.lineTo(-2, -13); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(8, -10); ctx.lineTo(12, -24); ctx.lineTo(2, -13); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fillStyle = '#3b82f6'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#1e293b'; ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(0, -2, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Scizor crimson crest + metallic pincers
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(-9, -10); ctx.lineTo(9, -10); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, Math.PI * 2); ctx.fillStyle = '#ef4444'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#facc15'; ctx.stroke();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(-16, 4, 6, 0, Math.PI * 2); ctx.arc(16, 4, 6, 0, Math.PI * 2); ctx.fill();
+        }
+        // Eyes (glowing white/dark anime eyes)
+        ctx.fillStyle = sp === 'lucario' ? '#ef4444' : '#0f172a';
+        ctx.beginPath(); ctx.arc(-5, -2, 2.4, 0, Math.PI * 2); ctx.arc(5, -2, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-5.6, -2.8, 0.9, 0, Math.PI * 2); ctx.arc(4.4, -2.8, 0.9, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPokemonEnemy(en) {
+        ctx.save();
+        ctx.translate(en.x, en.y);
+        const r = en.r;
+        const flash = en.hitFlash > 0;
+        const frozen = en.slowTimer > 0;
+        const baseFill = flash ? '#ffffff' : (frozen ? '#38bdf8' : en.color);
+
+        // Boss shield / enrage aura
+        if (en.shieldTimer > 0) {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, r + 6, 0, Math.PI * 2); ctx.stroke();
+        } else if (en.enraged) {
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(0, 0, r + 5 + Math.sin(battle.time * 14) * 2, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        const k = en.kind;
+        if (k === 'zubat' || k === 'articuno' || k === 'dragonite') {
+          // Wings!
+          const wingW = r * 1.45;
+          const flap = Math.sin(battle.time * 12 + (en.phase || 0)) * (r * 0.35);
+          ctx.fillStyle = k === 'articuno' ? '#38bdf8' : (k === 'dragonite' ? '#10b981' : '#3b82f6');
+          ctx.beginPath(); ctx.moveTo(-r * 0.5, 0); ctx.lineTo(-r - wingW * 0.7, -r * 0.5 + flap); ctx.lineTo(-r * 0.8, r * 0.5); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(r * 0.5, 0); ctx.lineTo(r + wingW * 0.7, -r * 0.5 + flap); ctx.lineTo(r * 0.8, r * 0.5); ctx.closePath(); ctx.fill();
+        }
+        if (k === 'gengar' || k === 'mewtwo' || k === 'rattata' || k === 'meowth' || k === 'snorlax') {
+          // Pointy ears!
+          const earCol = flash ? '#ffffff' : (k === 'snorlax' ? '#0f766e' : (k === 'mewtwo' ? '#d8b4fe' : (k === 'meowth' ? '#fde68a' : baseFill)));
+          ctx.fillStyle = earCol;
+          ctx.beginPath(); ctx.moveTo(-r * 0.65, -r * 0.5); ctx.lineTo(-r * 0.95, -r * 1.25); ctx.lineTo(-r * 0.15, -r * 0.85); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(r * 0.65, -r * 0.5); ctx.lineTo(r * 0.95, -r * 1.25); ctx.lineTo(r * 0.15, -r * 0.85); ctx.closePath(); ctx.fill();
+        }
+        if (k === 'groudon' || k === 'tyranitar' || k === 'gyarados') {
+          // Spiky dorsal crest!
+          ctx.fillStyle = k === 'groudon' ? '#dc2626' : (k === 'gyarados' ? '#0284c7' : '#16a34a');
+          for (let s = -1; s <= 1; s++) {
+            ctx.beginPath(); ctx.moveTo(s * r * 0.45 - 6, -r * 0.7); ctx.lineTo(s * r * 0.55, -r * 1.32); ctx.lineTo(s * r * 0.45 + 6, -r * 0.7); ctx.closePath(); ctx.fill();
+          }
+        }
+
+        // Main Pokémon body
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+        const bodyCol = flash ? '#ffffff' : (frozen ? '#38bdf8' : ({
+          snorlax: '#0f766e', articuno: '#0284c7', groudon: '#b91c1c', mewtwo: '#e9d5ff',
+          meowth: '#fef08a', gyarados: '#2563eb', tyranitar: '#4d7c0f', dragonite: '#f59e0b'
+        }[k] || baseFill));
+        ctx.fillStyle = bodyCol; ctx.fill();
+        ctx.lineWidth = en.isBoss ? 3.2 : 2;
+        ctx.strokeStyle = en.burnTimer > 0 ? '#fb923c' : '#0f172a';
+        ctx.stroke();
+
+        // Species face details
+        if (k === 'snorlax') {
+          ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(0, 3, r * 0.72, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-3, -4); ctx.moveTo(3, -4); ctx.lineTo(10, -4); ctx.stroke();
+        } else if (k === 'gengar' || k === 'mewtwo') {
+          ctx.fillStyle = k === 'mewtwo' ? '#9333ea' : '#ef4444';
+          ctx.beginPath(); ctx.arc(-r * 0.34, -r * 0.14, r * 0.18, 0, Math.PI * 2); ctx.arc(r * 0.34, -r * 0.14, r * 0.18, 0, Math.PI * 2); ctx.fill();
+          if (k === 'gengar') {
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.arc(0, r * 0.28, r * 0.45, 0, Math.PI); ctx.fill();
+          }
+        } else if (k === 'koffing') {
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-5, 3); ctx.lineTo(5, 9); ctx.moveTo(5, 3); ctx.lineTo(-5, 9); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(-5, -4, 3, 0, Math.PI * 2); ctx.arc(5, -4, 3, 0, Math.PI * 2); ctx.fill();
+        } else if (k === 'meowth') {
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(0, -r * 0.55, 5, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-7, 0, 3, 0, Math.PI * 2); ctx.arc(7, 0, 3, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Fierce eyes
+          ctx.fillStyle = en.isBoss ? '#facc15' : '#ef4444';
+          ctx.beginPath(); ctx.arc(-r * 0.32, -r * 0.15, Math.max(2.2, r * 0.15), 0, Math.PI * 2);
+          ctx.arc(r * 0.32, -r * 0.15, Math.max(2.2, r * 0.15), 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Species name tag on Bosses / Gengar
+        if (en.isBoss) {
+          ctx.font = '900 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.fillStyle = '#fde047';
+          ctx.fillText(en.name, 0, r + 13);
+        }
+
+        // Mini HP bar
+        const bw = r * 2.1;
+        ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(-bw / 2, -r - 10, bw, 4.5);
+        ctx.fillStyle = en.isBoss ? '#ef4444' : '#4ade80';
+        ctx.fillRect(-bw / 2, -r - 10, bw * Math.max(0, en.hp / en.maxHp), 4.5);
         ctx.restore();
       }
 
@@ -1525,10 +1818,11 @@
         bg.addColorStop(1, battle.stage.bgBot);
         ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
+        // Subtle Poké-stadium court lines
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-        ctx.lineWidth = 1;
-        for (let gx = 0; gx < W; gx += 46) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, wallY); ctx.stroke(); }
-        for (let gy = 0; gy < wallY; gy += 46) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(W / 2, wallY * 0.45, Math.min(W, H) * 0.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, wallY * 0.45); ctx.lineTo(W, wallY * 0.45); ctx.stroke();
 
         // EMP Electric Grid Zone
         if (battle.empLv > 0) {
@@ -1553,7 +1847,7 @@
         ctx.fillStyle = wallGrad; ctx.fillRect(0, wallY, W, H - wallY);
         ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, wallY, W, 3);
 
-        // Left & Right Turrets
+        // Left & Right Poké-Turrets
         [32, W - 32].forEach(tx => {
           ctx.save();
           ctx.beginPath(); ctx.arc(tx, wallY + 12, 16, 0, Math.PI * 2);
@@ -1564,46 +1858,39 @@
           ctx.restore();
         });
 
-        // Spinning Blades
+        // Spinning Aura Blades
         if (battle.bladeLv > 0) {
           const bladeCount = 1 + battle.bladeLv;
           for (let i = 0; i < bladeCount; i++) {
-            const a = battle.time * 4.5 + (i * Math.PI * 2) / bladeCount;
+            const a = battle.time * 4.6 + (i * Math.PI * 2) / bladeCount;
             const bx = battle.playerX + Math.cos(a) * 68;
             const by = wallY - 12 + Math.sin(a) * 44;
             ctx.save(); ctx.translate(bx, by); ctx.rotate(battle.time * 12);
-            ctx.fillStyle = '#e2e8f0';
+            ctx.fillStyle = '#7dd3fc';
             ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(4, 0); ctx.lineTo(0, 10); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill();
             ctx.restore();
           }
         }
 
-        // Frontline Duck Heroes
+        // Frontline Pokémon Heroes
         battle.frontHeroes.forEach((h, idx) => {
           const offset = battle.frontHeroes.length === 2 ? (idx === 0 ? -24 : 24) : 0;
-          drawDuckAgent(battle.playerX + offset, wallY + 24, h);
+          drawPokemonHero(battle.playerX + offset, wallY + 24, h);
         });
 
-        // Enemies
-        battle.enemies.forEach(en => {
+        // Pokémon Enemies
+        battle.enemies.forEach(en => drawPokemonEnemy(en));
+
+        // Enemy Energy Orbs (Shadow Ball / Ice Beam / Fire Blast / Psystrike!)
+        battle.enemyShots.forEach(es => {
           ctx.save();
-          ctx.beginPath(); ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
-          ctx.fillStyle = en.hitFlash > 0 ? '#ffffff' : (en.slowTimer > 0 ? '#38bdf8' : en.color);
-          ctx.fill();
-          ctx.lineWidth = en.isBoss ? 3.5 : 2;
-          ctx.strokeStyle = en.burnTimer > 0 ? '#fb923c' : '#0f172a';
-          ctx.stroke();
-          ctx.font = `${Math.round(en.r * 1.15)}px sans-serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(en.emoji, en.x, en.y + 1);
-          const bw = en.r * 2.1;
-          ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(en.x - bw / 2, en.y - en.r - 8, bw, 4);
-          ctx.fillStyle = en.isBoss ? '#ef4444' : '#4ade80';
-          ctx.fillRect(en.x - bw / 2, en.y - en.r - 8, bw * Math.max(0, en.hp / en.maxHp), 4);
+          ctx.beginPath(); ctx.arc(es.x, es.y, es.r, 0, Math.PI * 2);
+          ctx.fillStyle = es.color; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
           ctx.restore();
         });
 
-        // Bullets
+        // Player Bullets
         battle.bullets.forEach(bl => {
           ctx.beginPath(); ctx.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2);
           ctx.fillStyle = bl.color; ctx.fill();
@@ -1654,7 +1941,7 @@
             if (sessionRemaining <= 0) {
               sessionEnded = true;
               if (battle && !battle.ended) {
-                finishBattle(false, '10 分鐘限定遊玩時間圓滿結束！鴨幣已存檔，休息保護眼睛吧！');
+                finishBattle(false, '10 分鐘限定遊玩時間圓滿結束！寶可幣已存檔，休息保護眼睛吧！');
               } else {
                 persistSave(false);
                 try { window.parent.postMessage({ type: 'gaga_close' }, '*'); } catch (e) {}
@@ -1694,9 +1981,7 @@
 
       // Buttons
       document.getElementById('btnStartBattle').addEventListener('click', () => startBattle(null));
-      document.getElementById('btnResumeMidRun').addEventListener('click', () => {
-        if (saveData.midRun) startBattle(saveData.midRun);
-      });
+      document.getElementById('btnResumeMidRun').addEventListener('click', () => { if (saveData.midRun) startBattle(saveData.midRun); });
       document.getElementById('btnDiscardMidRun').addEventListener('click', () => {
         saveData.midRun = null;
         persistSave(true, '🗑️ 已清除舊戰鬥存檔，可重新開局！');
@@ -1705,22 +1990,18 @@
       document.getElementById('btnUlt').addEventListener('click', triggerUltimate);
       document.getElementById('btnUpgradeTurret').addEventListener('click', () => {
         if (!battle || battle.turretLv >= 5) return;
-        const cost = battle.turretLv * 30;
+        const cost = battle.turretLv * 35;
         if (battle.gold < cost) return;
-        battle.gold -= cost;
-        battle.turretLv++;
-        sfx('lv');
-        battle.floats.push({ x: W / 2, y: H - 80, text: `🏗️ 砲塔升至 Lv.${battle.turretLv}！`, color: '#7dd3fc', life: 1.2 });
+        battle.gold -= cost; battle.turretLv++; sfx('lv');
+        battle.floats.push({ x: W / 2, y: H - 80, text: `🏗️ 精靈砲塔升至 Lv.${battle.turretLv}！`, color: '#7dd3fc', life: 1.2 });
         updateBattleHUD();
       });
       document.getElementById('btnUpgradeEmp').addEventListener('click', () => {
         if (!battle || battle.empLv >= 5) return;
-        const cost = 35 + battle.empLv * 30;
+        const cost = 40 + battle.empLv * 35;
         if (battle.gold < cost) return;
-        battle.gold -= cost;
-        battle.empLv++;
-        sfx('emp');
-        battle.floats.push({ x: W / 2, y: H - 96, text: `⚡ EMP 電網升至 Lv.${battle.empLv}！`, color: '#e9d5ff', life: 1.2 });
+        battle.gold -= cost; battle.empLv++; sfx('emp');
+        battle.floats.push({ x: W / 2, y: H - 96, text: `⚡ 磁場電網升至 Lv.${battle.empLv}！`, color: '#e9d5ff', life: 1.2 });
         updateBattleHUD();
       });
       document.getElementById('btnMute').addEventListener('click', () => {
@@ -1738,20 +2019,15 @@
         document.getElementById('pauseOverlay').classList.remove('open');
       });
       const saveAndExitToCosmos = () => {
-        if (battle && !battle.ended) {
-          saveMidRunNow('💾 已存檔！下次可從目前波次續玩');
-        } else {
-          persistSave(false);
-        }
-        setTimeout(() => {
-          try { window.parent.postMessage({ type: 'gaga_close' }, '*'); } catch (e) {}
-        }, 120);
+        if (battle && !battle.ended) saveMidRunNow('💾 已存檔！下次可從目前波次續玩');
+        else persistSave(false);
+        setTimeout(() => { try { window.parent.postMessage({ type: 'gaga_close' }, '*'); } catch (e) {} }, 120);
       };
       document.getElementById('btnSaveQuit').addEventListener('click', saveAndExitToCosmos);
       document.getElementById('btnPauseSaveExit').addEventListener('click', saveAndExitToCosmos);
       document.getElementById('btnPauseExit').addEventListener('click', () => {
         document.getElementById('pauseOverlay').classList.remove('open');
-        finishBattle(false, '已提前結束本局，獲得的永久鴨幣已存檔！');
+        finishBattle(false, '已提前結束本局，獲得的永久寶可幣已存檔！');
       });
       document.getElementById('btnPlayAgain').addEventListener('click', () => {
         document.getElementById('resultOverlay').classList.remove('open');
@@ -1775,7 +2051,6 @@
         if (!d || typeof d !== 'object') return;
         if (d.type === 'gaga_init_save' && d.save && typeof d.save === 'object') {
           const incoming = sanitizeSave(d.save);
-          // Pick whichever save is newer (cloud vs local)
           if ((incoming.updatedAt || 0) >= (saveData.updatedAt || 0)) {
             saveData = incoming;
             selectedStageId = saveData.selectedStageId || 'st1';

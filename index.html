@@ -1460,7 +1460,7 @@
           <div id="gagaTicketCountText" style="font-size:22px; font-weight:900; color:#facc15; line-height:1.2;">0 張</div>
         </div>
         <div style="text-align:right;">
-          <div id="gagaSaveSummaryText" style="font-size:12px; color:#fde047; font-weight:800;">💾 雲端存檔：🪙 60 鴨幣・征服 0/4 層</div>
+          <div id="gagaSaveSummaryText" style="font-size:12px; color:#fde047; font-weight:800;">💾 雲端存檔：🪙 60 寶可幣・征服 0/4 層</div>
           <div id="gagaBestStatsText" style="font-size:11.5px; color:#e2e8f0; font-weight:700; margin-top:2px;">最佳第 0 波・最高 0 分・通關 0 次</div>
         </div>
       </div>
@@ -1509,7 +1509,7 @@
       </div>
 
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.5; background:rgba(15,23,42,0.65); padding:9px 11px; border-radius:10px; border:1px solid rgba(148,163,184,0.2);">
-        💡 <strong style="color:#e2e8f0;">玩法與存檔說明：</strong>共 4 層遊戲塔（每層 6 波約 6～10 分鐘結束，上限 10 分鐘）。支援<strong>英雄永久升級、城牆／砲塔／EMP 電網養成</strong>與<strong>局中隨時「💾 存檔離開」續玩</strong>，所有存檔會自動同步雲端！
+        💡 <strong style="color:#e2e8f0;">寶可夢高難度對戰＆存檔：</strong>主角（皮卡丘、噴火龍、甲賀忍蛙、路卡利歐等 8 隻）對抗耿鬼、隆隆岩與神獸 Boss（卡比獸／急凍鳥／固拉多／超夢）！敵軍會發射暗影球彈幕與狂暴召喚，支援<strong>寶可夢永久升級</strong>與<strong>隨時存檔續玩</strong>（上限 10 分鐘）！
       </div>
     </div>
   </div>
@@ -4232,7 +4232,7 @@
         if (saveEl) {
           const bank = gSave?.duckGold ?? 60;
           const cleared = gSave?.clearedStages ? Object.values(gSave.clearedStages).filter(v => v > 0).length : 0;
-          saveEl.textContent = `💾 雲端存檔：🪙 ${bank} 鴨幣・征服 ${cleared}/4 層`;
+          saveEl.textContent = `💾 雲端存檔：🪙 ${bank} 寶可幣・征服 ${cleared}/4 層`;
         }
         if (statsEl) statsEl.textContent = `最佳第 ${gs.bestWave || 0} 波・最高 ${gs.bestScore || 0} 分・通關 ${gs.wins || 0} 次`;
 
@@ -7993,7 +7993,7 @@
           saveState(canEdit());
           updateHUD(false);
           if (document.getElementById('gagaLauncherModal')?.classList.contains('open')) renderGagaLauncherModal();
-          showToast(`🏰 嘎嘎獵人遊戲塔結算！${d.stageName || ''}第 ${d.wave || 1} 波・擊敗 ${d.kills || 0} 隻・獲得 +🪙${d.earnedDuckGold || 0} 鴨幣（已自動存檔）！`);
+          showToast(`🏰 嘎嘎獵人遊戲塔結算！${d.stageName || ''}第 ${d.wave || 1} 波・擊敗 ${d.kills || 0} 隻・獲得 +🪙${d.earnedDuckGold || 0} 寶可幣（已自動存檔）！`);
         }
       });
 
